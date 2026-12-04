@@ -1,0 +1,103 @@
+---
+/**
+ * StoryScroll part: the approval queue around the slip (step 5). The default
+ * slot is the slip; this frame adds the header and the two other proposed
+ * entries waiting below it.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const rows = [
+  { matter: 'Delgado v. Tri-County Transit', narrative: 'Draft responses to second set of interrogatories.', code: 'L310 · A103', hours: '1.2' },
+  { matter: 'Pruitt v. Cole Ridge Clinic', narrative: 'Telephone conference with client re records authorization.', code: 'L110 · A106', hours: '0.3' },
+];
+---
+
+<div class:list={['qu', className]}>
+  <p class="qu-head"><span>Approval queue · JM</span><span>Wed 8:15 am</span></p>
+  <div class="qu-slot"><slot /></div>
+  <ul class="qu-rows">
+    {
+      rows.map((r) => (
+        <li class="qu-row">
+          <span class="qu-main">
+            <span class="qu-matter">{r.matter}</span>
+            <span class="qu-narr">{r.narrative}</span>
+          </span>
+          <span class="qu-side">
+            <span class="qu-hrs">{r.hours}</span>
+            <span class="qu-code">{r.code}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .qu {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .qu-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.625rem 1rem;
+    background: var(--color-bone);
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .qu-slot {
+    padding: 0.875rem 0.875rem 0.5rem;
+  }
+  .qu-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .qu-main {
+    display: grid;
+    min-width: 0;
+  }
+  .qu-matter {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .qu-narr {
+    font-size: 0.8125rem;
+    color: var(--color-ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .qu-side {
+    display: grid;
+    justify-items: end;
+  }
+  .qu-hrs {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+  .qu-code {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+</style>

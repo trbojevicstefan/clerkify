@@ -9,7 +9,8 @@
  *   <MarginNote text="nobody typed this" arrow="down" rotate={2} />
  *
  * Props: text, arrow (none | left | right | up | down; where it points), flip (mirror the
- * curve), rotate (deg, -3 to 2, default -2), reveal (default true), delay (ms).
+ * curve), rotate (deg, -3 to 2, default -2), reveal (default true), delay (ms),
+ * wrap (let the words run to two lines, about 11em wide), arrowSize (md | sm).
  */
 interface Props {
   text: string;
@@ -18,17 +19,31 @@ interface Props {
   rotate?: number;
   reveal?: boolean;
   delay?: number;
+  /** Let the words wrap (about 11em wide) instead of one line. */
+  wrap?: boolean;
+  /** A shorter arrow for tight spots. */
+  arrowSize?: 'md' | 'sm';
   class?: string;
 }
 
-const { text, arrow = 'none', flip = false, rotate = -2, reveal = true, delay, class: className } = Astro.props;
+const {
+  text,
+  arrow = 'none',
+  flip = false,
+  rotate = -2,
+  reveal = true,
+  delay,
+  wrap = false,
+  arrowSize = 'md',
+  class: className,
+} = Astro.props;
 const rot = Math.max(-3, Math.min(2, rotate));
 const horizontal = arrow === 'left' || arrow === 'right';
 const revealType = reveal ? (arrow === 'none' ? 'fade' : 'draw') : undefined;
 ---
 
 <span
-  class:list={['mn', `mn-${arrow}`, flip && 'mn-flip', className]}
+  class:list={['mn', `mn-${arrow}`, flip && 'mn-flip', wrap && 'mn-wrap', arrowSize === 'sm' && 'mn-sm', className]}
   style={`--rot: ${rot}deg`}
   data-reveal={revealType}
   data-reveal-delay={reveal && delay ? String(delay) : undefined}
@@ -61,6 +76,19 @@ const revealType = reveal ? (arrow === 'none' ? 'fade' : 'draw') : undefined;
   }
   .mn-text {
     white-space: nowrap;
+  }
+  .mn-wrap .mn-text {
+    white-space: normal;
+    max-width: 11em;
+    text-wrap: balance;
+  }
+  .mn-sm .mn-arrow-h {
+    width: 48px;
+    height: 27px;
+  }
+  .mn-sm .mn-arrow-v {
+    width: 27px;
+    height: 43px;
   }
   .mn-arrow {
     flex: none;

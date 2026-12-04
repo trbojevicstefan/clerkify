@@ -16,6 +16,8 @@
  *   npm run shots -- / --motion           # do not emulate reduced motion
  *   npm run shots -- / --scale=2          # device pixel ratio (sharper element captures)
  *   npm run shots -- / --nojs             # JavaScript disabled
+ *   npm run shots -- / --motion --frames=1500,4000,7000   # viewport captures over time (loops)
+ *   npm run shots -- / --motion --at="[data-story-step='4']|#calculator"   # viewport shots with each element centred
  *
  * Output names: .shots/<route>-<width>.png, e.g. home-375.png, security-1280.png.
  * Also reports console errors and any request to a host other than localhost.
@@ -61,6 +63,10 @@ const state = value('state', '');
 const motion = Boolean(flag('motion'));
 const scale = Number(value('scale', '1'));
 const nojs = Boolean(flag('nojs'));
+// --at='sel1|sel2': scroll each element to the middle of the viewport and capture the viewport
+const atList = value('at', '').split('|').map((x) => x.trim()).filter(Boolean);
+// --frames=800,2500,6000: viewport captures at these times (ms) after load, no scrolling (for loops)
+const frames = value('frames', '').split(',').map(Number).filter((n) => n > 0);
 
 // 1. Build
 if (!flag('no-build')) {
@@ -167,6 +173,16 @@ try {
 
       await page.goto(`${ORIGIN}${route}`, { waitUntil: 'networkidle' });
       if (!nojs) await page.evaluate(() => document.fonts.ready);
+      if (frames.length) {
+        const t0 = Date.now();
+        for (const [k, ms] of frames.entries()) {
+          await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0)));
+          await page.screenshot({ path: join(outDir, `${slug(route)}-${width}-f${k + 1}.png`) });
+          console.log(`  ${slug(route)}-${width}-f${k + 1}.png (${ms} ms)`);
+        }
+        await context.close();
+        continue;
+      }
       // Load lazy images before a full-page capture
       if (!nojs) await page.evaluate(async () => {
         for (const img of Array.from(document.images)) img.loading = 'eager';
@@ -202,7 +218,26 @@ try {
         console.log(`  ${base}-focus.png`);
       }
 
-      if (!state) {
+      if (atList.length) {
+        let k = 1;
+        for (const sel of atList) {
+          const loc = page.locator(sel).first();
+          if (!(await loc.count())) {
+            problems.push(`${route} @${width}: --at selector not found: ${sel}`);
+            continue;
+          }
+          await loc.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            window.scrollBy(0, r.top + r.height / 2 - window.innerHeight / 2);
+          });
+          await page.waitForTimeout(motion ? 2600 : 300);
+          await page.screenshot({ path: join(outDir, `${base}-at${k}.png`) });
+          console.log(`  ${base}-at${k}.png (${sel})`);
+          k += 1;
+        }
+      }
+
+      if (!state && !atList.length) {
         await page.screenshot({ path: join(outDir, `${base}.png`), fullPage: true });
         console.log(`  ${base}.png`);
         if (slices) {

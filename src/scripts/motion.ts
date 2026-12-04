@@ -169,13 +169,16 @@ function onIntersect(entries: IntersectionObserverEntry[]) {
 
 /** Observe every [data-reveal] / [data-reveal-group] under root (call again for content added later). */
 export function observe(root: ParentNode = document) {
-  const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal-group]'));
+  // Elements inside [data-reveal-manual] are driven by their scene with reveal()/unreveal().
+  const manual = (el: Element) => el.closest('[data-reveal-manual]') !== null;
+  const everything = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'));
+  everything.forEach(prepare);
+  const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal-group]')).filter((g) => !manual(g));
   const inGroup = (el: Element) => groups.some((g) => g !== el && g.contains(el));
-  const all = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'));
-  all.forEach(prepare);
+  const all = everything.filter((el) => !manual(el));
   if (!motionAllowed() || !('IntersectionObserver' in window)) {
     groups.forEach((g) => g.classList.add('is-in'));
-    all.forEach((el) => el.classList.add('is-in'));
+    everything.forEach((el) => el.classList.add('is-in'));
     return;
   }
   observer ??= new IntersectionObserver(onIntersect, { threshold: [0, 0.25] });

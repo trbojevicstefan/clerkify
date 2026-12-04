@@ -1,0 +1,494 @@
+---
+/**
+ * StoryScroll (DESIGN-V2 section 6.3): "Follow one email" from 7:42 pm to the
+ * invoice. Desktop with motion: steps on the left (one active at a time), a
+ * sticky stage on the right that moves between seven states; the same objects
+ * persist and move (the phone shrinks into the folder, the slip joins the
+ * queue and becomes the Smokeball row, the row lands on the invoice).
+ * Phones, reduced motion and no JavaScript: no sticky stage; each step is
+ * followed by its own picture in its final state.
+ * The page supplies the section and its heading; this renders steps and stage.
+ */
+import Folder from '../marks/Folder.astro';
+import MarginNote from '../marks/MarginNote.astro';
+import StoryPhone from './story/StoryPhone.astro';
+import StorySlip from './story/StorySlip.astro';
+import StoryQueue from './story/StoryQueue.astro';
+import StoryPanel from './story/StoryPanel.astro';
+import StoryInvoice from './story/StoryInvoice.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const steps = [
+  {
+    title: '7:42 pm. You answer from your phone.',
+    body: 'You read the redline, reply to co-counsel and put the phone down. Nothing gets logged. It is Tuesday night.',
+  },
+  {
+    title: 'The Time Clerk reads the sent mail.',
+    body: 'It only reads the mailboxes your firm put on its allow-list. It marks what was work: a review, a redline.',
+  },
+  {
+    title: 'It finds the matter.',
+    body: 'The parties, the subject and your history on the thread point to Hargrove v. Mercy Regional. When it is not sure, it asks instead of guessing.',
+  },
+  {
+    title: 'It writes the entry the way you write them.',
+    body: 'One task per entry. Your phrasing, the tenths, and the task and activity codes your client’s guidelines call for.',
+  },
+  {
+    title: '8:15 am. You approve it with your coffee.',
+    body: 'Approve, edit or drop. Nothing reaches the matter until you do. Every approval is logged with your name and the time.',
+  },
+  {
+    title: 'It posts to Smokeball. Once.',
+    body: 'A source ID ties the entry to that one message, so it can never post twice.',
+  },
+  {
+    title: 'It is on the October invoice.',
+    body: 'Work you did on a Tuesday night is billed, described accurately, with the record to back it.',
+  },
+];
+---
+
+<div class:list={['story', className]} data-story>
+  <ol class="st-steps">
+    {
+      steps.map((s, i) => (
+        <li class="st-step" data-story-step={i + 1}>
+          <div class="st-text">
+            <span class="st-num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3 class="st-title">{s.title}</h3>
+            <p class="st-body">{s.body}</p>
+          </div>
+
+          {/* Picture for this step (phones, reduced motion, no JavaScript) */}
+          <div class="st-pic" data-reveal aria-hidden="true">
+            {i === 0 && <StoryPhone />}
+            {i === 1 && <StoryPhone marks chip />}
+            {i === 2 && (
+              <Folder tab="Hargrove v. Mercy Regional" class="pic-folder">
+                <StoryPhone marks class="pic-phone" />
+              </Folder>
+            )}
+            {i === 3 && <StorySlip />}
+            {i === 4 && (
+              <StoryQueue>
+                <StorySlip approved more={false} />
+              </StoryQueue>
+            )}
+            {i === 5 && (
+              <div class="pic-panel">
+                <StoryPanel />
+                <MarginNote text="nobody typed this" arrow="up" rotate={-2} class="pic-note" />
+              </div>
+            )}
+            {i === 6 && <StoryInvoice />}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="st-stage-col" aria-hidden="true">
+    <div class="st-stage at-1" data-step="1" data-reveal-manual>
+      <div class="ly ly-folder" data-at="3">
+        <Folder tab="Hargrove v. Mercy Regional" tabReveal="type">
+          <div class="folder-space"></div>
+        </Folder>
+      </div>
+      <div class="ly ly-phone">
+        <StoryPhone />
+      </div>
+      <div class="ly ly-queue">
+        <StoryQueue>
+          <div class="queue-space"></div>
+        </StoryQueue>
+      </div>
+      <div class="ly ly-slip">
+        <StorySlip live />
+      </div>
+      <div class="ly ly-panel">
+        <StoryPanel live />
+        <div class="panel-note" data-at="6">
+          <MarginNote text="nobody typed this" arrow="up" rotate={-2} delay={900} />
+        </div>
+      </div>
+      <div class="ly ly-invoice">
+        <StoryInvoice live />
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="sr-only">
+  Illustration in seven steps: a reply sent from a phone at 7:42 pm on a Tuesday is read by the Time Clerk, matched
+  to the matter Hargrove v. Mercy Regional, written up as a 0.4 hour time entry coded L340, A104, approved by the
+  attorney at 8:15 the next morning, posted once to Smokeball, and billed on the October invoice: 0.4 hours at an
+  example rate of 362 dollars is 144 dollars and 80 cents.
+</p>
+
+<script>
+  import { motionAllowed, reveal, unreveal } from '../../scripts/motion';
+
+  const desktop = window.matchMedia('(min-width: 64rem)');
+
+  function setup(root: HTMLElement) {
+    const stage = root.querySelector<HTMLElement>('.st-stage');
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-story-step]'));
+    if (!stage || !steps.length) return;
+    const atEls = Array.from(stage.querySelectorAll<HTMLElement>('[data-at]'));
+    const sub = stage.querySelector<HTMLElement>('[data-subtotal-from]');
+    let current = 0;
+    let tween = 0;
+
+    const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const num = (s: string) => Number(s.replace(/[^0-9.]/g, ''));
+
+    function subtotal(on: boolean) {
+      if (!sub) return;
+      cancelAnimationFrame(tween);
+      const from = num(sub.dataset.subtotalFrom ?? '0');
+      const to = num(sub.dataset.subtotalTo ?? '0');
+      if (!on) {
+        sub.textContent = money(from);
+        return;
+      }
+      const start = performance.now() + 700;
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / 700));
+        const e = 1 - Math.pow(1 - t, 3);
+        sub.textContent = money(from + (to - from) * e);
+        if (t < 1) tween = requestAnimationFrame(step);
+      };
+      tween = requestAnimationFrame(step);
+    }
+
+    function setStep(n: number) {
+      if (n === current) return;
+      const prev = current;
+      current = n;
+      stage!.dataset.step = String(n);
+      for (let k = 1; k <= steps.length; k++) stage!.classList.toggle(`at-${k}`, n >= k);
+      steps.forEach((s, i) => s.classList.toggle('is-active', i + 1 === n));
+      for (const el of atEls) {
+        const at = Number(el.dataset.at);
+        const targets = [
+          ...(el.hasAttribute('data-reveal') ? [el] : []),
+          ...Array.from(el.querySelectorAll<HTMLElement>('[data-reveal]')),
+        ];
+        targets.forEach((t) => (n >= at ? reveal(t) : unreveal(t)));
+      }
+      if (n === 7 && prev !== 7) subtotal(true);
+      if (n < 7 && prev >= 7) subtotal(false);
+    }
+
+    if (!motionAllowed()) return;
+    subtotal(false);
+    setStep(1);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!desktop.matches) return;
+        for (const e of entries) {
+          if (e.isIntersecting) setStep(Number((e.target as HTMLElement).dataset.storyStep));
+        }
+      },
+      { rootMargin: '-50% 0px -49% 0px', threshold: 0 },
+    );
+    steps.forEach((s) => io.observe(s));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-story]').forEach(setup);
+</script>
+
+<style>
+  /* ---------- default: steps with their pictures inline (phones, reduced motion, no JS) ---------- */
+  .st-steps {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .st-text {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 1rem;
+    max-width: 34rem;
+  }
+  .st-num {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-green-800);
+    background: var(--color-green-800);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+  .st-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+    padding-top: 0.125rem;
+  }
+  .st-body {
+    grid-column: 2;
+    margin-top: 0.625rem;
+    color: var(--color-ink-2);
+  }
+  .st-pic {
+    margin-top: 1.75rem;
+    max-width: 31rem;
+    container-type: inline-size;
+  }
+  .st-stage-col {
+    display: none;
+  }
+  .st-pic :global(.pic-folder) {
+    max-width: 22rem;
+  }
+  .st-pic :global(.pic-phone) {
+    width: 100%;
+    box-shadow: var(--shadow-card);
+  }
+  .pic-panel {
+    display: grid;
+    justify-items: end;
+    gap: 0.25rem;
+  }
+  .pic-panel > :first-child {
+    justify-self: stretch;
+  }
+  .st-pic :global(.pic-note) {
+    margin-right: 15%;
+  }
+
+  /* desktop without the stage (reduced motion, no JavaScript): each picture beside its step */
+  @media (min-width: 64rem) {
+    .st-step {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+      align-items: center;
+    }
+    .st-text {
+      grid-column: 1 / span 5;
+    }
+    .st-pic {
+      grid-column: 7 / span 6;
+      margin-top: 0;
+      justify-self: start;
+      width: 100%;
+    }
+  }
+
+  /* ---------- desktop with motion: sticky stage ---------- */
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .story {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+    :global(html.js) .st-steps {
+      grid-column: 1 / span 5;
+      gap: 0;
+    }
+    :global(html.js) .st-step {
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+    }
+    :global(html.js) .st-step:first-child {
+      min-height: 50vh;
+      align-items: flex-start;
+      padding-top: 6rem;
+    }
+    :global(html.js) .st-step:last-child {
+      min-height: 60vh;
+    }
+    :global(html.js) .st-pic {
+      display: none;
+    }
+    :global(html.js) .st-step:not(.is-active) .st-num {
+      background: transparent;
+      color: var(--color-green-800);
+    }
+    :global(html.js) .st-step:not(.is-active) .st-text {
+      opacity: 0.55;
+    }
+    :global(html.js) .st-text {
+      transition: opacity 300ms ease;
+    }
+    :global(html.js) .st-stage-col {
+      display: block;
+      grid-column: 6 / span 7;
+    }
+  }
+
+  /* ---------- the stage ---------- */
+  .st-stage {
+    position: sticky;
+    top: 6rem;
+    height: 36rem;
+    overflow: hidden;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .ly {
+    position: absolute;
+    transition:
+      opacity 480ms var(--ease-soft),
+      translate 680ms var(--ease-soft),
+      scale 680ms var(--ease-soft);
+  }
+
+  /* folder: rises behind the phone at 3, shrinks with it at 4, leaves at 5 */
+  .ly-folder {
+    top: 1.625rem;
+    left: 50%;
+    width: 25rem;
+    translate: -50% 2.5rem;
+    transform-origin: 50% 0;
+    opacity: 0;
+  }
+  .folder-space {
+    height: 25.5rem;
+  }
+  .at-3 .ly-folder {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  /* phone: centred at 1 and 2, inside the folder at 3, small in the folder at 4 */
+  .ly-phone {
+    top: 3.25rem;
+    left: 50%;
+    translate: -50% 0;
+    transform-origin: 50% -1.625rem;
+  }
+  .at-2 :global(.ph-chip) {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 300ms var(--ease-soft) 600ms,
+      scale 300ms var(--ease-soft) 600ms;
+  }
+  .at-4 :global(.ph-chip) {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+  [data-step='4'] .ly-folder,
+  [data-step='4'] .ly-phone {
+    translate: calc(-50% - 10rem) -0.75rem;
+    scale: 0.56;
+  }
+  .at-5 .ly-folder,
+  .at-5 .ly-phone {
+    translate: calc(-50% - 13rem) -2.5rem;
+    scale: 0.44;
+    opacity: 0;
+  }
+
+  /* the slip: arrives at 4, joins the queue at 5, becomes the Smokeball row at 6 */
+  .ly-slip {
+    top: 9rem;
+    left: 50%;
+    width: min(27.5rem, 74%);
+    translate: calc(-50% + 6rem) 1.25rem;
+    opacity: 0;
+    z-index: 3;
+  }
+  [data-step='4'] .ly-slip {
+    opacity: 1;
+    translate: calc(-50% + 6rem) 0;
+  }
+  [data-step='5'] .ly-slip {
+    opacity: 1;
+    translate: -50% -4.625rem;
+  }
+  .at-6 .ly-slip {
+    opacity: 0;
+    translate: -50% -3.5rem;
+    scale: 0.82;
+  }
+  .at-5 :global(.sl-more) {
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  /* the queue frame around the slip at 5 */
+  .ly-queue {
+    top: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    opacity: 0;
+    translate: 0 1rem;
+    z-index: 2;
+  }
+  .queue-space {
+    height: 22.25rem;
+  }
+  [data-step='5'] .ly-queue {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .at-6 .ly-queue {
+    opacity: 0;
+    scale: 0.97;
+  }
+
+  /* Smokeball at 6 */
+  .ly-panel {
+    top: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    opacity: 0;
+    translate: 0 2rem;
+    z-index: 4;
+  }
+  [data-step='6'] .ly-panel {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .at-7 .ly-panel {
+    opacity: 0;
+    translate: 0 -1.5rem;
+    scale: 0.96;
+  }
+  .panel-note {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.5rem 14% 0 0;
+  }
+
+  /* the invoice at 7 */
+  .ly-invoice {
+    top: 2.5rem;
+    left: 2.5rem;
+    right: 2.5rem;
+    opacity: 0;
+    translate: 0 2.5rem;
+    z-index: 5;
+  }
+  .at-7 .ly-invoice {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 120ms;
+  }
+</style>

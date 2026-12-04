@@ -1,0 +1,329 @@
+---
+/**
+ * StoryScroll part: the proposed time entry for the 7:42 pm email.
+ * live: on the stage; the narrative types, the tenths count, and the stamp and
+ * the log line are revealed by the stage script (data-at = the step).
+ * approved: static final state with the stamp and the log line.
+ * more: show the "+ 1 more from this message" line under the slip.
+ */
+import Stamp from '../../marks/Stamp.astro';
+
+interface Props {
+  live?: boolean;
+  approved?: boolean;
+  more?: boolean;
+  class?: string;
+}
+
+const { live = false, approved = false, more = true, class: className } = Astro.props;
+const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redline to page 3.';
+---
+
+<div class:list={['sl-wrap', className]}>
+  <div class:list={['sl', approved && 'is-approved']}>
+    <div class="sl-head">
+      <span class="sl-kind">Proposed time entry</span>
+      <span class="sl-status"><span class="sl-dot"></span>For approval</span>
+    </div>
+    <div class="sl-body">
+      <div class="sl-top">
+        <div class="f">
+          <span class="k">Matter</span>
+          <span class="v strong">Hargrove v. Mercy Regional</span>
+        </div>
+        <div class="f f-time">
+          <span class="k">Time</span>
+          <span class="hrs">
+            <span class="num" data-reveal={live ? 'count' : undefined} data-at={live ? '4' : undefined} data-reveal-delay={live ? '2200' : undefined}>0.4</span>
+            <span class="u">hrs</span>
+          </span>
+        </div>
+      </div>
+      <div class="f f-narr">
+        <span class="k">Narrative</span>
+        <span class="v narr" data-reveal={live ? 'type' : undefined} data-at={live ? '4' : undefined} data-reveal-delay={live ? '250' : undefined}
+          >{narrative}</span
+        >
+      </div>
+      <div class="sl-meta">
+        <div class="f">
+          <span class="k">Date</span>
+          <span class="v mono">10/13/2026</span>
+        </div>
+        <div class="f">
+          <span class="k">Timekeeper</span>
+          <span class="v mono">JM</span>
+        </div>
+        <div class="f">
+          <span class="k">UTBMS</span>
+          <span class="chip">L340 · A104</span>
+        </div>
+      </div>
+      <p class="sl-src"><span class="k">Source</span><span class="v">Sent email, Tue 7:42 pm</span></p>
+    </div>
+    <div class="sl-actions">
+      <span class="btn btn-approve">Approve</span>
+      <span class="btn btn-edit">Edit</span>
+      <span class="btn btn-skip">Skip</span>
+      <span class="sl-log" data-reveal={live ? 'fade' : undefined} data-at={live ? '5' : undefined} data-reveal-delay={live ? '700' : undefined}
+        >approved by JM · Wed 8:15 am</span
+      >
+    </div>
+    <div class="sl-stamp" data-at={live ? '5' : undefined}>
+      <Stamp text="Approved" rotate={-4} size="md" reveal={live} delay={live ? 420 : undefined} />
+    </div>
+  </div>
+  {
+    more && (
+      <p class="sl-more">
+        <span class="sl-more-k">+ 1 more from this message:</span> Email to co-counsel re deposition date and retention
+        letter <span class="dot">·</span> <span class="mono">0.1</span> <span class="dot">·</span> <span class="mono">A107</span>
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .sl {
+    position: relative;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+    color: var(--color-ink-2);
+  }
+  .sl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-bone);
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+  .sl-kind {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+  }
+  .sl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-paper);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .sl-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-pad-400);
+    box-shadow: 0 0 0 1px rgb(122 91 0 / 0.35);
+  }
+  .sl-body {
+    display: grid;
+    gap: 0.6875rem;
+    padding: 0.8125rem 1rem 0;
+  }
+  .k {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .f {
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    min-width: 0;
+  }
+  .v {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .sl-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+  .f-time {
+    justify-items: end;
+  }
+  .hrs {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-ink);
+  }
+  .u {
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+  .f-narr {
+    padding-top: 0.625rem;
+    border-top: 1px dashed var(--color-rule-2);
+  }
+  .narr {
+    font-size: 0.90625rem;
+    line-height: 1.5;
+  }
+  .sl-meta {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+  }
+  .chip {
+    justify-self: start;
+    padding: 0 0.375rem;
+    border: 1px solid var(--color-green-100);
+    border-radius: var(--radius-xs);
+    background: var(--color-green-50);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--color-green-800);
+    white-space: nowrap;
+  }
+  .sl-src {
+    display: flex;
+    gap: 0.625rem;
+    align-items: baseline;
+    padding: 0.5625rem 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .sl-src .v {
+    color: var(--color-ink-2);
+  }
+  .sl-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    padding: 0.625rem 1rem 0.6875rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    height: 1.75rem;
+    padding-inline: 0.6875rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .btn-approve {
+    background: var(--color-green-800);
+    color: var(--color-paper);
+  }
+  .btn-edit {
+    border: 1px solid var(--color-rule-2);
+    color: var(--color-ink);
+  }
+  .btn-skip {
+    color: var(--color-ink-3);
+    padding-inline: 0.375rem;
+  }
+  /* step 5: the Approve button is pressed */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.at-5) .btn-approve {
+      animation: sl-press 520ms var(--ease-soft) 120ms both;
+    }
+  }
+  @keyframes sl-press {
+    0% {
+      scale: 1;
+    }
+    35% {
+      scale: 0.92;
+      background: var(--color-green-900);
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+    }
+    100% {
+      scale: 1;
+      background: var(--color-green-700);
+    }
+  }
+  .sl-log {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    color: var(--color-green-700);
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  .is-approved .sl-log,
+  :global(.at-5) .sl-log {
+    visibility: visible;
+  }
+  .sl-stamp {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 3.25rem;
+    visibility: hidden;
+  }
+  .is-approved .sl-stamp,
+  :global(.at-5) .sl-stamp {
+    visibility: visible;
+  }
+  .sl-more {
+    margin: 1rem 0 0 1rem;
+    padding-left: 0.875rem;
+    border-left: 1px solid var(--color-rule-2);
+    font-size: 0.78125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+  .sl-more-k {
+    font-weight: 600;
+    color: var(--color-ink-2);
+  }
+  .sl-more .mono {
+    font-size: 0.75rem;
+    color: var(--color-ink-2);
+  }
+  .dot {
+    margin-inline: 0.125rem;
+  }
+  @container (max-width: 23rem) {
+    .sl-meta {
+      grid-template-columns: auto auto;
+    }
+    .sl-meta > :last-child {
+      grid-column: 1 / -1;
+    }
+    .sl-status {
+      display: none;
+    }
+    .sl-log {
+      display: none;
+    }
+  }
+</style>
