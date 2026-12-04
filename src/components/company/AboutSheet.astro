@@ -1,0 +1,132 @@
+---
+/**
+ * The /about/ hero figure: Clerkify filed like a matter. A manila folder
+ * whose tab is "Clerkify", holding a plain sheet of facts: whose practice it
+ * is, what it builds and does not build, where it runs, how to reach us.
+ * Every line is a fact from CONTENT.md sections 2, 4 and 8.
+ */
+import Folder from '../marks/Folder.astro';
+import { routes, site } from '../../data/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const parentHost = new URL(site.parent.url).hostname;
+---
+
+<div class:list={['as', className]}>
+  <Folder tab="Clerkify">
+    <div class="as-sheet">
+      <p class="as-head">
+        <img src="/brand/clerkify-mark.svg" width="28" height="28" alt="" />
+        <span class="as-name">Clerkify</span>
+      </p>
+      <dl class="as-rows">
+        <div>
+          <dt>Practice of</dt>
+          <dd><a href={site.parent.url} target="_blank" rel="noopener">{site.parent.name}<span class="sr-only"> ({parentHost}, opens in a new tab)</span></a></dd>
+        </div>
+        <div>
+          <dt>Builds</dt>
+          <dd>AI clerks for the business of a law practice</dd>
+        </div>
+        <div>
+          <dt>Does not build</dt>
+          <dd>AI for the legal work</dd>
+        </div>
+        <div>
+          <dt>In production</dt>
+          <dd><a href={routes.results}>Four law firms</a></dd>
+        </div>
+        <div>
+          <dt>Runs on</dt>
+          <dd>Infrastructure each firm controls</dd>
+        </div>
+        <div>
+          <dt>Write to</dt>
+          <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+      </dl>
+    </div>
+  </Folder>
+</div>
+
+<style>
+  .as {
+    width: 100%;
+    max-width: 32rem;
+  }
+  .as-sheet {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    box-shadow: var(--shadow-lift);
+    padding: 1.25rem 1.25rem 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    .as-sheet {
+      padding: 1.5rem 1.625rem 0.625rem;
+    }
+  }
+  .as-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .as-head img {
+    display: block;
+    border-radius: 6px;
+  }
+  .as-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+  .as-rows > div {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.75rem 0;
+  }
+  .as-rows > div + div {
+    border-top: 1px solid var(--color-rule);
+  }
+  @media (min-width: 30rem) {
+    .as-rows > div {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: baseline;
+    }
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  dd {
+    font-size: 0.96875rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  dd a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease, color 150ms ease;
+  }
+  dd a:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+</style>
