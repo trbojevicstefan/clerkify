@@ -1,0 +1,252 @@
+---
+/**
+ * A short document in comparison view, for redlines that are not a week of
+ * tasks: a mono title and legend, numbered clauses that can be struck only
+ * ({ del }), inserted only ({ ins }), struck and replaced ({ del, ins }) or
+ * unchanged ({ text }). Clauses marked `note: true` are bracketed to a margin
+ * comment (beside them from 896 px, under them below). Clauses strike and
+ * insert one after another when the sheet comes into view.
+ *
+ *   <RedlineSheet title="Fee schedule · As amended"
+ *     clauses={[{ del: 'A monthly retainer to us.' }, { ins: 'One fixed price per phase.', note: true }]}
+ *     comment="Hosting and AI usage are paid by your firm directly to the providers, at cost." />
+ *
+ * Every redline is a true before and after (DESIGN-V2 section 9).
+ */
+import Redline from '../marks/Redline.astro';
+import CommentBubble from '../marks/CommentBubble.astro';
+
+interface Clause {
+  del?: string;
+  ins?: string;
+  text?: string;
+  /** Bracket this clause to the margin comment (use on the last clauses). */
+  note?: boolean;
+}
+
+interface Props {
+  title: string;
+  clauses: Clause[];
+  comment?: string;
+  /** Legend labels shown at the right of the header. */
+  legend?: boolean;
+  stagger?: number;
+  class?: string;
+}
+
+const { title, clauses, comment, legend = true, stagger = 160, class: className } = Astro.props;
+const body = comment ? clauses.filter((c) => !c.note) : clauses;
+const noted = comment ? clauses.filter((c) => c.note) : [];
+const kinds = new Set(clauses.map((c) => (c.del && c.ins ? 'both' : c.del ? 'del' : c.ins ? 'ins' : 'text')));
+const hasDel = kinds.has('del') || kinds.has('both');
+const hasIns = kinds.has('ins') || kinds.has('both');
+const hasText = kinds.has('text');
+const delayOf = (i: number) => i * stagger;
+const lastDelay = clauses.length * stagger + 500;
+---
+
+<figure class:list={['rs', className]}>
+  <figcaption class="rs-head">
+    <span class="rs-title">{title}</span>
+    {
+      legend && (
+        <span class="rs-legend" aria-hidden="true">
+          {hasDel && <span class="lg-del">deleted</span>}
+          {hasIns && <span class="lg-ins">inserted</span>}
+          {hasText && <span class="lg-same">unchanged</span>}
+        </span>
+      )
+    }
+  </figcaption>
+
+  <ol class="rs-list">
+    {
+      body.map((c, i) => (
+        <li class="rs-clause">
+          <span class="rs-num" aria-hidden="true">
+            {i + 1}.
+          </span>
+          <span class="rs-text">
+            {c.text ? (
+              <span class="rs-same" data-reveal="fade" data-reveal-delay={String(delayOf(i))}>
+                {c.text}
+              </span>
+            ) : (
+              <Redline del={c.del} ins={c.ins} delay={delayOf(i)} />
+            )}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+
+  {
+    noted.length > 0 && (
+      <div class="rs-noted">
+        <ol class="rs-list" start={body.length + 1}>
+          {noted.map((c, j) => (
+            <li class="rs-clause">
+              <span class="rs-num" aria-hidden="true">
+                {body.length + j + 1}.
+              </span>
+              <span class="rs-text">
+                {c.text ? (
+                  <span class="rs-same" data-reveal="fade" data-reveal-delay={String(delayOf(body.length + j))}>
+                    {c.text}
+                  </span>
+                ) : (
+                  <Redline del={c.del} ins={c.ins} delay={delayOf(body.length + j)} />
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div class="rs-note">
+          <span class="rs-bracket" aria-hidden="true" data-reveal="fade" data-reveal-delay={String(lastDelay - 160)} />
+          <CommentBubble text={comment} delay={lastDelay} connector="left" class="rs-bubble" />
+        </div>
+      </div>
+    )
+  }
+</figure>
+
+<style>
+  .rs {
+    background: var(--color-bone);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    padding: 1.125rem 1.125rem 1.375rem;
+  }
+  .rs-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .rs-title {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .rs-legend {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8125rem;
+  }
+  .lg-del {
+    color: var(--color-redline-700);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-redline-600);
+    text-decoration-thickness: 1.5px;
+  }
+  .lg-ins {
+    color: var(--color-inkblue-700);
+    text-decoration: underline double;
+    text-decoration-color: var(--color-inkblue-600);
+    text-underline-offset: 3px;
+  }
+  .lg-same {
+    color: var(--color-ink);
+  }
+  .rs-clause {
+    display: grid;
+    grid-template-columns: 1.875rem minmax(0, 1fr);
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .rs-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    line-height: 1.6rem;
+    color: var(--color-ink-3);
+  }
+  .rs-same {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  /* inserted clauses wrap like running text */
+  .rs-text :global(ins) {
+    display: inline;
+  }
+  .rs > .rs-list:last-child .rs-clause:last-child,
+  .rs-noted .rs-clause:last-child {
+    border-bottom: 0;
+  }
+  .rs-note {
+    margin: 1.75rem 0 0 1.875rem;
+  }
+  .rs-bracket {
+    display: none;
+  }
+  :global(.rs-bubble) {
+    max-width: 22rem;
+  }
+  @media (min-width: 48rem) {
+    .rs {
+      padding: 1.5rem 2rem 1.75rem;
+    }
+    .rs-clause {
+      font-size: 1.0625rem;
+      padding: 0.875rem 0;
+    }
+  }
+  @media (min-width: 56rem) {
+    .rs-noted {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      column-gap: 1rem;
+      align-items: stretch;
+    }
+    .rs-note {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding-left: 3.25rem;
+    }
+    .rs-bracket {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0.625rem;
+      bottom: 0.625rem;
+      width: 0.6875rem;
+      border: 1.5px solid color-mix(in srgb, var(--color-inkblue-600) 60%, transparent);
+      border-left: 0;
+      border-radius: 0 5px 5px 0;
+    }
+    .rs-note :global(.rs-bubble.cb-left::before) {
+      width: 2.5rem;
+    }
+    .rs-note :global(.rs-bubble.cb-left::after) {
+      display: none;
+    }
+    .rs-note :global(.rs-bubble) {
+      max-width: none;
+    }
+  }
+  @media (max-width: 55.99rem) {
+    .rs-note :global(.rs-bubble.cb-left::before) {
+      top: auto;
+      bottom: 100%;
+      right: auto;
+      left: 1.25rem;
+      width: 1px;
+      height: 1.25rem;
+    }
+    .rs-note :global(.rs-bubble.cb-left::after) {
+      top: auto;
+      right: auto;
+      bottom: calc(100% + 1.25rem - 2px);
+      left: calc(1.25rem - 2px);
+    }
+  }
+</style>

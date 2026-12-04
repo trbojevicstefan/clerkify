@@ -9,7 +9,8 @@
  *                 who="ABA Formal Opinion 512" context="July 29, 2024" href="https://..." />
  *
  * Props: quote (the quoted words, without quotation marks), intro (our words
- * before the quotation, optional), who, context, href (source), size, class.
+ * before the quotation, optional), who, context, href (source), sourceLabel,
+ * size, class.
  */
 import PleadingPaper from '../marks/PleadingPaper.astro';
 import './offer.css';
@@ -20,11 +21,13 @@ interface Props {
   who: string;
   context?: string;
   href?: string;
+  /** Link text for the source line, e.g. "americanbar.org (PDF)". Defaults to `who`. */
+  sourceLabel?: string;
   size?: 'md' | 'lg';
   class?: string;
 }
 
-const { quote, intro, who, context, href, size = 'md', class: className } = Astro.props;
+const { quote, intro, who, context, href, sourceLabel, size = 'md', class: className } = Astro.props;
 ---
 
 <div class:list={['oq', `oq-${size}`, className]}>
@@ -38,7 +41,7 @@ const { quote, intro, who, context, href, size = 'md', class: className } = Astr
       <p class="oq-src of-source">
         Source:{' '}
         <a href={href} target="_blank" rel="noopener">
-          {who}
+          {sourceLabel ?? who}
           <span class="sr-only"> (opens in a new tab)</span>
         </a>
       </p>

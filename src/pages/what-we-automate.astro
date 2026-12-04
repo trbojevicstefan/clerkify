@@ -1,0 +1,265 @@
+---
+/**
+ * /what-we-automate/: the six clerks in depth. RedlineWeek at the top (one
+ * amended clause per clerk, the practice of law left unchanged), then one full
+ * section per clerk with its vignette at large size, then what we do not
+ * automate. CONTENT.md sections 6 and 11, DESIGN-V2 section 8.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Highlight from '../components/Highlight.astro';
+import Button from '../components/Button.astro';
+import PadNote from '../components/PadNote.astro';
+import RedlineWeek from '../components/scenes/RedlineWeek.astro';
+import ClosingCta from '../components/scenes/ClosingCta.astro';
+import VignetteTime from '../components/scenes/vignettes/VignetteTime.astro';
+import VignetteFile from '../components/scenes/vignettes/VignetteFile.astro';
+import VignetteIntake from '../components/scenes/vignettes/VignetteIntake.astro';
+import VignetteDocket from '../components/scenes/vignettes/VignetteDocket.astro';
+import VignetteBilling from '../components/scenes/vignettes/VignetteBilling.astro';
+import VignetteRecords from '../components/scenes/vignettes/VignetteRecords.astro';
+import ClerkSection from '../components/offer/ClerkSection.astro';
+import TabChip from '../components/offer/TabChip.astro';
+import '../components/offer/offer.css';
+
+import { routes } from '../data/site';
+import { clerk, clerks } from '../data/clerks';
+import { firms } from '../data/firms';
+import { serviceSchema } from '../lib/schema';
+
+const title = 'What we automate: six AI clerks for law firms | Clerkify';
+const description =
+  'Time entries, filing, intake, dates, invoices and records work: six AI clerks built into the systems your firm runs, with a person approving every write.';
+
+const tabTones = ['pad', 'manila', 'blue', 'red', 'green', 'bone'] as const;
+const index = clerks.map((c, i) => ({ label: c.name.replace(/ Clerk$/, ''), index: c.index, href: `#${c.anchor}`, tone: tabTones[i]! }));
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[serviceSchema({ name: 'AI clerks for law firm administration', description, path: routes.whatWeAutomate })]}
+>
+  <!-- Hero (paper), with the clerk index -->
+  <PageHero
+    eyebrow="What we automate"
+    lead="Each clerk is built into the systems your firm already runs and does one job a person at your firm does by hand today. Most firms start with one."
+    class="wwa-hero"
+  >
+    <Fragment slot="title">Six jobs your firm does by hand. <Highlight draw nowrap>One clerk for each.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href={routes.billableTime} variant="link">See how time capture works</Button>
+    <nav slot="after" class="wwa-index" aria-label="The six clerks">
+      <ul>
+        {
+          index.map((t) => (
+            <li>
+              <TabChip label={t.label} index={t.index} tone={t.tone} href={t.href} />
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHero>
+
+  <!-- The line we draw (paper, continues the hero): RedlineWeek, one clause per clerk -->
+  <Section tone="paper" space="flush" class="wwa-week" labelledby="week-title">
+    <h2 id="week-title" class="sr-only">Your week, as amended by the six clerks</h2>
+    <RedlineWeek
+      clauses={[
+        { del: 'Rebuild Tuesday’s time from memory on Friday afternoon.', ins: 'Approve finished time entries each morning.' },
+        { del: 'Drag email attachments into matter folders.', ins: 'Find every document already filed to its matter.' },
+        { del: 'Retype the contract into the matter, the letter and the calendar.', ins: 'Check the matter the clerk opened.' },
+        { del: 'Copy hearing dates from notices into the calendar.', ins: 'Confirm the dates the clerk staged.' },
+        { del: 'Match vendor invoices to file numbers by hand.', ins: 'Clear the short list the clerk could not match.' },
+        { del: 'Page through the medical records for the treatment timeline.', ins: 'Read the summary.' },
+        { text: 'Advise the client.' },
+        { text: 'Decide what goes to the court and to opposing counsel.' },
+        { text: 'Decide what gets billed.' },
+      ]}
+    />
+  </Section>
+
+  <!-- 01 Time Clerk (manila) -->
+  <ClerkSection
+    clerk={clerk('time')}
+    tone="manila"
+    tab="pad"
+    title="Finds the billable work that never reached a timesheet."
+    facts={{
+      arrives: 'Your sent email, calendar and documents, for the mailboxes and people on your firm’s allow-list.',
+      does: 'Picks the matter, writes the narrative in the timekeeper’s own style, sets the tenths and adds the activity or task code your firm uses, UTBMS where clients require it. One task per entry.',
+      approve: 'Every entry: approve, edit or drop. An entry the clerk is unsure about arrives flagged, with the reason.',
+      lands: 'Smokeball or Clio, as a time entry, once. A stable source ID per message means nothing posts twice.',
+    }}
+    proof={`In a two-day dry run at ${firms['campbell-huber'].name}: 26.5 billable hours nobody had recorded.`}
+    link={{ href: routes.billableTime, label: 'See how time capture works' }}
+  >
+    <VignetteTime />
+  </ClerkSection>
+
+  <!-- 02 File Clerk (paper) -->
+  <ClerkSection
+    clerk={clerk('file')}
+    tone="paper"
+    tab="manila"
+    flip
+    title="Files every email and attachment to the matter it belongs to."
+    facts={{
+      arrives: 'Incoming email and attachments: correspondence, productions, notices, records and invoices.',
+      does: 'Works out which matter each item belongs to, names the file the way your firm names files and files it to that matter.',
+      approve: 'The filing, until your firm decides a kind of document may file without a check. Anything the clerk cannot place waits in a queue for a person.',
+      lands: 'The right matter in Clio or Smokeball, in the folder your firm uses, under the name your firm would give it.',
+    }}
+  >
+    <VignetteFile />
+  </ClerkSection>
+
+  <!-- 03 Intake Clerk (bone) -->
+  <ClerkSection
+    clerk={clerk('intake')}
+    tone="bone"
+    tab="blue"
+    title="Turns a new engagement into an open matter."
+    facts={{
+      arrives: `The email or contract that starts the matter. At ${firms['spencer-law'].name}, the realtor’s email with the purchase contract.`,
+      does: 'Extracts the parties, the property, the dates and the amounts, opens the matter in your practice management system and fills the fields. Stages the first letter from your own template.',
+      approve: 'The matter it opened and the first letter, before anything goes to the client.',
+      lands: 'A populated matter, with the key dates kept as explicit dates on the matter and the calendar, and the letter held for approval.',
+    }}
+    proof={`${firms['spencer-law'].name}: ${firms['spencer-law'].result}`}
+  >
+    <VignetteIntake />
+  </ClerkSection>
+
+  <!-- 04 Docket Clerk (paper) -->
+  <ClerkSection
+    clerk={clerk('docket')}
+    tone="paper"
+    tab="red"
+    flip
+    title="Puts every date on the matter and the calendar, for a person to confirm."
+    facts={{
+      arrives: 'Notices, orders and email that carry a hearing date or a deadline.',
+      does: 'Reads the date, stages it on the matter and the calendar, and sends reminders across your whole book of matters.',
+      approve: 'Every date, before it counts. The clerk does not compute deadlines under court rules on its own.',
+      lands: 'The matter and the firm calendar, confirmed by a person.',
+    }}
+  >
+    <VignetteDocket />
+  </ClerkSection>
+
+  <!-- 05 Billing Clerk (manila) -->
+  <ClerkSection
+    clerk={clerk('billing')}
+    tone="manila"
+    tab="green"
+    title="Handles the invoices coming in and the invoices going out."
+    facts={{
+      arrives: 'Vendor and expert invoices in the invoices mailbox. Approved time, when the billing period closes.',
+      does: 'Reads the vendor, amount, cause number and parties, matches the invoice to the matter, stamps the file number on the PDF and files it. On the way out, builds the invoice in your practice management system from approved time.',
+      approve: 'Every invoice that goes to a client, which goes out with your note. Incoming invoices it cannot match wait in an exception queue for a person.',
+      lands: 'Incoming invoices stamped and filed to the matter. Outgoing invoices in Smokeball or Clio. A weekly report of time still unreviewed.',
+    }}
+  >
+    <VignetteBilling />
+  </ClerkSection>
+
+  <!-- 06 Records Clerk (paper) -->
+  <ClerkSection
+    clerk={clerk('records')}
+    tone="paper"
+    tab="bone"
+    flip
+    title="Does the records work that has no API."
+    facts={{
+      arrives: 'Medical records already stored in the matter. County land record portals that have no API.',
+      does: 'Summarizes the medical records already in the matter. Runs county land record and title searches on the portal the way a person runs them, taught from a recording of how the attorney runs them.',
+      approve: 'Every summary and every search result. Both arrive as drafts for review.',
+      lands: 'The matter, ready for the attorney to read.',
+    }}
+    proof={`At ${firms['dimmich-litigation'].name}, summaries come from records already in Smokeball, in place of a paid third-party summary service.`}
+  >
+    <VignetteRecords />
+  </ClerkSection>
+
+  <!-- What we do not automate (bone) -->
+  <Section tone="bone" id="not-automated" labelledby="not-title">
+    <div class="wwa-not">
+      <SectionHead
+        id="not-title"
+        eyebrow="What we do not automate"
+        title="Five things that stay with a person, in every build."
+        lead="Some of it is the practice of law, and the rest cannot be taken back once it is done. The clerks prepare the material around these decisions. A person makes them."
+      >
+        <Button href={routes.security} variant="link">How approval works</Button>
+      </SectionHead>
+      <PadNote label="Not automated" class="wwa-pad">
+        <p>
+          <span class="pad-line">No legal advice.</span>
+          <span class="pad-line">No strategy.</span>
+          <span class="pad-line">No client email without review.</span>
+          <span class="pad-line">No court filings.</span>
+          <span class="pad-line">No trust accounting decisions.</span>
+        </p>
+      </PadNote>
+    </div>
+  </Section>
+
+  <!-- Closing (dark) -->
+  <ClosingCta
+    title="Thirty minutes to find the first clerk for your firm."
+    body="We ask how work moves through your firm, then tell you which job a clerk should take first and whether it is worth doing. If it is not, we say that too."
+  />
+</Base>
+
+<style>
+  /* The hero and the redline read as one band */
+  :global(.page-hero.wwa-hero.wwa-hero) {
+    padding-bottom: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+  :global(.wwa-week) {
+    padding-bottom: clamp(4.5rem, 3rem + 6vw, 7rem);
+  }
+  .wwa-index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.375rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  /* phones: two even rows of three tabs */
+  @media (max-width: 47.99rem) {
+    .wwa-index ul {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .wwa-index :global(.tc) {
+      width: 100%;
+      justify-content: center;
+      padding-inline: 0.5rem;
+    }
+  }
+  @media (max-width: 29.99rem) {
+    .wwa-index :global(.tc-index) {
+      display: none;
+    }
+  }
+
+  .wwa-not {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .wwa-not {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+      align-items: center;
+    }
+  }
+  :global(.wwa-pad) {
+    max-width: 26rem;
+  }
+</style>
