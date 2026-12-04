@@ -3,17 +3,17 @@
  * One standard exhibit on a practice page, with its own heading. The page wraps
  * it in a Section (each exhibit gets its own section and tone) and passes the
  * letter in page order. Real numbers only (CONTENT.md section 4).
- *   dryRun          Campbell Huber two-day dry run      SCENE: DryRunFunnel
- *   postedEntries   2,000+ entries, 20 to 30 h a month  SCENE: PostedStream
- *   vanhookFinding  $2,500 found in discovery
+ *   dryRun          Campbell Huber two-day dry run      DryRunFunnel (ledger)
+ *   postedEntries   2,000+ entries, 20 to 30 h a month  PostedStream (paper)
+ *   vanhookFinding  $2,500 found in discovery           a single figure (pad)
  */
 import SectionHead from '../SectionHead.astro';
 import Highlight from '../Highlight.astro';
-import Ledger from '../Ledger.astro';
 import Split from '../Split.astro';
 import Button from '../Button.astro';
 import ExhibitSticker from '../marks/ExhibitSticker.astro';
-import Stamp from '../marks/Stamp.astro';
+import DryRunFunnel from '../scenes/DryRunFunnel.astro';
+import PostedStream from '../scenes/PostedStream.astro';
 import { firms } from '../../data/firms';
 import { routes } from '../../data/site';
 import type { ExhibitId, PracticePage } from '../../data/practice-areas';
@@ -49,20 +49,7 @@ const rateNote = rateFor
         title="Two days of one firm’s sent mail held 26.5 hours nobody had billed."
         lead={`We ran the Time Clerk over two days of real email at ${ch.name}. Nothing posted until an attorney approved it.`}
       />
-      {/* SCENE: DryRunFunnel (scenes branch) */}
-      <div class="px-paper mt-12">
-        <ExhibitSticker letter={letter} corner />
-        <Ledger
-          items={[
-            { value: '329', label: 'Messages reviewed' },
-            { value: '135', label: 'Billable' },
-            { value: '94', label: 'Entries proposed' },
-            { value: '26.5', label: 'Hours surfaced' },
-            { value: '29', label: 'Flagged for an attorney' },
-          ]}
-        />
-        <p class="px-cap">Two-day dry run, {ch.name}</p>
-      </div>
+      <DryRunFunnel class="mt-12" letter={letter} />
       <div class="px-foot">
         <p class="px-fine">
           The clerk proposes time only for work that happened, with the source attached. It never invents time and never
@@ -76,36 +63,23 @@ const rateNote = rateFor
 
 {
   which === 'postedEntries' && (
-    <Split ratio="6/6" align="center">
-      <div>
+    <>
+      <div class="px-head">
         <SectionHead id={id} eyebrow={`Exhibit ${letter}`}>
           <Fragment slot="title">
             2,000 entries into Smokeball. <Highlight nowrap>Nobody typed them.</Highlight>
           </Fragment>
         </SectionHead>
-        <p class="px-body">
-          At {ch.shortName} the clerk has put more than 2,000 entries into Smokeball. Typed by hand, that is 20 to 30 hours a
-          month. {rateSentence} Use your own rate below.
-        </p>
-        <p class="px-note">{rateNote}</p>
-      </div>
-      {/* SCENE: PostedStream (scenes branch) */}
-      <div slot="side" class="px-paper px-side">
-        <ExhibitSticker letter={letter} corner />
-        <Ledger
-          size="md"
-          stacked
-          items={[
-            { value: '2,000+', label: 'Entries put into Smokeball by the clerk' },
-            { value: '20 to 30', label: 'Hours a month of data entry, if typed by hand' },
-          ]}
-        />
-        <div class="px-stamp">
-          <Stamp text="Approved · Posted to Smokeball" size="sm" rotate={-3} />
+        <div class="px-head-body">
+          <p class="px-body">
+            At {ch.shortName} the clerk has put more than 2,000 entries into Smokeball. Typed by hand, that is 20 to 30 hours
+            a month. {rateSentence}
+          </p>
+          <p class="px-note">{rateNote}</p>
         </div>
-        <p class="px-cap">Entries posted to Smokeball, {ch.name}</p>
       </div>
-    </Split>
+      <PostedStream class="mt-12" letter={letter} id={`${id}-stream`} />
+    </>
   )
 }
 
@@ -117,7 +91,7 @@ const rateNote = rateFor
           id={id}
           eyebrow={`Exhibit ${letter}`}
           title="Time already earned, never billed, found before anything was built."
-          lead={`We found it at ${vh.name} during discovery, the first look at how work moves through a firm. It is a finding, not a forecast.`}
+          lead={`We found it at ${vh.name} during discovery, our first look at how work moves through the firm. It is a finding, not a forecast.`}
         />
       </div>
       <div slot="side" class="px-paper px-figure">
@@ -133,24 +107,6 @@ const rateNote = rateFor
 }
 
 <style>
-  .px-paper {
-    position: relative;
-    background: var(--color-paper);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    padding: 2.25rem 1.25rem 1rem;
-  }
-  .px-cap {
-    margin-top: 0.5rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--color-rule);
-    font-family: var(--font-mono);
-    font-size: 0.71875rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-ink-3);
-  }
   .px-foot {
     margin-top: 2rem;
     display: flex;
@@ -165,8 +121,11 @@ const rateNote = rateFor
     line-height: var(--text-small--line-height);
     color: var(--color-ink-3);
   }
+  .px-head {
+    display: grid;
+    gap: 1.25rem;
+  }
   .px-body {
-    margin-top: 1.25rem;
     max-width: 36rem;
     font-size: var(--text-lead);
     line-height: 1.55;
@@ -177,16 +136,30 @@ const rateNote = rateFor
     font-size: 0.8125rem;
     color: var(--color-ink-3);
   }
-  .px-side {
-    padding-bottom: 1rem;
+  @media (min-width: 64rem) {
+    .px-head {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      column-gap: 3rem;
+      align-items: end;
+    }
   }
-  .px-stamp {
-    display: flex;
-    justify-content: flex-end;
-    margin: 0.75rem 0.25rem 0.25rem;
+  .px-paper {
+    position: relative;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 2.75rem 1.25rem 1rem;
   }
-  .px-figure {
-    padding-top: 2.75rem;
+  .px-cap {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
   }
   .px-big {
     line-height: 1;
@@ -203,10 +176,7 @@ const rateNote = rateFor
   }
   @media (min-width: 48rem) {
     .px-paper {
-      padding: 2.5rem 2rem 1.25rem;
-    }
-    .px-figure {
-      padding-top: 3rem;
+      padding: 3rem 2rem 1.25rem;
     }
   }
 </style>

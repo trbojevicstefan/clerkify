@@ -1,0 +1,49 @@
+---
+/**
+ * The calculator's source line for one practice, with links (for the
+ * Calculator's `source` / `source-capacity` slots). Names the Clio category the
+ * default rate comes from, or says it is the national average.
+ */
+import type { PracticePage } from '../../data/practice-areas';
+
+interface Props {
+  page: PracticePage;
+}
+
+const { page } = Astro.props;
+const rateUrl = 'https://www.clio.com/resources/legal-trends/compare-lawyer-rates/';
+const benchUrl = 'https://www.clio.com/resources/legal-trends/benchmarks/';
+const calc = page.calculator;
+const rateText = calc.rateFor
+  ? `Clio average lawyer rate for ${calc.rateFor}, October 2026`
+  : 'Clio national average lawyer rate, October 2026';
+const nationalNote = calc.rateFor ? '' : ', because Clio publishes no figure for this practice';
+---
+
+<span class="cs">
+  {calc.mode === 'hourly' ? 'Default rate: ' : 'Default value of an hour: '}
+  <a href={rateUrl} target="_blank" rel="noopener">{rateText}<span class="sr-only"> (opens in a new tab)</span></a>{nationalNote}.
+  {
+    calc.mode === 'hourly' ? (
+      <>
+        Default billed-and-collected share:{' '}
+        <a href={benchUrl} target="_blank" rel="noopener">Clio 2026 benchmarks<span class="sr-only"> (opens in a new tab)</span></a>{', 90% of billable work invoiced and 92% of invoices collected.'}
+      </>
+    ) : (
+      'Matters and minutes are example values.'
+    )
+  }
+</span>
+
+<style>
+  .cs a {
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 2px;
+  }
+  .cs a:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+</style>

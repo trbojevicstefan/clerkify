@@ -88,30 +88,47 @@ export type RedlineClauses = [
 ];
 
 /**
- * Vignette content per clerk (the ClerkBinder vignettes on the scenes branch take these as props).
- * Everything in a vignette is invented and generic: no real person, no medical details.
+ * Vignette content per clerk: the props of src/components/scenes/vignettes/Vignette*.astro, so a
+ * page spreads them as they are. Every text is set here, never left to the component's (home page)
+ * defaults. Everything in a vignette is invented and generic: no real person, no medical details.
  */
 export interface TimeVignette {
+  sourceLabel?: string;
+  /** "Tue 7:42 pm" */
+  sentAt: string;
   /** One line of a sent email. */
   emailLine: string;
-  /** The billable phrase inside `emailLine`, highlighted. */
-  highlight: string;
+  /** The billable phrase or phrases inside `emailLine`. */
+  highlight: string | string[];
+  matter: string;
+  /** One task per entry. */
+  narrative: string;
   /** "0.4" */
   tenths: string;
-  /** UTBMS pair where the practice bills under codes ("L340 · A104"); omitted where it does not. */
+  /** Real 1997 ABA UTBMS pair where the practice bills under codes; omitted where it does not. */
   codes?: string;
 }
 export interface FileVignette {
-  fileName: string;
+  /** Mono label: where it came from. */
+  source: string;
+  subject: string;
   folderTab: string;
+  /** Named the way the firm names files. */
+  fileName: string;
+  /** "PDF" (default), "JPG", "DOCX". */
+  fileType?: string;
+  /** A paper already in the folder. */
+  olderFile: string;
   /** Folder path inside the matter, "Expert disclosures / 2026-12-01". */
   path: string;
 }
 export interface IntakeVignette {
   /** What the fields are read from. */
   sourceLabel: string;
-  /** Five fields, in reading order. */
-  fields: { label: string; value: string }[];
+  /** Optional document sentence with {0}, {1} ... where each field appears. */
+  sourceText?: string;
+  /** Five fields, in reading order. `source` is how a value reads in `sourceText`. */
+  fields: { label: string; value: string; source?: string }[];
   resultChip: string;
 }
 export interface DocketVignette {
@@ -119,17 +136,30 @@ export interface DocketVignette {
   noticeText: string;
   /** The date inside `noticeText`, highlighted. */
   highlight: string;
-  /** The calendar tile, "MAR 14 · 9:30 am · Hearing". */
-  tile: string;
-  chip: string;
+  /** The calendar tile. */
+  tile: { month: string; day: string; time: string; label: string };
+  matter: string;
+  /** Courtroom or false. */
+  place: string | false;
+  /** The interim state, default "Needs your confirmation". */
+  chip?: string;
+  doneLabel?: string;
 }
 export interface BillingVignette {
-  /** Three label/value lines on the document. */
+  invoiceLabel?: string;
+  invoiceNo?: string;
+  /** Three label/value lines on the document, read in order. */
   vendorLines: { label: string; value: string }[];
   stampText: string;
+  doneLabel?: string;
+  exceptionLabel?: string;
   exceptionChip: string;
+  /** Text alternative, when the document is not a vendor invoice. */
+  alt?: string;
 }
 export interface RecordsVignette {
+  /** Mono line over the stack ("In the matter", "On the county portal"). */
+  stackNote: string;
   stackLabel: string;
   resultLabel: string;
   /** Three labelled grey bars on the result sheet. */

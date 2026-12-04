@@ -1,80 +1,111 @@
 ---
 /**
- * The clerks of one practice as text cards (placeholder for the ClerkBinder
- * scene, which will take each item's `vignette` as props). Each card: the
- * clerk's name, the practice heading, what arrives, what the clerk does, what
- * you approve, and "Running at" only where a client firm runs that part today.
+ * The clerks of one practice, one row each: on a white panel, the clerk's name,
+ * the practice heading, what arrives, what the clerk does, what you approve and
+ * "Running at" (only where a client firm runs that part today); beside it the
+ * clerk's vignette at full size, with this practice's own invented content.
+ * One illustration caption under the list. Meant for a manila section.
  */
+import VignetteTime from '../scenes/vignettes/VignetteTime.astro';
+import VignetteFile from '../scenes/vignettes/VignetteFile.astro';
+import VignetteIntake from '../scenes/vignettes/VignetteIntake.astro';
+import VignetteDocket from '../scenes/vignettes/VignetteDocket.astro';
+import VignetteBilling from '../scenes/vignettes/VignetteBilling.astro';
+import VignetteRecords from '../scenes/vignettes/VignetteRecords.astro';
 import { clerk } from '../../data/clerks';
 import { firms } from '../../data/firms';
+import { standardLines } from '../../data/site';
 import type { ClerkUse } from '../../data/practice-areas';
 
 interface Props {
   items: ClerkUse[];
+  /** Unique prefix for vignette ids. */
+  id: string;
   class?: string;
 }
 
-const { items, class: className } = Astro.props;
-const runningLine = (use: ClerkUse) =>
-  (use.runningAt ?? []).map((r) => ({ firm: firms[r.firm].name, what: r.for }));
+const { items, id, class: className } = Astro.props;
+const runningLine = (use: ClerkUse) => (use.runningAt ?? []).map((r) => ({ firm: firms[r.firm].name, what: r.for }));
+const caption = standardLines.illustration.replace('Names and matter are', 'Names and matters are');
 ---
 
-<ol class:list={['cu', items.length === 3 ? 'cu-3' : 'cu-4', className]} data-reveal-group data-reveal-stagger="100">
-  {
-    items.map((use, i) => {
-      const c = clerk(use.clerk);
-      const running = runningLine(use);
-      return (
-        <li class="cu-card" data-reveal>
-          <p class="cu-name">
-            <span class="cu-index">{String(i + 1).padStart(2, '0')}</span>
-            <span>{c.name}</span>
-          </p>
-          <h3 class="cu-heading">{use.heading}</h3>
-          <dl class="cu-rows">
-            <div class="cu-row">
-              <dt>Arrives</dt>
-              <dd>{use.arrives}</dd>
+<div class:list={['cu', className]}>
+  <ol class="cu-list">
+    {
+      items.map((use, i) => {
+        const c = clerk(use.clerk);
+        const running = runningLine(use);
+        const vid = `${id}-${use.clerk}`;
+        return (
+          <li class="cu-row">
+            <div class="cu-text">
+              <p class="cu-name">
+                <span class="cu-index">{String(i + 1).padStart(2, '0')}</span>
+                <span>{c.name}</span>
+              </p>
+              <h3 class="cu-heading">{use.heading}</h3>
+              <dl class="cu-rows">
+                <div class="cu-line">
+                  <dt>Arrives</dt>
+                  <dd>{use.arrives}</dd>
+                </div>
+                <div class="cu-line">
+                  <dt>The clerk</dt>
+                  <dd>{use.does}</dd>
+                </div>
+                <div class="cu-line cu-line-approve">
+                  <dt>You approve</dt>
+                  <dd>{use.youApprove}</dd>
+                </div>
+              </dl>
+              {running.length > 0 && (
+                <p class="cu-running">
+                  <span class="cu-running-label">Running at</span>{' '}
+                  {running.map((r, j) => (
+                    <>
+                      {j > 0 && <span aria-hidden="true"> · </span>}
+                      <span class="cu-firm">{r.firm}</span> <span class="cu-what">({r.what})</span>
+                    </>
+                  ))}
+                </p>
+              )}
             </div>
-            <div class="cu-row">
-              <dt>The clerk</dt>
-              <dd>{use.does}</dd>
+            <div class="cu-figure">
+              {use.clerk === 'time' && (
+                <VignetteTime id={vid} size="lg" caption={false} {...use.vignette} codes={use.vignette.codes ?? false} />
+              )}
+              {use.clerk === 'file' && <VignetteFile id={vid} size="lg" caption={false} {...use.vignette} />}
+              {use.clerk === 'intake' && <VignetteIntake id={vid} size="lg" caption={false} {...use.vignette} />}
+              {use.clerk === 'docket' && <VignetteDocket id={vid} size="lg" caption={false} {...use.vignette} />}
+              {use.clerk === 'billing' && <VignetteBilling id={vid} size="lg" caption={false} {...use.vignette} />}
+              {use.clerk === 'records' && <VignetteRecords id={vid} size="lg" caption={false} {...use.vignette} />}
             </div>
-            <div class="cu-row cu-row-approve">
-              <dt>You approve</dt>
-              <dd>{use.youApprove}</dd>
-            </div>
-          </dl>
-          {running.length > 0 && (
-            <p class="cu-running">
-              <span class="cu-running-label">Running at</span>{' '}
-              {running.map((r, j) => (
-                <>
-                  {j > 0 && <span aria-hidden="true"> · </span>}
-                  <span class="cu-firm">{r.firm}</span> <span class="cu-what">({r.what})</span>
-                </>
-              ))}
-            </p>
-          )}
-        </li>
-      );
-    })
-  }
-</ol>
+          </li>
+        );
+      })
+    }
+  </ol>
+  <p class="cu-cap">{caption}</p>
+</div>
 
 <style>
-  .cu {
+  .cu-list {
     display: grid;
-    gap: 1rem;
+    gap: 1.25rem;
   }
-  .cu-card {
-    display: flex;
-    flex-direction: column;
-    background: var(--color-paper);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    padding: 1.375rem 1.25rem 1.25rem;
+  /* phones: no panel, so the vignette gets the full width; rows separated by a rule */
+  .cu-list {
+    gap: 0;
+  }
+  .cu-row {
+    display: grid;
+    gap: 1.5rem;
+    padding: 2rem 0 2.25rem;
+    border-top: 1px solid var(--color-manila-500);
+  }
+  .cu-row:first-child {
+    border-top: 0;
+    padding-top: 0;
   }
   .cu-name {
     display: flex;
@@ -103,32 +134,29 @@ const runningLine = (use: ClerkUse) =>
     display: grid;
     gap: 0.75rem;
   }
-  .cu-row {
+  .cu-line {
     display: grid;
     gap: 0.125rem;
     padding-top: 0.75rem;
     border-top: 1px solid var(--color-rule);
   }
-  .cu-row dt {
+  .cu-line dt {
     font-family: var(--font-mono);
     font-size: 0.71875rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-ink-3);
   }
-  .cu-row dd {
+  .cu-line dd {
     font-size: 0.96875rem;
     line-height: 1.55;
     color: var(--color-ink-2);
   }
-  .cu-row-approve dd {
+  .cu-line-approve dd {
     color: var(--color-ink);
   }
-  .cu-rows {
-    margin-bottom: 1.125rem;
-  }
   .cu-running {
-    margin-top: auto;
+    margin-top: 1.125rem;
     padding-top: 0.875rem;
     border-top: 1px dashed var(--color-rule-2);
     font-size: 0.8125rem;
@@ -140,26 +168,45 @@ const runningLine = (use: ClerkUse) =>
     font-size: 0.6875rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-ink-3);
     margin-right: 0.25rem;
   }
   .cu-firm {
     color: var(--color-ink-2);
     font-weight: 500;
   }
+  .cu-figure {
+    min-width: 0;
+  }
+  .cu-cap {
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
 
   @media (min-width: 48rem) {
-    .cu {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .cu-list {
       gap: 1.25rem;
     }
-    .cu-card {
-      padding: 1.625rem 1.5rem 1.375rem;
+    .cu-row,
+    .cu-row:first-child {
+      gap: 1.75rem;
+      background: var(--color-paper);
+      border: 1px solid var(--color-manila-500);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 1.75rem;
     }
   }
   @media (min-width: 64rem) {
-    .cu-3 {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .cu-row,
+    .cu-row:first-child {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 2.5rem;
+      align-items: start;
+      padding: 2rem 2rem 2rem 2.25rem;
+    }
+    .cu-text {
+      padding-top: 0.25rem;
     }
   }
 </style>

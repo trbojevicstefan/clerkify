@@ -82,7 +82,7 @@ export const estatePlanningProbate: PracticePage = {
         youApprove: 'The matter and every draft. Nothing goes to the family until you have read it.',
         runningAt: [{ firm: 'vanhook-law', for: 'first drafts from the firm’s own estate documents' }],
         vignette: {
-          sourceLabel: 'Intake questionnaire, returned',
+          sourceLabel: 'Intake questionnaire',
           fields: [
             { label: 'Clients', value: 'E. and R. Hale' },
             { label: 'Children', value: 'Three, all adults' },
@@ -101,8 +101,11 @@ export const estatePlanningProbate: PracticePage = {
         youApprove: 'Each entry. Flat-fee planning matters can be left out entirely.',
         runningAt: [{ firm: 'vanhook-law', for: 'time capture to Clio' }],
         vignette: {
+          sentAt: 'Wed 11:05 am',
           emailLine: 'Called the bank about the decedent’s checking account; they need the letters before releasing the balance.',
           highlight: 'Called the bank about the decedent’s checking account',
+          matter: 'Estate of W. Hale',
+          narrative: 'Telephone conference with bank re release of decedent’s checking account.',
           tenths: '0.2',
         },
       },
@@ -117,8 +120,9 @@ export const estatePlanningProbate: PracticePage = {
           noticeTitle: 'Order setting hearing',
           noticeText: 'Hearing on the final accounting is set for March 3 at 10:00 am.',
           highlight: 'March 3 at 10:00 am',
-          tile: 'MAR 3 · 10:00 am · Accounting',
-          chip: 'NEEDS YOUR CONFIRMATION',
+          tile: { month: 'Mar', day: '3', time: '10:00 am', label: 'Final accounting' },
+          matter: 'Estate of W. Hale',
+          place: false,
         },
       },
       {
@@ -129,8 +133,11 @@ export const estatePlanningProbate: PracticePage = {
         youApprove: 'A document it cannot tie to an estate or a plan. It waits for a person.',
         runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
         vignette: {
-          fileName: 'Brokerage_statement_Q3.pdf',
+          source: 'From the brokerage',
+          subject: 'Quarterly statement',
           folderTab: 'Estate of W. Hale',
+          fileName: 'Brokerage_statement_Q3.pdf',
+          olderFile: 'Death_certificate_certified.pdf',
           path: 'Assets / Brokerage',
         },
       },

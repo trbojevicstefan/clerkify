@@ -2,9 +2,9 @@
 /**
  * One practice-area lander per object in src/data/practice-areas (CONTENT.md
  * section 12). Sections follow `sectionOrder(page)`; each exhibit gets its own
- * section; tones are picked so no two neighbours match. Pieces whose scene is
- * being built on the `scenes` branch render a placeholder from existing
- * components, marked SCENE: Name (scenes branch).
+ * section; tones are picked so no two neighbours match. Set pieces: the practice
+ * file in the hero, RedlineWeek, one vignette per clerk, DryRunFunnel and
+ * PostedStream for the exhibits, Quotes, AskedAndAnswered and ClosingCta.
  */
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -19,10 +19,11 @@ import FirmCard from '../../components/FirmCard.astro';
 import FirmGrid from '../../components/FirmGrid.astro';
 import LogoWall from '../../components/LogoWall.astro';
 import Calculator from '../../components/Calculator.astro';
-import Faq from '../../components/Faq.astro';
-import CtaBand from '../../components/CtaBand.astro';
 import RedlineWeek from '../../components/scenes/RedlineWeek.astro';
-import PleadingPaper from '../../components/marks/PleadingPaper.astro';
+import Quotes from '../../components/scenes/Quotes.astro';
+import AskedAndAnswered from '../../components/scenes/AskedAndAnswered.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import CalcSource from '../../components/practice/CalcSource.astro';
 import PracticeFile from '../../components/practice/PracticeFile.astro';
 import ClerkUses from '../../components/practice/ClerkUses.astro';
 import DayLog from '../../components/practice/DayLog.astro';
@@ -41,7 +42,6 @@ import {
   redlineComment,
   recordsDisclaimer,
   clerksLeadTail,
-  calculatorSourceNote,
   calculatorTitle,
   type ExhibitId,
   type PracticePage,
@@ -104,11 +104,13 @@ const quotes = {
       'A personal AI assistant that operates like a well-trained legal clerk: deadline-aware, consistent with matter data, approval-first, and available whenever the practice needs support.',
     who: firms['spencer-law'].name,
     context: 'How the firm describes its clerk.',
+    size: 'md',
   },
   dimmich: {
     quote: 'Almost feels like cheating.',
     who: `Lead attorney, ${firms['dimmich-litigation'].name}`,
     context: 'Said during a working session, watching the assistant pull a case history.',
+    size: 'lg',
   },
 } as const;
 const quote = page.proof.quote === 'none' ? null : quotes[page.proof.quote];
@@ -118,17 +120,18 @@ const softwareGroups: SoftwareGroup[] = [
   { title: groupTitles.production, items: softwareBySlug(page.software.slugs.filter((s) => production.has(s))) },
   { title: groupTitles.also, items: softwareBySlug(page.software.slugs.filter((s) => !production.has(s))) },
 ].filter((g) => g.items.length > 0);
-const logoColumns = Math.max(4, Math.min(7, ...softwareGroups.map((g) => g.items.length))) as 4 | 5 | 6 | 7;
+const logoColumns = Math.max(4, Math.min(7, Math.max(...softwareGroups.map((g) => g.items.length)))) as 4 | 5 | 6 | 7;
 
 const calc = page.calculator;
 // Keep "AS AMENDED" together and let the line break after the middle dot, never inside it.
 const nbsp = '\u00a0';
 const redlineTitle = page.redline.title.replace(/ \u00b7 AS AMENDED$/, `${nbsp}\u00b7 AS${nbsp}AMENDED`);
-// Closing title: the last sentence on its own line from 768 px, as on the home page.
-const closingParts = page.closing.h2.match(/[^.]+\./g)?.map((s) => s.trim()) ?? [page.closing.h2];
-const closingLead = closingParts.slice(0, -1).join(' ');
-const closingLast = closingParts.at(-1) ?? '';
-const faqList = faqItems(page).map((f) => ({ q: f.question, a: f.answer }));
+// ClosingCta sets the standard title on three lines; pass a title only when a page has its own.
+const standardClosing = 'Thirty minutes. Two workflows mapped. A straight answer.';
+const closingTitle = page.closing.h2 === standardClosing ? undefined : page.closing.h2;
+// AskedAndAnswered prints the OBJECTION label itself, so the data's "Objection: " prefix is dropped here.
+const asObjection = (s: string) => s.replace(/^Objection: /, '').replace(/^./, (c) => c.toUpperCase());
+const faqList = faqItems(page).map((f) => ({ q: f.question, a: f.answer, objection: asObjection(f.objection) }));
 const headingId = (key: string) => `${key}-title`;
 
 const breadcrumbs = [
@@ -196,8 +199,7 @@ const jsonLd = [
               title={page.clerks.heading}
               lead={`${page.clerks.lead} ${clerksLeadTail}`}
             />
-            {/* SCENE: ClerkBinder (scenes branch), one tab per item, vignette props from item.vignette */}
-            <ClerkUses class="mt-12" items={page.clerks.items} />
+            <ClerkUses class="mt-12" id={`${page.slug}-clerk`} items={page.clerks.items} />
             <div class="pa-foot">
               <Button href={routes.whatWeAutomate} variant="link">See what each clerk does</Button>
             </div>
@@ -229,8 +231,7 @@ const jsonLd = [
             )}
             {quote && (
               <div class="pa-quote">
-                {/* SCENE: Quotes (scenes branch) */}
-                <PleadingPaper quote={quote.quote} who={quote.who} context={quote.context} size={page.proof.quote === 'dimmich' ? 'lg' : 'md'} />
+                <Quotes items={[quote]} />
               </div>
             )}
           </>
@@ -251,10 +252,6 @@ const jsonLd = [
             )}
             {calc.mode === 'capacity' ? (
               <>
-                {/* Swap for the Calculator `exampleLabel` prop after the next merge of main */}
-                <p class="pa-example">
-                  <span class="pa-example-label">What the defaults stand for</span> {calc.example.label}
-                </p>
                 <Calculator
                   class="pa-calc"
                   id={`${page.slug}-calc`}
@@ -263,8 +260,10 @@ const jsonLd = [
                   matters={calc.example.matters}
                   minutesPerMatter={calc.example.minutesPerMatter}
                   hourValue={calc.rate}
-                  sourceNote={calculatorSourceNote(page)}
-                />
+                  exampleLabel={`Example values, change them: ${calc.example.label}`}
+                >
+                  <CalcSource slot="source-capacity" page={page} />
+                </Calculator>
               </>
             ) : (
               <Calculator
@@ -273,8 +272,9 @@ const jsonLd = [
                 mode="hourly"
                 title={calculatorTitle(page)}
                 rate={calc.rate}
-                sourceNote={calculatorSourceNote(page)}
-              />
+              >
+                <CalcSource slot="source" page={page} />
+              </Calculator>
             )}
           </>
         )}
@@ -305,7 +305,6 @@ const jsonLd = [
                 </div>
               </div>
               <div slot="side" class="pa-control-side">
-                {/* SCENE: ApprovalGate (scenes branch) could replace this note */}
                 <PadNote>
                   <p>
                     <span class="pad-line">No autonomous filing.</span>
@@ -341,20 +340,14 @@ const jsonLd = [
         {b.kind === 'questions' && (
           <div class="pa-faq">
             <SectionHead id={headingId(b.key)} eyebrow={sectionEyebrows.questions} title={faqHeading} class="pa-faq-head" />
-            {/* SCENE: AskedAndAnswered (scenes branch), objection lines from faqItems(page) */}
-            <Faq items={faqList} />
+            <AskedAndAnswered items={faqList} />
           </div>
         )}
       </Section>
     ))
   }
 
-  <!-- SCENE: ClosingCta (scenes branch) -->
-  <CtaBand id="closing" body={page.closing.line}>
-    <Fragment slot="title">
-      {closingLead && <span class="cta-line">{closingLead}</span>} <span class="cta-line">{closingLast}</span>
-    </Fragment>
-  </CtaBand>
+  <ClosingCta id="closing" title={closingTitle} body={page.closing.line} />
 </Base>
 
 <style>
@@ -367,8 +360,8 @@ const jsonLd = [
   .pa-intro {
     margin-top: 1.25rem;
     max-width: 36rem;
-    font-size: var(--text-lead);
-    line-height: 1.55;
+    font-size: 1.125rem;
+    line-height: 1.6;
     color: var(--color-ink-2);
   }
   .pa-intro-wide {
@@ -394,21 +387,6 @@ const jsonLd = [
   .pa-feenote p {
     margin-top: 0.375rem;
     color: var(--color-ink-2);
-  }
-  .pa-example {
-    margin-top: 2.5rem;
-    max-width: 46rem;
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
-    color: var(--color-ink-2);
-  }
-  .pa-example-label {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-ink-3);
-    margin-right: 0.375rem;
   }
   :global(.pa-calc) {
     margin-top: 1rem;
@@ -484,12 +462,6 @@ const jsonLd = [
   @media (min-width: 48rem) {
     .pa-authority {
       padding: 1.75rem 2rem 1.5rem;
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .cta-line {
-      display: block;
     }
   }
 
