@@ -16,6 +16,8 @@
  *   npm run shots -- / --motion           # do not emulate reduced motion
  *   npm run shots -- / --scale=2          # device pixel ratio (sharper element captures)
  *   npm run shots -- / --nojs             # JavaScript disabled
+ *   npm run shots -- / --click="[data-goto='1']" --at=".hloop"   # click something first
+ *   npm run shots -- / --widths=1366x768 --probe=".hloop-cap"        # where elements sit against the fold
  *   npm run shots -- / --motion --frames=1500,4000,7000   # viewport captures over time (loops)
  *   npm run shots -- / --motion --at="[data-story-step='4']|#calculator"   # viewport shots with each element centred
  *
@@ -52,11 +54,21 @@ const toRoute = (r) => {
 };
 const routes = args.filter((a) => !a.startsWith('--')).map(toRoute);
 if (routes.length === 0) routes.push('/');
-const widths = value('widths', '375,768,1280,1536')
+const defaultHeight = Number(value('height', '900'));
+// --widths=375,1280x800,1366x768: a width, or WIDTHxHEIGHT for a specific viewport
+const sizes = value('widths', '375,768,1280,1536')
   .split(',')
-  .map((w) => Number(w.trim()))
-  .filter(Boolean);
-const height = Number(value('height', '900'));
+  .map((w) => w.trim())
+  .filter(Boolean)
+  .map((w) => {
+    const [a, b] = w.split('x').map(Number);
+    return { width: a, height: b || defaultHeight, tag: b ? `${a}x${b}` : String(a) };
+  })
+  .filter((v) => v.width > 0);
+// --probe='sel1|sel2': print where each element sits relative to the first screen (no scrolling)
+// --click='sel': click an element (e.g. a scene's dot) before the captures
+const clickSel = value('click', '');
+const probes = value('probe', '').split('|').map((x) => x.trim()).filter(Boolean);
 const slices = Boolean(flag('slices'));
 const element = value('el', '');
 const state = value('state', '');
@@ -152,7 +164,7 @@ try {
 
   const problems = [];
   for (const route of routes) {
-    for (const width of widths) {
+    for (const { width, height, tag } of sizes) {
       const context = await browser.newContext({
         viewport: { width, height },
         deviceScaleFactor: scale,
@@ -177,11 +189,22 @@ try {
         const t0 = Date.now();
         for (const [k, ms] of frames.entries()) {
           await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0)));
-          await page.screenshot({ path: join(outDir, `${slug(route)}-${width}-f${k + 1}.png`) });
-          console.log(`  ${slug(route)}-${width}-f${k + 1}.png (${ms} ms)`);
+          await page.screenshot({ path: join(outDir, `${slug(route)}-${tag}-f${k + 1}.png`) });
+          console.log(`  ${slug(route)}-${tag}-f${k + 1}.png (${ms} ms)`);
         }
         await context.close();
         continue;
+      }
+      if (probes.length) {
+        const rows = await page.evaluate((sels) => sels.map((sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return `${sel}: not found`;
+          const r = el.getBoundingClientRect();
+          const fold = window.innerHeight;
+          return `${sel}: top ${Math.round(r.top)}, bottom ${Math.round(r.bottom)} of ${fold} ${r.bottom <= fold ? 'ABOVE the fold' : 'BELOW the fold by ' + Math.round(r.bottom - fold) + 'px'}`;
+        }), probes);
+        console.log(`  ${route} @${tag}:`);
+        rows.forEach((row) => console.log(`    ${row}`));
       }
       // Load lazy images before a full-page capture
       if (!nojs) await page.evaluate(async () => {
@@ -201,7 +224,11 @@ try {
         await page.waitForTimeout(2500);
       }
 
-      const base = `${slug(route)}-${width}${nojs ? '-nojs' : ''}`;
+      if (clickSel) {
+        await page.locator(clickSel).first().click();
+        await page.waitForTimeout(600);
+      }
+      const base = `${slug(route)}-${tag}${nojs ? '-nojs' : ''}`;
       if (state === 'menu' && width < 1024) {
         await page.click('[data-menu-toggle]');
         await page.waitForTimeout(150);

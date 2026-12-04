@@ -1,0 +1,292 @@
+---
+/**
+ * DryRunFunnel (DESIGN-V2 6.4): Exhibit A as a dry-run report. Four bars on one
+ * scale (329 = 100%) narrow from messages read to entries flagged; a ledger
+ * double rule; then the result, 26.5 hours, and what that is at the Clio
+ * average rate. Real numbers only (CONTENT.md section 4). Meant for a ledger
+ * section. Bars grow in sequence, figures count up; final and readable without
+ * JavaScript or with reduced motion.
+ *
+ *   <Section tone="ledger" id="exhibit-a" labelledby="s3-title">
+ *     <SectionHead ... />
+ *     <DryRunFunnel class="mt-12" />
+ *   </Section>
+ *
+ * Props: letter (exhibit letter, default "A"), note (margin note text, or false
+ * for none; default "two days, one mailbox"), class.
+ */
+import '../../styles/scenes.css';
+import ExhibitSticker from '../marks/ExhibitSticker.astro';
+import MarginNote from '../marks/MarginNote.astro';
+import { firms } from '../../data/firms';
+
+interface Props {
+  letter?: string;
+  note?: string | false;
+  class?: string;
+}
+
+const { letter = 'A', note = 'two days, one mailbox', class: className } = Astro.props;
+
+const firm = firms['campbell-huber'].name;
+const rows = [
+  { value: '329', lead: 'messages read.', rest: '', pct: 100, tone: 'all' },
+  { value: '135', lead: 'were billable work.', rest: '', pct: (135 / 329) * 100, tone: 'billable' },
+  { value: '94', lead: 'time entries proposed.', rest: 'Several messages are often one task.', pct: (94 / 329) * 100, tone: 'entries' },
+  { value: '29', lead: 'flagged for an attorney.', rest: 'The clerk was not sure, so it asked.', pct: (29 / 329) * 100, tone: 'flagged' },
+];
+const step = 220;
+---
+
+<div class:list={['drf-wrap', className]}>
+  {
+    note && (
+      <>
+        <span class="drf-note drf-note-side">
+          <MarginNote text={note} arrow="left" rotate={-2} delay={1900} />
+        </span>
+        <span class="drf-note drf-note-top">
+          <MarginNote text={note} arrow="down" flip rotate={-2} delay={1900} />
+        </span>
+      </>
+    )
+  }
+  <figure class="drf" data-reveal-group>
+    <ExhibitSticker letter={letter} corner />
+    <figcaption class="drf-head">Dry run report · Two days of sent mail · {firm}</figcaption>
+
+    <ol class="drf-rows">
+      {
+        rows.map((r, i) => (
+          <li class:list={['drf-row', `drf-${r.tone}`]}>
+            <span class="drf-fig" data-reveal="count" data-reveal-delay={String(i * step)}>
+              {r.value}
+            </span>
+            <div class="drf-main">
+              <p class="drf-text">
+                <span class="drf-lead">{r.lead}</span>
+                {r.rest && <span class="drf-rest"> {r.rest}</span>}
+              </p>
+              <span class="drf-track" aria-hidden="true">
+                <span
+                  class="drf-bar"
+                  style={`--w: ${r.pct.toFixed(1)}%`}
+                  data-reveal="grow"
+                  data-reveal-delay={String(i * step)}
+                />
+              </span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="drf-total">
+      <span class="drf-rule" aria-hidden="true" data-reveal="wipe" data-reveal-delay="1000"></span>
+      <div class="drf-result">
+        <p class="drf-hours">
+          <span class="drf-hours-fig" data-reveal="count" data-reveal-delay="1150">26.5</span>
+          <span class="drf-hours-text">hours of billable time nobody had recorded.</span>
+        </p>
+        <div class="drf-money" data-reveal data-reveal-delay="1550">
+          <p>At the average US lawyer rate of $362 an hour, that is $9,593.</p>
+          <p class="drf-foot">Average rate: Clio, October 2026. Not the firm’s own rate.</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<style>
+  .drf-wrap {
+    position: relative;
+    max-width: 52rem;
+  }
+  .drf {
+    position: relative;
+    padding: 2.5rem 1.25rem 1.75rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  @media (min-width: 48rem) {
+    .drf {
+      padding: 2.75rem 2.5rem 2.25rem;
+    }
+  }
+  .drf-head {
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+
+  /* rows: figure on the left, the sentence and its bar on the right */
+  .drf-row {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+    padding-block: 1.125rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .drf-row:last-child {
+    border-bottom: 0;
+  }
+  @media (min-width: 48rem) {
+    .drf-row {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      column-gap: 1.75rem;
+      padding-block: 1.25rem;
+    }
+  }
+  .drf-fig {
+    justify-self: end;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+    text-align: right;
+  }
+  .drf-text {
+    color: var(--color-ink-2);
+    line-height: 1.45;
+  }
+  .drf-lead {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .drf-rest {
+    color: var(--color-ink-3);
+  }
+  /* one scale for every bar: the track is the 329, drawn as a hairline */
+  .drf-track {
+    position: relative;
+    display: block;
+    height: 0.875rem;
+    margin-top: 0.625rem;
+  }
+  .drf-track::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: var(--color-rule);
+  }
+  .drf-bar {
+    position: relative;
+    display: block;
+    width: var(--w);
+    min-width: 3px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--color-green-600);
+  }
+  .drf-all .drf-bar {
+    background: var(--color-bone-2);
+    box-shadow: inset 0 0 0 1px var(--color-rule-2);
+  }
+  .drf-entries .drf-bar {
+    background: var(--color-green-800);
+  }
+  .drf-flagged .drf-bar {
+    background: var(--color-pad-400);
+  }
+  .drf-flagged .drf-fig,
+  .drf-flagged .drf-lead {
+    color: var(--color-pad-700);
+  }
+
+  /* the total: a ledger double rule, then the result */
+  .drf-total {
+    margin-top: 0.5rem;
+  }
+  .drf-rule {
+    display: block;
+    height: 4px;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .drf-result {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.375rem;
+  }
+  @media (min-width: 48rem) {
+    .drf-result {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      column-gap: 2.5rem;
+      align-items: end;
+    }
+  }
+  .drf-hours {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .drf-hours-fig {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-figure);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+  }
+  .drf-hours-text {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--color-ink);
+    max-width: 22rem;
+  }
+  .drf-money {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-2);
+  }
+  @media (min-width: 48rem) {
+    .drf-money {
+      padding-left: 1.25rem;
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+  .drf-foot {
+    margin-top: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+
+  /* the margin note: beside the report's header where there is room (1280 px and
+     up), above the report's right end otherwise */
+  .drf-note-top {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 1.5rem -0.25rem 0;
+  }
+  .drf-note-side {
+    display: none;
+  }
+  @media (min-width: 80rem) {
+    .drf-note-top {
+      display: none;
+    }
+    .drf-note-side {
+      display: block;
+      position: absolute;
+      top: 1.5rem;
+      left: calc(100% + 1rem);
+    }
+  }
+</style>

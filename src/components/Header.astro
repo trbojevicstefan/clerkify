@@ -376,7 +376,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       display: none !important;
     }
   }
-  @media (min-width: 80rem) {
+  /* the byline fits beside the lockup from 1200 px without crowding the nav */
+  @media (min-width: 75rem) {
     .hdr-by {
       display: inline-flex;
     }

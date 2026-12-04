@@ -1,0 +1,13 @@
+# Normalise line endings in the repository (stops CRLF warnings on Windows checkouts)
+* text=auto eol=lf
+
+# Binary files: never touch
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

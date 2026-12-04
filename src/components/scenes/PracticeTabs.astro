@@ -1,0 +1,86 @@
+---
+/**
+ * PracticeTabs: the 12 practice areas grouped under three coloured index tabs
+ * by how the practice bills (Hourly, Flat fee, Contingency), each practice a
+ * quiet link with its one-line hook (CONTENT.md section 12). Each panel opens
+ * with one line on what the first clerk does for that fee model. Below 768 px
+ * (and without JavaScript) the three groups stack, each under its tab chip.
+ * For the home "Your practice" section (bone).
+ *
+ *   <PracticeTabs class="mt-12" />
+ *
+ * Props: id (unique per page, default "practice-tabs"), class.
+ */
+import IndexTabs from '../marks/IndexTabs.astro';
+import PracticeAreaList from '../PracticeAreaList.astro';
+import { practiceAreas, type FeeGroup } from '../../data/site';
+
+interface Props {
+  id?: string;
+  class?: string;
+}
+
+const { id = 'practice-tabs', class: className } = Astro.props;
+
+// The fee grouping on the home page (DESIGN-V2 section 7, #11).
+const groups: Record<FeeGroup, string[]> = {
+  hourly: [
+    'medical-malpractice',
+    'family-law',
+    'estate-planning-probate',
+    'employment-law',
+    'business-law',
+    'insurance-defense',
+    'civil-litigation',
+    'privacy-data-protection',
+  ],
+  flat: ['real-estate-law', 'immigration', 'criminal-defense'],
+  contingency: ['personal-injury'],
+};
+const areas = (g: FeeGroup) => groups[g].map((slug) => practiceAreas.find((p) => p.slug === slug)!);
+const label = (name: string, g: FeeGroup) => `${name} · ${groups[g].length}`;
+---
+
+<IndexTabs
+  id={id}
+  class={['pt', className].filter(Boolean).join(' ')}
+  label="Practice areas by how they bill"
+  tabs={[
+    { id: 'hourly', label: label('Hourly', 'hourly'), tone: 'pad' },
+    { id: 'flat', label: label('Flat fee', 'flat'), tone: 'manila' },
+    { id: 'contingency', label: label('Contingency', 'contingency'), tone: 'blue' },
+  ]}
+>
+  <div slot="hourly" class="pt-panel">
+    <p class="pt-intro">Billed by the hour. The first clerk finds the time that never reached a timesheet.</p>
+    <PracticeAreaList areas={areas('hourly')} columns={2} />
+  </div>
+  <div slot="flat" class="pt-panel">
+    <p class="pt-intro">Billed per matter. There is no unbilled hour to recover, so the gain is hours returned.</p>
+    <PracticeAreaList areas={areas('flat')} columns={2} />
+  </div>
+  <div slot="contingency" class="pt-panel">
+    <p class="pt-intro">Paid on the outcome. The gain is hours returned, with time records kept where a fee dispute needs them.</p>
+    <PracticeAreaList areas={areas('contingency')} columns={2} />
+  </div>
+</IndexTabs>
+
+<style>
+  .pt-intro {
+    max-width: 40rem;
+    margin-bottom: 1.25rem;
+    color: var(--color-ink-2);
+  }
+  /* every panel as tall as the longest list (measured), so switching tabs never
+     moves the page */
+  @media (min-width: 48rem) {
+    :global(.pt[data-mode='tabs']) .pt-panel {
+      min-height: 32.25rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    :global(.pt[data-mode='tabs']) .pt-panel {
+      min-height: 26.75rem;
+    }
+  }
+</style>

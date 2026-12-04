@@ -33,8 +33,11 @@ interface Props {
   matters?: number;
   minutesPerMatter?: number;
   hourValue?: number;
-  /** Replaces the default source line (e.g. a practice with no Clio figure). Plain text. */
+  /** Replaces the default source line (e.g. a practice with no Clio figure). Plain text.
+   *  For a line with links use the `source` slot (hourly) and the `source-capacity` slot instead. */
   sourceNote?: string;
+  /** The example line above the capacity inputs. Default "Example values, change them."; "" hides it. */
+  exampleLabel?: string;
   /** The "Book a 30-minute call" button under the results. */
   cta?: boolean;
   class?: string;
@@ -56,11 +59,14 @@ const {
   minutesPerMatter = 90,
   hourValue = 362,
   sourceNote,
+  exampleLabel = 'Example values, change them.',
   cta = true,
   class: className,
 } = Astro.props;
 
 const Heading = `h${level}` as 'h2' | 'h3';
+const hasSource = Astro.slots.has('source');
+const hasSourceCapacity = Astro.slots.has('source-capacity');
 const showHourly = mode === 'hourly' || mode === 'both';
 const showCapacity = mode === 'capacity' || mode === 'both';
 
@@ -166,7 +172,7 @@ const fid = (name: string) => `${id}-${name}`;
       {
         showCapacity && (
           <div class="calc-inputs" data-inputs="capacity">
-            <p class="calc-example">Example values, change them.</p>
+            {exampleLabel && <p class="calc-example">{exampleLabel}</p>}
             {capacityFields.map((f) => (
               <CalcField id={fid(f.name)} {...f} />
             ))}
@@ -265,7 +271,11 @@ const fid = (name: string) => `${id}-${name}`;
   {
     showHourly && (
       <p class="calc-source" data-source="hourly">
-        {sourceNote ?? (
+        {hasSource ? (
+          <slot name="source" />
+        ) : sourceNote ? (
+          sourceNote
+        ) : (
           <>
             Default rate:{' '}
             <a href={rateUrl} target="_blank" rel="noopener">Clio average hourly rates, October 2026<span class="sr-only"> (opens in a new tab)</span></a>{'. Default billed-and-collected share: '}
@@ -278,7 +288,11 @@ const fid = (name: string) => `${id}-${name}`;
   {
     showCapacity && (
       <p class="calc-source" data-source="capacity">
-        {sourceNote ?? (
+        {hasSourceCapacity ? (
+          <slot name="source-capacity" />
+        ) : sourceNote ? (
+          sourceNote
+        ) : (
           <>
             Default value of an hour:{' '}
             <a href={rateUrl} target="_blank" rel="noopener">Clio average hourly rates, October 2026<span class="sr-only"> (opens in a new tab)</span></a>{'. Matters and minutes are example values.'}

@@ -1,0 +1,232 @@
+---
+/**
+ * Docket Clerk vignette: a notice with its date highlighted becomes a calendar
+ * tile on the matter, staged with NEEDS YOUR CONFIRMATION, which turns into a
+ * tick once a person confirms. The final, static picture shows the confirmed
+ * date. Every text is a prop; the defaults are the DESIGN-V2 example (a notice
+ * of hearing, March 14 at 9:30 am, Courtroom 4B).
+ *
+ *   <VignetteDocket />
+ *   <VignetteDocket size="md" caption={false} />
+ *   <VignetteDocket noticeTitle="Annual report reminder"
+ *     noticeText="The annual report for Halvorsen Tool, LLC is due by April 1."
+ *     highlight="April 1" tile={{ month: 'Apr', day: '1', time: 'Due', label: 'Annual report' }}
+ *     matter="Halvorsen Tool, LLC" place={false} />
+ *
+ * Props: noticeTitle, noticeText, highlight (the date phrase inside noticeText),
+ * tile ({ month, day, time, label }), matter, place (or false), chip (the interim
+ * state), doneLabel ("Confirmed"), alt, size, caption, replayButton, id, class.
+ */
+import VignetteFrame from './VignetteFrame.astro';
+import Arrow from '../parts/Arrow.astro';
+import { highlightSegments } from './text';
+
+interface Tile {
+  month: string;
+  day: string;
+  time: string;
+  label: string;
+}
+
+interface Props {
+  noticeTitle?: string;
+  noticeText?: string;
+  highlight?: string;
+  tile?: Tile;
+  matter?: string;
+  place?: string | false;
+  chip?: string;
+  doneLabel?: string;
+  alt?: string;
+  size?: 'md' | 'lg';
+  caption?: boolean | string;
+  replayButton?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  noticeTitle = 'Notice of hearing',
+  noticeText = 'The motion to compel will be heard on March 14 at 9:30 am, Courtroom 4B.',
+  highlight = 'March 14 at 9:30 am',
+  tile = { month: 'Mar', day: '14', time: '9:30 am', label: 'Hearing' },
+  matter = 'Okafor v. Lakeshore Builders',
+  place = 'Courtroom 4B',
+  chip = 'Needs your confirmation',
+  doneLabel = 'Confirmed',
+  alt,
+  size = 'lg',
+  caption = true,
+  replayButton = false,
+  id,
+  class: className,
+} = Astro.props;
+
+const segments = highlightSegments(noticeText, [highlight]);
+const altText =
+  alt ??
+  `Illustration: a ${noticeTitle.toLowerCase()} is read and the date, ${highlight}, is put on the calendar for ${matter}. It waits for a person to confirm it.`;
+---
+
+<VignetteFrame kind="docket" size={size} caption={caption} replayButton={replayButton} id={id} class={className} alt={altText}>
+  <div class="vd">
+    <div class="vd-notice" data-reveal>
+      <p class="sc-label">{noticeTitle}</p>
+      <p class="vd-text">
+        {
+          segments.map((s) =>
+            s.hl >= 0 ? (
+              <mark class:list={['sc-hl', s.text.length <= 24 && 'vd-date']} data-reveal="sweep" data-reveal-delay="420">{s.text}</mark>
+            ) : (
+              s.text
+            ),
+          )
+        }
+      </p>
+    </div>
+
+    <Arrow class="vd-arrow" dir="down" delay={950} />
+
+    <div class="vd-cal" data-reveal data-reveal-delay="1050">
+      <p class="vd-tile">
+        <span class="vd-mon">{tile.month}</span>
+        <span class="vd-day">{tile.day}</span>
+      </p>
+      <div class="vd-info">
+        <p class="vd-what">{tile.time} · {tile.label}</p>
+        <p class="vd-matter">{matter}</p>
+        {place && <p class="vd-where">{place}</p>}
+        <p class="vd-status">
+          <span class="vd-pending" data-reveal="interim" data-reveal-delay="1350">{chip}</span>
+          <span class="sc-done vd-done" data-reveal="pop" data-reveal-delay="3000">{doneLabel}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</VignetteFrame>
+
+<style>
+  .vd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vd-pending,
+  .vd-done {
+    max-width: 100%;
+  }
+  .vd-notice,
+  .vd-cal {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+  }
+  .vd-notice {
+    padding: 0.875em 1em 1em;
+  }
+  .vd-date {
+    white-space: nowrap;
+  }
+  .vd-text {
+    margin-top: 0.5em;
+    font-size: 0.9375em;
+    line-height: 1.7;
+    color: var(--color-ink-2);
+  }
+  :global(.vd-arrow) {
+    justify-self: center;
+    padding-block: 0.5em;
+  }
+  .vd-cal {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1em;
+    align-items: start;
+    padding: 1em;
+  }
+  /* the calendar tile: a month band over the day */
+  .vd-tile {
+    display: grid;
+    width: 4.25em;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 6px;
+    overflow: hidden;
+    text-align: center;
+    background: var(--color-paper);
+  }
+  .vd-mon {
+    padding: 0.25em 0 0.1875em;
+    background: var(--color-green-800);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.84em;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-paper);
+  }
+  .vd-day {
+    padding: 0.25em 0 0.3125em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75em;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums;
+    color: var(--color-ink);
+  }
+  .vd-what {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .vd-matter,
+  .vd-where {
+    font-size: 0.875em;
+    color: var(--color-ink-2);
+  }
+  .vd-where {
+    color: var(--color-ink-3);
+  }
+  /* both states share one cell, so the swap never moves anything */
+  .vd-status {
+    display: grid;
+    justify-items: start;
+    margin-top: 0.625em;
+  }
+  .vd-status > * {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+  .vd-pending {
+    --hold: 1800ms;
+    padding: 0.25em 0.5em;
+    border-radius: 4px;
+    background: var(--color-pad-100);
+    border: 1px solid var(--color-pad-400);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.84em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-pad-700);
+  }
+  .vd-done {
+    padding: 0.25em 0.5em;
+    border-radius: 4px;
+    background: var(--color-green-50);
+    border: 1px solid var(--color-green-100);
+  }
+
+  /* wide scene: the calendar card sits under the notice, indented, like the hero's slip */
+  @container sc (min-width: 32rem) {
+    .vd-notice {
+      width: 88%;
+    }
+    .vd-cal {
+      width: 88%;
+      justify-self: end;
+    }
+    :global(.vd-arrow) {
+      justify-self: start;
+      margin-left: 3em;
+    }
+  }
+</style>
