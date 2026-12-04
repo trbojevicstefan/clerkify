@@ -1,0 +1,22 @@
+---
+/**
+ * The highlighter (DESIGN.md section 3).
+ * - Default: pad-300 band behind the lower part of the text. One phrase per heading.
+ *   `draw` animates it once on load (use only in the page's H1).
+ * - variant="marker": the full-height pad-200 marker used inside mock emails.
+ * - `nowrap` keeps a short phrase on one line so the stroke is one stroke.
+ * On a dark band the stroke becomes pad-300 text (handled in global.css).
+ */
+interface Props {
+  variant?: 'stroke' | 'marker';
+  draw?: boolean;
+  nowrap?: boolean;
+  class?: string;
+}
+
+const { variant = 'stroke', draw = false, nowrap = false, class: className } = Astro.props;
+---
+
+<span
+  class:list={[variant === 'marker' ? 'hl-marker' : 'hl', nowrap && 'whitespace-nowrap', className]}
+  data-draw={draw && variant === 'stroke' ? '' : undefined}><slot /></span>

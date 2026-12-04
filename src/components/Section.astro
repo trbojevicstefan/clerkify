@@ -1,0 +1,41 @@
+---
+/**
+ * A page section: background tone, vertical padding and the page wrapper.
+ * Tones: paper, bone, manila (manila-100), ledger (green-bar stripes), pad (legal
+ * pad with ruled lines and a red margin line), dark (green-900). A long page uses at
+ * least four, never the same tone twice in a row; at most one dark band per page
+ * (two on the home page).
+ */
+interface Props {
+  tone?: 'paper' | 'bone' | 'manila' | 'ledger' | 'pad' | 'dark';
+  id?: string;
+  /** id of the heading that labels this section (sets aria-labelledby). */
+  labelledby?: string;
+  /** default: 72 to 112 px; slim: 32 to 40 px (logo strips); flush: no padding. */
+  space?: 'default' | 'slim' | 'flush';
+  /** Render children without the .wrap container. */
+  bare?: boolean;
+  class?: string;
+}
+
+const { tone = 'paper', id, labelledby, space = 'default', bare = false, class: className } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={labelledby}
+  class:list={[
+    `section-${tone}`,
+    space === 'default' && 'section',
+    space === 'slim' && 'section-slim',
+    className,
+  ]}
+>
+  {bare ? <slot /> : <div class="wrap"><slot /></div>}
+</section>
+
+<style>
+  .section-slim {
+    padding-block: clamp(1.75rem, 1.4rem + 1vw, 2.5rem);
+  }
+</style>

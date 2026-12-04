@@ -1,0 +1,122 @@
+---
+/**
+ * The hero for inner pages: optional breadcrumbs, eyebrow, H1 (use the
+ * `title` slot with one <Highlight draw>), lead, actions, and an optional
+ * figure on the right (7/5 split from xl). One per page; it renders the h1.
+ *
+ *   <PageHero eyebrow="For real estate firms" lead="...">
+ *     <Fragment slot="title">Contract in, <Highlight draw>matter open.</Highlight></Fragment>
+ *     <Button book size="lg" />
+ *     <Button href="#calculator" variant="link">See the numbers</Button>
+ *     <MockQueue slot="figure" />
+ *   </PageHero>
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  eyebrow?: string;
+  /** Section mark for long offer pages, e.g. "§". Usually omitted. */
+  mark?: string;
+  /** Plain title (use the `title` slot when it needs a highlight). */
+  title?: string;
+  lead?: string;
+  breadcrumbs?: { label: string; href: string }[];
+  /** paper (default) or bone. */
+  tone?: 'paper' | 'bone';
+  class?: string;
+}
+
+const { eyebrow, mark, title, lead, breadcrumbs, tone = 'paper', class: className } = Astro.props;
+const hasFigure = Astro.slots.has('figure');
+---
+
+<section class:list={['page-hero', `section-${tone}`, hasFigure && 'has-figure', className]} aria-labelledby="page-title">
+  <div class="wrap">
+    {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} class="page-hero-crumbs" />}
+    <div class="page-hero-grid">
+      <div class="page-hero-copy">
+        {
+          (eyebrow || mark) && (
+            <p class="eyebrow">
+              {mark && <span class="mark">{mark}</span>}
+              {eyebrow && <span>{eyebrow}</span>}
+            </p>
+          )
+        }
+        <h1 id="page-title" class="page-hero-title text-h1">
+          {Astro.slots.has('title') ? <slot name="title" /> : title}
+        </h1>
+        {lead && <p class="page-hero-lead text-lead">{lead}</p>}
+        {Astro.slots.has('lead') && <div class="page-hero-lead text-lead"><slot name="lead" /></div>}
+        {
+          Astro.slots.has('default') && (
+            <div class="page-hero-actions">
+              <slot />
+            </div>
+          )
+        }
+        {Astro.slots.has('after') && <div class="page-hero-after"><slot name="after" /></div>}
+      </div>
+      {
+        hasFigure && (
+          <div class="page-hero-figure">
+            <slot name="figure" />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-top: clamp(3rem, 2rem + 4vw, 5.5rem);
+    padding-bottom: clamp(4rem, 3rem + 4.5vw, 6.5rem);
+  }
+  :global(.page-hero-crumbs) {
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+  .page-hero-grid {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .page-hero-copy {
+    max-width: 46rem;
+  }
+  .page-hero-title {
+    margin-top: 1.25rem;
+    max-width: 18ch;
+  }
+  .page-hero-copy > .page-hero-title:first-child {
+    margin-top: 0;
+  }
+  .page-hero-lead {
+    margin-top: 1.5rem;
+    max-width: 38rem;
+    color: var(--color-ink-2);
+  }
+  .page-hero-actions {
+    margin-top: 2.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+  .page-hero-after {
+    margin-top: 1.75rem;
+  }
+  @media (min-width: 80rem) {
+    .has-figure .page-hero-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+      align-items: start;
+    }
+    .has-figure .page-hero-copy {
+      grid-column: 1 / span 7;
+      padding-top: 1.5rem;
+    }
+    .has-figure .page-hero-figure {
+      grid-column: 8 / span 5;
+    }
+  }
+</style>

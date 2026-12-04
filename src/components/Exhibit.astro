@@ -1,0 +1,31 @@
+---
+/**
+ * Exhibit caption for a proof figure: mono, ink-3, with a hairline.
+ * e.g. "Exhibit A · Two-day dry run, Campbell Huber, PLLC". Max four per page, lettered in order.
+ */
+interface Props {
+  /** The full caption text. */
+  text: string;
+  /** Hairline below (caption above the figure) or above (caption below it). */
+  rule?: 'below' | 'above' | 'none';
+  class?: string;
+}
+
+const { text, rule = 'below', class: className } = Astro.props;
+---
+
+<p class:list={['exhibit exhibit-caption', `rule-${rule}`, 'hairline', className]}>{text}</p>
+
+<style>
+  .exhibit-caption {
+    display: block;
+  }
+  .rule-below {
+    padding-bottom: 0.75rem;
+    border-bottom-width: 1px;
+  }
+  .rule-above {
+    padding-top: 0.75rem;
+    border-top-width: 1px;
+  }
+</style>

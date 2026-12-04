@@ -1,0 +1,28 @@
+---
+/**
+ * A Bates number, the page identity stamped on every produced document:
+ * "CLERKIFY-000001". Mono 11 px, decorative (aria-hidden). Rendered by the
+ * Footer; Base.astro numbers pages in site-map order (see batesFor in site.ts).
+ */
+interface Props {
+  number: number;
+  prefix?: string;
+  class?: string;
+}
+
+const { number, prefix = 'CLERKIFY', class: className } = Astro.props;
+const text = `${prefix}-${String(number).padStart(6, '0')}`;
+---
+
+<span class:list={['bates', className]} aria-hidden="true">{text}</span>
+
+<style>
+  .bates {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+</style>

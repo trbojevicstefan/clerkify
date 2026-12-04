@@ -1,0 +1,38 @@
+---
+/**
+ * A grid for cards (ClerkCard, FirmCard, custom tiles): one column on phones,
+ * two from md, `columns` from lg. Children are the cards themselves; use
+ * as="ul" and wrap each card in <li> when the cards form a list.
+ */
+interface Props {
+  columns?: 2 | 3 | 4;
+  as?: 'div' | 'ul' | 'ol';
+  class?: string;
+}
+
+const { columns = 3, as: Tag = 'div', class: className } = Astro.props;
+---
+
+<Tag class:list={['card-grid', `card-grid-${columns}`, className]}><slot /></Tag>
+
+<style>
+  .card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .card-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .card-grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

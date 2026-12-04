@@ -1,0 +1,67 @@
+---
+/**
+ * The approval stamp: a small rectangle with a 1.5 px green border, mono
+ * uppercase text, rotated -2 degrees (the only rotated element on the site).
+ * Place it absolutely over the lower right corner of a MockTimeEntry.
+ */
+interface Props {
+  /** First line, set larger. */
+  title?: string;
+  /** Second line. */
+  detail?: string;
+  class?: string;
+}
+
+const { title = 'Approved', detail = 'Posted to Smokeball', class: className } = Astro.props;
+---
+
+<div class:list={['stamp', className]}>
+  <span class="stamp-title">{title}</span>
+  <span class="stamp-sep" aria-hidden="true">·</span>
+  <span class="stamp-detail">{detail}</span>
+</div>
+
+<style>
+  .stamp {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.4375rem 0.6875rem 0.4375rem 0.75rem;
+    border: 1.5px solid var(--color-green-600);
+    border-radius: var(--radius-xs);
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-green-700);
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(-2deg);
+    box-shadow: 0 1px 2px rgb(15 20 25 / 0.06);
+  }
+  .stamp-title {
+    font-weight: 500;
+    color: var(--color-green-800);
+  }
+  .stamp-sep {
+    color: var(--color-green-600);
+  }
+  /* Narrow screens: two lines, so the stamp covers only the corner */
+  @media (max-width: 39.99rem) {
+    .stamp {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.1875rem;
+      padding: 0.4375rem 0.6875rem;
+    }
+    .stamp-sep {
+      display: none;
+    }
+    .stamp-title {
+      font-size: 0.9375rem;
+      letter-spacing: 0.12em;
+    }
+  }
+</style>

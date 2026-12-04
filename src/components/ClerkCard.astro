@@ -1,0 +1,115 @@
+---
+/**
+ * One of the six clerks: mono index, name in the serif, the job in one
+ * sentence, three "does" lines, and a hairline footer naming the firms where
+ * it runs. No icons. Optional `href` turns the name into a link.
+ */
+import { firms } from '../data/firms';
+import type { Clerk } from '../data/clerks';
+
+interface Props {
+  clerk: Clerk;
+  level?: 3 | 4;
+  href?: string;
+  class?: string;
+}
+
+const { clerk, level = 3, href, class: className } = Astro.props;
+const Tag = `h${level}` as 'h3' | 'h4';
+const running = clerk.runningAt.map((id) => firms[id].shortName).join(', ');
+---
+
+<article class:list={['clerk', className]}>
+  <p class="clerk-index">{clerk.index}</p>
+  <Tag class="clerk-name">{href ? <a href={href}>{clerk.name}</a> : clerk.name}</Tag>
+  <p class="clerk-job">{clerk.job}</p>
+  <ul class="clerk-does">
+    {clerk.does.map((line) => <li>{line}</li>)}
+  </ul>
+  <p class="clerk-foot"><span class="clerk-foot-label">Running at:</span> {running}</p>
+</article>
+
+<style>
+  .clerk {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.5rem 1.5rem 1.25rem;
+  }
+  @media (min-width: 64rem) {
+    .clerk {
+      padding: 1.75rem 1.75rem 1.375rem;
+    }
+  }
+  .clerk-index {
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-green-700);
+  }
+  .clerk-name {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    color: var(--color-ink);
+  }
+  .clerk-name a {
+    text-decoration: none;
+  }
+  .clerk-name a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .clerk-job {
+    margin-top: 0.625rem;
+    color: var(--color-ink);
+    line-height: 1.5;
+  }
+  .clerk-does {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  .clerk-does li {
+    position: relative;
+    padding-left: 1rem;
+  }
+  .clerk-does li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.4375rem;
+    height: 1px;
+    background: var(--color-rule-2);
+  }
+  .clerk-foot {
+    /* two lines reserved so the hairlines of a row line up */
+    min-height: calc(1rem + 2lh + 1px);
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  .clerk-does {
+    margin-bottom: 1.5rem;
+  }
+  .clerk-foot-label {
+    color: var(--color-ink-2);
+    font-weight: 500;
+  }
+</style>

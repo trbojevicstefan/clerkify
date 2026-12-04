@@ -1,0 +1,141 @@
+---
+/**
+ * An exhibit sticker: yellow label, ink border, "EXHIBIT" printed on top and
+ * the letter written on the line below. Rotated -4 degrees.
+ *
+ *   <ExhibitSticker letter="A" corner />                         overlaps the top-left corner of its
+ *                                                                 positioned parent (position: relative)
+ *   <ExhibitSticker letter="B" caption="Entries posted to Smokeball, Campbell Huber, PLLC" />
+ *                                                                 sticker + mono caption beside it
+ * Props: letter, caption, corner, size (sm | md | lg), rotate (deg, default -4).
+ * Max four exhibits per page, lettered in order. Real numbers only.
+ */
+interface Props {
+  letter: string;
+  caption?: string;
+  /** Absolutely positioned over the top-left corner of the nearest positioned parent. */
+  corner?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  rotate?: number;
+  class?: string;
+}
+
+const { letter, caption, corner = false, size = 'md', rotate = -4, class: className } = Astro.props;
+const rot = Math.max(-6, Math.min(6, rotate));
+const sticker = `Exhibit ${letter}`;
+---
+
+{
+  caption ? (
+    <p class:list={['ex-cap', className]}>
+      <span class:list={['ex', `ex-${size}`]} style={`--rot: ${rot}deg`} aria-hidden="true">
+        <span class="ex-word">Exhibit</span>
+        <span class="ex-letter">{letter}</span>
+      </span>
+      <span class="ex-cap-text">
+        <span class="sr-only">{sticker}: </span>
+        {caption}
+      </span>
+    </p>
+  ) : (
+    <span
+      class:list={['ex', `ex-${size}`, corner && 'ex-corner', className]}
+      style={`--rot: ${rot}deg`}
+      role="img"
+      aria-label={sticker}
+    >
+      <span class="ex-word" aria-hidden="true">Exhibit</span>
+      <span class="ex-letter" aria-hidden="true">{letter}</span>
+    </span>
+  )
+}
+
+<style>
+  .ex {
+    --w: 76px;
+    --h: 56px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    padding: 7px 8px 6px;
+    background: var(--color-pad-300);
+    border: 1.5px solid var(--color-ink);
+    border-radius: 6px;
+    box-shadow: var(--shadow-card);
+    rotate: var(--rot);
+    color: var(--color-ink);
+    user-select: none;
+  }
+  .ex-word {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    margin-right: -0.2em;
+    text-transform: uppercase;
+  }
+  .ex-letter {
+    min-width: 72%;
+    padding-bottom: 1px;
+    border-bottom: 1px solid var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 26px;
+    line-height: 0.95;
+    text-align: center;
+  }
+  .ex-sm {
+    --w: 60px;
+    --h: 44px;
+    padding: 5px 6px 5px;
+  }
+  .ex-sm .ex-word {
+    font-size: 8px;
+  }
+  .ex-sm .ex-letter {
+    font-size: 20px;
+  }
+  .ex-lg {
+    --w: 96px;
+    --h: 70px;
+    padding: 9px 10px 8px;
+  }
+  .ex-lg .ex-word {
+    font-size: 12px;
+  }
+  .ex-lg .ex-letter {
+    font-size: 33px;
+  }
+  .ex-corner {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--h) * -0.42);
+    left: calc(var(--w) * -0.18);
+  }
+  @media (max-width: 39.99rem) {
+    .ex-corner {
+      left: -6px;
+    }
+  }
+
+  .ex-cap {
+    display: flex;
+    align-items: center;
+    gap: 1.125rem;
+  }
+  .ex-cap-text {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-3);
+  }
+  :global(.section-dark) .ex-cap-text {
+    color: var(--color-green-200);
+  }
+</style>

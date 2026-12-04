@@ -1,0 +1,98 @@
+---
+/**
+ * Two columns on the 12-column grid (stacked below `from`):
+ * 7/5, 5/7, 6/6, 8/4, 4/8. Default slot = first column, slot="side" = second.
+ *
+ *   <Split ratio="5/7" align="center">
+ *     <SectionHead ... />
+ *     <MockQueue slot="side" />
+ *   </Split>
+ */
+interface Props {
+  ratio?: '7/5' | '5/7' | '6/6' | '8/4' | '4/8';
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  /** Breakpoint where the columns start: md (768) or lg (1024, default). */
+  from?: 'md' | 'lg';
+  /** Put the side column first when stacked. */
+  sideFirst?: boolean;
+  class?: string;
+}
+
+const { ratio = '7/5', align = 'start', from = 'lg', sideFirst = false, class: className } = Astro.props;
+const [a] = ratio.split('/');
+---
+
+<div
+  class:list={[
+    'split',
+    `split-${a}`,
+    `split-from-${from}`,
+    `split-align-${align}`,
+    sideFirst && 'split-side-first',
+    className,
+  ]}
+>
+  <div class="split-main"><slot /></div>
+  <div class="split-side"><slot name="side" /></div>
+</div>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .split-side-first .split-side {
+    order: -1;
+  }
+  .split-align-start {
+    align-items: start;
+  }
+  .split-align-center {
+    align-items: center;
+  }
+  .split-align-end {
+    align-items: end;
+  }
+  .split-align-stretch {
+    align-items: stretch;
+  }
+  @media (min-width: 48rem) {
+    .split-from-md {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+    .split-from-md .split-side {
+      order: 0;
+    }
+    .split-from-md.split-7 .split-main { grid-column: span 7; }
+    .split-from-md.split-7 .split-side { grid-column: span 5; }
+    .split-from-md.split-5 .split-main { grid-column: span 5; }
+    .split-from-md.split-5 .split-side { grid-column: span 7; }
+    .split-from-md.split-6 .split-main,
+    .split-from-md.split-6 .split-side { grid-column: span 6; }
+    .split-from-md.split-8 .split-main { grid-column: span 8; }
+    .split-from-md.split-8 .split-side { grid-column: span 4; }
+    .split-from-md.split-4 .split-main { grid-column: span 4; }
+    .split-from-md.split-4 .split-side { grid-column: span 8; }
+  }
+  @media (min-width: 64rem) {
+    .split-from-lg {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+    .split-from-lg .split-side {
+      order: 0;
+    }
+    .split-from-lg.split-7 .split-main { grid-column: span 7; }
+    .split-from-lg.split-7 .split-side { grid-column: span 5; }
+    .split-from-lg.split-5 .split-main { grid-column: span 5; }
+    .split-from-lg.split-5 .split-side { grid-column: span 7; }
+    .split-from-lg.split-6 .split-main,
+    .split-from-lg.split-6 .split-side { grid-column: span 6; }
+    .split-from-lg.split-8 .split-main { grid-column: span 8; }
+    .split-from-lg.split-8 .split-side { grid-column: span 4; }
+    .split-from-lg.split-4 .split-main { grid-column: span 4; }
+    .split-from-lg.split-4 .split-side { grid-column: span 8; }
+  }
+</style>

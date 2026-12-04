@@ -1,0 +1,311 @@
+---
+/**
+ * The time-entry "slip": a proposed entry exactly as a timekeeper reviews it.
+ * Mono field labels over values; the time set large in the serif; the UTBMS
+ * code in a mono chip; the source it came from; static Approve / Edit / Skip.
+ * One task per entry (no block billing). Codes must be real 1997 ABA UTBMS
+ * pairs (docs: research file section 3.2/3.3), e.g. "L340 · A104".
+ * Decorative: wrap it in a figure with a caption or a text alternative.
+ */
+interface Props {
+  matter: string;
+  date: string;
+  timekeeper: string;
+  narrative: string;
+  /** Tenths, as text: "0.4" */
+  hours: string;
+  code: string;
+  /** Label over the code, e.g. "UTBMS" or "Activity code". */
+  codeLabel?: string;
+  source: string;
+  /** Header status tag. */
+  status?: string;
+  /** Shorter status for narrow screens. */
+  statusShort?: string;
+  /** Show the static Approve / Edit / Skip row. */
+  actions?: boolean;
+  elevation?: 'card' | 'lift';
+  class?: string;
+}
+
+const {
+  matter,
+  date,
+  timekeeper,
+  narrative,
+  hours,
+  code,
+  codeLabel = 'UTBMS',
+  source,
+  status = 'Awaiting approval',
+  statusShort = 'For approval',
+  actions = true,
+  elevation = 'card',
+  class: className,
+} = Astro.props;
+---
+
+<div class:list={['slip', `elev-${elevation}`, className]}>
+  <div class="slip-head">
+    <span class="slip-kind">Proposed time entry</span>
+    {status && (
+      <span class="slip-status">
+        <span class="slip-dot"></span>
+        <span class="slip-status-long">{status}</span>
+        <span class="slip-status-short">{statusShort}</span>
+      </span>
+    )}
+  </div>
+
+  <div class="slip-body">
+    <div class="slip-top">
+      <div class="slip-field">
+        <span class="slip-k">Matter</span>
+        <span class="slip-v slip-matter">{matter}</span>
+      </div>
+      <div class="slip-field slip-time">
+        <span class="slip-k">Time</span>
+        <span class="slip-hours"><span class="slip-num">{hours}</span><span class="slip-unit">hrs</span></span>
+      </div>
+    </div>
+
+    <div class="slip-field slip-narr">
+      <span class="slip-k">Narrative</span>
+      <span class="slip-v slip-narrative">{narrative}</span>
+    </div>
+
+    <div class="slip-grid">
+      <div class="slip-field">
+        <span class="slip-k">Date</span>
+        <span class="slip-v slip-mono">{date}</span>
+      </div>
+      <div class="slip-field">
+        <span class="slip-k">Timekeeper</span>
+        <span class="slip-v slip-mono">{timekeeper}</span>
+      </div>
+      <div class="slip-field">
+        <span class="slip-k">{codeLabel}</span>
+        <span class="slip-chip">{code}</span>
+      </div>
+    </div>
+
+    <div class="slip-source">
+      <span class="slip-k">Source</span>
+      <span class="slip-v">{source}</span>
+    </div>
+  </div>
+
+  {
+    actions && (
+      <div class="slip-actions">
+        <span class="slip-btn slip-approve">Approve</span>
+        <span class="slip-btn slip-edit">Edit</span>
+        <span class="slip-btn slip-skip">Skip</span>
+      </div>
+    )
+  }
+  <slot />
+</div>
+
+<style>
+  .slip {
+    position: relative;
+    container-type: inline-size;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink-2);
+    text-align: left;
+  }
+  .elev-card {
+    box-shadow: var(--shadow-card);
+  }
+  .elev-lift {
+    box-shadow: var(--shadow-lift);
+  }
+  .slip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1.125rem;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-bone);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+  .slip-kind,
+  .slip-k {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .slip-kind {
+    color: var(--color-ink-2);
+    font-weight: 500;
+  }
+  .slip-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-ink-2);
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    padding: 0.3125rem 0.5625rem 0.3125rem 0.5rem;
+    white-space: nowrap;
+  }
+  .slip-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--color-pad-400);
+    box-shadow: 0 0 0 1px rgb(122 91 0 / 0.35);
+  }
+  .slip-body {
+    padding: 1rem 1.125rem 0;
+    display: grid;
+    gap: 0.875rem;
+  }
+  .slip-field {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    min-width: 0;
+  }
+  .slip-v {
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+  .slip-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: start;
+  }
+  .slip-matter {
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .slip-time {
+    text-align: right;
+    justify-items: end;
+  }
+  .slip-hours {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    line-height: 1;
+  }
+  .slip-num {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 0.9;
+  }
+  .slip-unit {
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+  .slip-narr {
+    padding-top: 0.875rem;
+    border-top: 1px dashed var(--color-rule-2);
+  }
+  .slip-narrative {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+  .slip-grid {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.75rem 1.5rem;
+  }
+  .slip-mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  .slip-chip {
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--color-green-800);
+    background: var(--color-green-50);
+    border: 1px solid var(--color-green-100);
+    border-radius: var(--radius-xs);
+    padding: 0 0.375rem;
+    white-space: nowrap;
+  }
+  .slip-source {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .slip-source .slip-v {
+    color: var(--color-ink-2);
+  }
+  .slip-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.125rem 0.875rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .slip-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 1.875rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .slip-approve {
+    background: var(--color-green-800);
+    color: var(--color-paper);
+  }
+  .slip-edit {
+    border: 1px solid var(--color-rule-2);
+    color: var(--color-ink);
+  }
+  .slip-skip {
+    color: var(--color-ink-3);
+    padding-inline: 0.5rem;
+  }
+  .slip-status-short {
+    display: none;
+  }
+  @container (max-width: 24rem) {
+    .slip-status-long {
+      display: none;
+    }
+    .slip-status-short {
+      display: inline;
+    }
+    .slip-kind {
+      letter-spacing: 0.04em;
+    }
+    .slip-grid {
+      grid-template-columns: auto auto;
+    }
+    .slip-grid > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

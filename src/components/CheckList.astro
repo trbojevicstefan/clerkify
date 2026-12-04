@@ -1,0 +1,65 @@
+---
+/**
+ * A short list with thin green check marks.
+ * layout="inline": the quiet row under hero buttons (wraps on small screens).
+ * layout="stack": a vertical list (cards, "what was built" lines).
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  items: string[];
+  layout?: 'inline' | 'stack';
+  size?: 'small' | 'body';
+  /** 'light' keeps paper colours inside a white card that sits on a dark band. */
+  tone?: 'auto' | 'light';
+  class?: string;
+}
+
+const { items, layout = 'stack', size = 'small', tone = 'auto', class: className } = Astro.props;
+---
+
+<ul class:list={['checks', `checks-${layout}`, `checks-${size}`, tone === 'light' && 'checks-light', className]}>
+  {
+    items.map((item) => (
+      <li>
+        <Icon name="check" size={size === 'small' ? 16 : 18} strokeWidth={1.75} class="checks-icon" />
+        <span>{item}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .checks li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .checks-small {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  .checks-body {
+    color: var(--color-ink-2);
+  }
+  :global(.checks-icon) {
+    color: var(--color-green-600);
+    margin-top: 0.22em;
+  }
+  .checks-stack {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .checks-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  :global(.section-dark) .checks-small:not(.checks-light) {
+    color: var(--color-green-200);
+  }
+  :global(.section-dark) .checks:not(.checks-light) :global(.checks-icon) {
+    color: var(--color-pad-300);
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+/**
+ * Section heading block: eyebrow (with optional § mark), title, lead, actions.
+ * Left-aligned. `align="center"` is for the closing call-to-action band only.
+ * Title markup: pass `title` as a string, or use the `title` slot when the
+ * heading needs a <Highlight>. Without a title, the eyebrow itself becomes the
+ * heading (styled as an eyebrow) so the section still has one.
+ */
+interface Props {
+  /** Section mark, e.g. "§ 2" (home page and long offer pages only). */
+  mark?: string;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  /** id for the heading (use with <Section labelledby>). */
+  id?: string;
+  level?: 1 | 2 | 3;
+  /** Heading size token. Defaults to h1 for level 1, h2 otherwise. */
+  size?: 'display' | 'h1' | 'h2' | 'h3';
+  align?: 'left' | 'center';
+  class?: string;
+}
+
+const { mark, eyebrow, title, lead, id, level = 2, size, align = 'left', class: className } = Astro.props;
+const Tag = `h${level}` as 'h1' | 'h2' | 'h3';
+const sizeToken = size ?? (level === 1 ? 'h1' : level === 3 ? 'h3' : 'h2');
+// Literal class names so Tailwind generates them.
+const sizeClass = { display: 'text-display', h1: 'text-h1', h2: 'text-h2', h3: 'text-h3' }[sizeToken];
+const hasTitle = Boolean(title) || Astro.slots.has('title');
+const hasLead = Boolean(lead) || Astro.slots.has('lead');
+---
+
+<div class:list={['section-head', align === 'center' && 'is-center', className]}>
+  {
+    (mark || eyebrow) &&
+      (hasTitle ? (
+        <p class="eyebrow">
+          {mark && <span class="mark">{mark}</span>}
+          {eyebrow && <span>{eyebrow}</span>}
+        </p>
+      ) : (
+        <Tag class="eyebrow" id={id}>
+          {mark && <span class="mark">{mark}</span>}
+          {eyebrow && <span>{eyebrow}</span>}
+        </Tag>
+      ))
+  }
+  {
+    hasTitle && (
+      <Tag id={id} class:list={['section-title', sizeClass]}>
+        {Astro.slots.has('title') ? <slot name="title" /> : title}
+      </Tag>
+    )
+  }
+  {
+    hasLead && (
+      <p class="section-lead text-lead">{Astro.slots.has('lead') ? <slot name="lead" /> : lead}</p>
+    )
+  }
+  {
+    Astro.slots.has('default') && (
+      <div class="section-actions">
+        <slot />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .section-head {
+    max-width: 50rem;
+  }
+  .section-head.is-center {
+    margin-inline: auto;
+    text-align: center;
+  }
+  .section-title {
+    margin-top: 1.125rem;
+    max-width: 30ch;
+  }
+  .section-head > .section-title:first-child {
+    margin-top: 0;
+  }
+  .text-display.section-title,
+  .text-h1.section-title {
+    max-width: 18ch;
+  }
+  .text-h3.section-title {
+    max-width: 30ch;
+  }
+  .is-center .section-title {
+    margin-inline: auto;
+  }
+  .section-lead {
+    margin-top: 1.25rem;
+    max-width: var(--container-measure);
+    color: var(--color-ink-2);
+  }
+  :global(.section-dark) .section-lead {
+    color: var(--color-green-200);
+  }
+  .is-center .section-lead {
+    margin-inline: auto;
+  }
+  .section-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+  .is-center .section-actions {
+    justify-content: center;
+  }
+</style>

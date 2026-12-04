@@ -1,0 +1,344 @@
+---
+/**
+ * Private test page: every mark, every reveal type, the type system and the
+ * section tones. noindex, excluded from the sitemap and disallowed in robots.txt.
+ */
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import Redline from '../../components/marks/Redline.astro';
+import CommentBubble from '../../components/marks/CommentBubble.astro';
+import MarginNote from '../../components/marks/MarginNote.astro';
+import ExhibitSticker from '../../components/marks/ExhibitSticker.astro';
+import Stamp from '../../components/marks/Stamp.astro';
+import Folder from '../../components/marks/Folder.astro';
+import IndexTabs from '../../components/marks/IndexTabs.astro';
+import PleadingPaper from '../../components/marks/PleadingPaper.astro';
+import SignHere from '../../components/marks/SignHere.astro';
+import Bates from '../../components/marks/Bates.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import MockEmail from '../../components/mock/MockEmail.astro';
+import MockTimeEntry from '../../components/mock/MockTimeEntry.astro';
+---
+
+<Base title="Marks | Clerkify (dev)" description="Internal test page for the Clerkify marks and motion system. Not for publication." noindex>
+  <Section tone="paper">
+    <p class="dev-label">Type</p>
+    <h1 class="text-display">You already did the work. We make sure <Highlight draw nowrap>it gets billed.</Highlight></h1>
+    <h2 class="text-h2 mt-6">Follow one email from 7:42 pm to the invoice.</h2>
+    <h3 class="text-h3 mt-4">Card title in Besley 500</h3>
+    <p class="text-lead mt-4 measure">
+      Lead in Public Sans. Clerkify builds AI clerks into Smokeball, Clio and Outlook. They find the billable work that
+      never reached a timesheet.
+    </p>
+    <p class="mt-4 measure">
+      Body in Public Sans 400 at 17.5 px. Short declarative sentences. One idea each. The timekeeper approves, edits or
+      drops. Approved entries post to Smokeball or Clio.
+    </p>
+    <div class="dev-row mt-8">
+      <p class="figure">$10,095</p>
+      <p class="figure"><span class="cur">$</span>10,095</p>
+      <p class="figure">26.5</p>
+      <p class="figure">2,000+</p>
+      <p class="figure">0.4</p>
+    </div>
+    <p class="dev-note">Left: Besley "$". Second: currency sign in Public Sans 600 at 0.6em, raised.</p>
+    <p class="hand mt-6">sent from a phone at 7:42 pm</p>
+    <p class="mt-2 font-mono text-data">L340 · A104 · 0.4 hrs · CLERKIFY-000001</p>
+  </Section>
+
+  <Section tone="bone">
+    <p class="dev-label">Redline</p>
+    <ol class="dev-clauses">
+      <li><span class="num">1.</span><Redline del="Rebuild Tuesday’s time from memory on Friday afternoon." ins="Approve finished time entries each morning." /></li>
+      <li><span class="num">2.</span><Redline del="Retype the contract into the matter, the letter and the calendar." ins="Check the matter the clerk opened." delay={140} /></li>
+      <li><span class="num">3.</span><Redline del="Chase the provider for the records. Again." ins="Read the summary." delay={280} /></li>
+      <li><span class="num">6.</span><span class="plain">Advise the client.</span></li>
+    </ol>
+    <div class="dev-row mt-10">
+      <CommentBubble text="No changes proposed. This is the practice of law. It stays with you." />
+      <CommentBubble connector="top" meta="Dec 01" text="One task per entry, coded, written when the work happens." />
+    </div>
+  </Section>
+
+  <Section tone="paper">
+    <p class="dev-label">Stamps</p>
+    <div class="dev-row dev-stamps">
+      <Stamp text="Approved" />
+      <Stamp text="Approved · Posted to Smokeball" rotate={-3} />
+      <Stamp text="Posted to Clio" rotate={2} />
+      <Stamp text="Received" date="Dec 01 2026" ink="blue" rotate={3} />
+      <Stamp text="Filed to matter" rotate={-1} />
+      <Stamp text="Asked and answered" ink="blue" rotate={-4} />
+      <Stamp text="Fixed price per phase" ink="blue" rotate={2} size="lg" />
+      <Stamp text="Needs a person" ink="red" rotate={-2} />
+      <Stamp text="Approved" size="sm" />
+    </div>
+  </Section>
+
+  <Section tone="ledger">
+    <p class="dev-label">Exhibit stickers (on .bg-ledger)</p>
+    <div class="dev-row">
+      <div class="dev-figure">
+        <ExhibitSticker letter="A" corner />
+        <p class="font-mono text-data">DRY RUN REPORT · TWO DAYS OF SENT MAIL · CAMPBELL HUBER, PLLC</p>
+        <div class="dev-bar" data-reveal="grow"></div>
+        <div class="dev-bar dev-bar-2" data-reveal="grow" data-reveal-delay="160"></div>
+        <p class="figure mt-4" data-reveal="count">26.5</p>
+      </div>
+      <ExhibitSticker letter="B" caption="Entries posted to Smokeball, Campbell Huber, PLLC" />
+      <ExhibitSticker letter="C" size="sm" />
+      <ExhibitSticker letter="D" size="lg" rotate={3} />
+    </div>
+  </Section>
+
+  <Section tone="manila">
+    <p class="dev-label">Folder and index tabs (on .bg-manila)</p>
+    <div class="dev-row dev-folders">
+      <Folder tab="Hargrove v. Mercy Regional" class="dev-folder">
+        <MockEmail from="J. Marsh" to="D. Whitfield" subject="RE: Hargrove, revised expert disclosure" sent="Tue 7:42 pm">
+          <p>
+            <Highlight variant="marker">Reviewed the revised disclosure</Highlight> for Dr. Lin. Two changes on page 3,
+            <Highlight variant="marker">redline attached</Highlight>.
+          </p>
+        </MockEmail>
+      </Folder>
+      <Folder tab="Delgado v. Tri-County Transit" tabAt="right" front class="dev-folder">
+        <div class="dev-paper"><p class="font-mono text-data">Lin_disclosure_redline.pdf</p></div>
+        <div class="dev-paper"><p class="font-mono text-data">Expert disclosures / 2026-12-01</p></div>
+      </Folder>
+    </div>
+    <IndexTabs
+      class="mt-12"
+      id="dev-tabs"
+      label="The six clerks"
+      tabs={[
+        { id: 'time', label: 'Time' },
+        { id: 'file', label: 'File' },
+        { id: 'intake', label: 'Intake' },
+        { id: 'docket', label: 'Docket' },
+        { id: 'billing', label: 'Billing' },
+        { id: 'records', label: 'Records' },
+      ]}
+    >
+      <Fragment slot="time"><h3 class="text-h3">Time Clerk</h3><p class="mt-2">Finds the billable work in sent email, calendar and documents that never reached a timesheet.</p></Fragment>
+      <Fragment slot="file"><h3 class="text-h3">File Clerk</h3><p class="mt-2">Reads incoming email and attachments and works out which matter they belong to.</p></Fragment>
+      <Fragment slot="intake"><h3 class="text-h3">Intake Clerk</h3><p class="mt-2">Turns a new engagement into an open matter.</p></Fragment>
+      <Fragment slot="docket"><h3 class="text-h3">Docket Clerk</h3><p class="mt-2">Watches email and notices for hearing dates and deadlines.</p></Fragment>
+      <Fragment slot="billing"><h3 class="text-h3">Billing Clerk</h3><p class="mt-2">Handles the invoices on the way in and on the way out.</p></Fragment>
+      <Fragment slot="records"><h3 class="text-h3">Records Clerk</h3><p class="mt-2">Handles the records work that has no API.</p></Fragment>
+    </IndexTabs>
+  </Section>
+
+  <Section tone="paper">
+    <p class="dev-label">Pleading paper and margin notes</p>
+    <div class="dev-quotes">
+      <PleadingPaper
+        quote="A personal AI assistant that operates like a well-trained legal clerk: deadline-aware, consistent with matter data, approval-first, and available whenever the practice needs support."
+        who="Spencer Law"
+        context="How the firm describes its clerk."
+      />
+      <PleadingPaper
+        size="lg"
+        quote="Almost feels like cheating."
+        who="Lead attorney, Dimmich Litigation"
+        context="Said during a working session, watching the assistant pull a case history."
+      />
+    </div>
+    <div class="dev-row dev-notes mt-12">
+      <MarginNote text="sent from a phone at 7:42 pm" arrow="left" />
+      <MarginNote text="nobody typed this" arrow="down" rotate={2} />
+      <MarginNote text="two days, one mailbox" arrow="right" rotate={-1} />
+      <MarginNote text="the call you took in the car" arrow="up" flip />
+      <MarginNote text="meant to log it on Friday" />
+    </div>
+  </Section>
+
+  <Section tone="pad">
+    <p class="dev-label">Legal pad (.bg-pad) and the sign-here flag</p>
+    <div class="dev-sign">
+      <span class="dev-x" aria-hidden="true">x</span>
+      <span class="dev-rule" aria-hidden="true"></span>
+      <SignHere />
+      <Button book size="lg" />
+    </div>
+    <p class="mt-3 font-mono text-micro">30 MINUTES · NO SLIDE DECK · A STRAIGHT ANSWER</p>
+    <div class="mt-8"><SignHere point="left" rotate={-2} /></div>
+  </Section>
+
+  <Section tone="paper">
+    <p class="dev-label">Reveal types</p>
+    <div class="dev-reveals">
+      <div class="dev-cell" data-reveal="fade"><p class="font-mono text-micro">fade</p><p>Opacity and a 10 px rise.</p></div>
+      <div class="dev-cell"><p class="font-mono text-micro">strike</p><p><Redline del="Typed by hand." ins="Posted by the clerk." /></p></div>
+      <div class="dev-cell"><p class="font-mono text-micro">thump</p><Stamp text="Approved" /></div>
+      <div class="dev-cell"><p class="font-mono text-micro">grow</p><div class="dev-bar" data-reveal="grow"></div></div>
+      <div class="dev-cell"><p class="font-mono text-micro">type</p><p data-reveal="type">Review revised expert disclosure for Dr. Lin and prepare redline to page 3.</p></div>
+      <div class="dev-cell"><p class="font-mono text-micro">count</p><p class="figure" data-reveal="count">2,000+</p></div>
+      <div class="dev-cell"><p class="font-mono text-micro">draw</p><MarginNote text="nobody typed this" arrow="right" /></div>
+      <div class="dev-cell" data-reveal-group data-reveal-stagger="140">
+        <p class="font-mono text-micro">group + stagger</p>
+        <p data-reveal="fade">One</p>
+        <p data-reveal="fade">Two</p>
+        <p data-reveal="fade">Three</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="dark">
+    <p class="dev-label dev-label-dark">Mocks in the new type, and a Bates number</p>
+    <div class="dev-row">
+      <div class="dev-slip">
+        <MockTimeEntry
+          matter="Hargrove v. Mercy Regional"
+          date="12/01/2026"
+          timekeeper="JM"
+          narrative="Review revised expert disclosure for Dr. Lin and prepare redline to page 3."
+          hours="0.4"
+          code="L340 · A104"
+          source="Sent email, Tue 7:42 pm"
+        />
+      </div>
+      <Bates number={1} class="dev-bates" />
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .dev-label {
+    margin-bottom: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .dev-label-dark {
+    color: var(--color-green-200);
+  }
+  .dev-note {
+    margin-top: 0.5rem;
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .dev-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 2.5rem;
+  }
+  .dev-stamps {
+    align-items: center;
+    gap: 2rem 2.5rem;
+  }
+  .dev-clauses {
+    display: grid;
+    gap: 1rem;
+    max-width: 52rem;
+    font-size: 1.0625rem;
+  }
+  .dev-clauses li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+  }
+  .dev-clauses .num {
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    color: var(--color-ink-3);
+    padding-top: 0.125rem;
+  }
+  .dev-clauses .plain {
+    color: var(--color-ink);
+  }
+  .dev-figure {
+    position: relative;
+    width: 26rem;
+    max-width: 100%;
+    padding: 2.5rem 1.5rem 1.5rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+  }
+  .dev-bar {
+    height: 14px;
+    width: 100%;
+    margin-top: 1rem;
+    border-radius: 2px;
+    background: var(--color-green-600);
+  }
+  .dev-bar-2 {
+    width: 41%;
+    background: var(--color-green-800);
+  }
+  .dev-folders {
+    gap: 2.5rem;
+  }
+  :global(.dev-folder) {
+    width: 26rem;
+    max-width: 100%;
+  }
+  .dev-paper {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    box-shadow: var(--shadow-card);
+  }
+  .dev-paper + .dev-paper {
+    margin-top: 0.5rem;
+  }
+  .dev-quotes {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .dev-quotes {
+      grid-template-columns: 7fr 5fr;
+      align-items: start;
+    }
+  }
+  .dev-notes {
+    align-items: center;
+    gap: 3rem;
+  }
+  .dev-sign {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    max-width: 40rem;
+  }
+  .dev-x {
+    font-family: var(--font-mono);
+    color: var(--color-ink-3);
+  }
+  .dev-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--color-ink-3);
+  }
+  .dev-reveals {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .dev-reveals {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .dev-cell {
+    padding: 1.25rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .dev-slip {
+    width: 28rem;
+    max-width: 100%;
+  }
+  :global(.dev-bates) {
+    color: rgb(255 255 255 / 0.55);
+  }
+</style>

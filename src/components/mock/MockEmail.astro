@@ -1,0 +1,139 @@
+---
+/**
+ * A plain email card: From / To / Subject with mono labels, the sent time,
+ * a body (slot) with 1 to 3 phrases in <Highlight variant="marker">, and an
+ * optional attachment line. No mail-client chrome, no client logos.
+ * Decorative: wrap it in a figure with a caption or a text alternative.
+ * Every name in a mock is invented and obviously generic.
+ */
+interface Props {
+  from: string;
+  to: string;
+  subject: string;
+  /** e.g. "Tue 7:42 pm" */
+  sent: string;
+  attachment?: string;
+  /** `lift` for the hero composition, `card` elsewhere. */
+  elevation?: 'card' | 'lift';
+  class?: string;
+}
+
+const { from, to, subject, sent, attachment, elevation = 'card', class: className } = Astro.props;
+---
+
+<div class:list={['mail', `elev-${elevation}`, className]}>
+  <div class="mail-head">
+    <div class="mail-row">
+      <span class="mail-k">From</span>
+      <span class="mail-v mail-from">{from}</span>
+      <span class="mail-when">{sent}</span>
+    </div>
+    <div class="mail-row">
+      <span class="mail-k">To</span>
+      <span class="mail-v">{to}</span>
+    </div>
+    <div class="mail-row">
+      <span class="mail-k">Subject</span>
+      <span class="mail-v mail-subject">{subject}</span>
+    </div>
+  </div>
+  <div class="mail-body"><slot /></div>
+  {
+    attachment && (
+      <p class="mail-att">
+        <span class="mail-att-type">PDF</span>
+        <span class="mail-att-name">{attachment}</span>
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .mail {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink-2);
+    text-align: left;
+  }
+  .elev-card {
+    box-shadow: var(--shadow-card);
+  }
+  .elev-lift {
+    box-shadow: var(--shadow-lift);
+  }
+  .mail-head {
+    padding: 0.875rem 1.125rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    display: grid;
+    gap: 0.25rem;
+  }
+  .mail-row {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+  .mail-k {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--color-ink-3);
+  }
+  .mail-v {
+    min-width: 0;
+    color: var(--color-ink-2);
+  }
+  .mail-from {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .mail-subject {
+    grid-column: 2 / span 2;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .mail-when {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  .mail-body {
+    padding: 1rem 1.125rem 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--color-ink-2);
+  }
+  .mail-body :global(p + p) {
+    margin-top: 0.625rem;
+  }
+  .mail-att {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 1.125rem 1rem;
+    padding: 0.4375rem 0.625rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-xs);
+    background: var(--color-bone);
+    width: fit-content;
+    max-width: calc(100% - 2.25rem);
+  }
+  .mail-att-type {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    color: var(--color-flag-600);
+    letter-spacing: 0.04em;
+  }
+  .mail-att-name {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--color-ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

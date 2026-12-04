@@ -1,0 +1,80 @@
+---
+/**
+ * Short titled points in a grid separated by hairlines. No icons.
+ * Used for "Control" (2 x 2) and "Where the week goes" style lists.
+ */
+export interface Point {
+  title: string;
+  body: string;
+}
+
+interface Props {
+  items: Point[];
+  columns?: 2 | 3;
+  level?: 3 | 4;
+  class?: string;
+}
+
+const { items, columns = 2, level = 3, class: className } = Astro.props;
+const Tag = `h${level}` as 'h3' | 'h4';
+---
+
+<div class:list={['points', `points-${columns}`, className]}>
+  {
+    items.map((item) => (
+      <div class="point">
+        <Tag class="point-title type-h4">{item.title}</Tag>
+        <p class="point-body">{item.body}</p>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .points {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .point {
+    padding: 1.5rem 0 1.625rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .point-body {
+    margin-top: 0.5rem;
+    color: var(--color-ink-2);
+  }
+  @media (min-width: 48rem) {
+    .points-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .points-2 .point:nth-child(odd) {
+      padding-right: 2rem;
+    }
+    .points-2 .point:nth-child(even) {
+      padding-left: 2rem;
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+  @media (min-width: 64rem) {
+    .points-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .points-3 .point {
+      padding-right: 2rem;
+    }
+    .points-3 .point:not(:nth-child(3n + 1)) {
+      padding-left: 2rem;
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+  :global(.section-dark) .points {
+    border-color: rgb(255 255 255 / 0.22);
+  }
+  :global(.section-dark) .point {
+    border-color: rgb(255 255 255 / 0.14);
+  }
+  :global(.section-dark) .point-body {
+    color: var(--color-green-200);
+  }
+</style>

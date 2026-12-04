@@ -1,0 +1,151 @@
+---
+/**
+ * Pleading paper for someone else's words: mono line numbers down the left,
+ * a double rule, the text on the same 32 px line grid, a single rule on the right.
+ *
+ *   <PleadingPaper quote="Almost feels like cheating." who="Lead attorney, Dimmich Litigation"
+ *                  context="Said during a working session, watching the assistant pull a case history." />
+ *   <PleadingPaper><p>Any text on the 32 px grid.</p></PleadingPaper>
+ *
+ * Props: quote (rendered in Besley with curly quotes), who, context (attribution under
+ * the sheet, Public Sans small), size (md | lg), class. Without `quote`, the slot is used.
+ */
+interface Props {
+  quote?: string;
+  who?: string;
+  context?: string;
+  size?: 'md' | 'lg';
+  class?: string;
+}
+
+const { quote, who, context, size = 'md', class: className } = Astro.props;
+const numbers = Array.from({ length: 40 }, (_, i) => i + 1);
+const Root = who || context ? 'figure' : 'div';
+---
+
+<Root class:list={['pp', `pp-${size}`, className]}>
+  <div class="pp-sheet">
+    <ol class="pp-nums" aria-hidden="true">
+      {numbers.map((n) => <li>{n}</li>)}
+    </ol>
+    <div class="pp-body">
+      {
+        quote ? (
+          <blockquote class="pp-quote">
+            <p>
+              “{quote}”
+            </p>
+          </blockquote>
+        ) : (
+          <slot />
+        )
+      }
+    </div>
+  </div>
+  {
+    (who || context) && (
+      <figcaption class="pp-cite">
+        {who && <span class="pp-who">{who}</span>}
+        {context && <span class="pp-context">{context}</span>}
+      </figcaption>
+    )
+  }
+</Root>
+
+<style>
+  .pp {
+    --line: 32px;
+  }
+  .pp-sheet {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .pp-nums {
+    position: relative;
+    height: 0;
+    min-height: 100%;
+    overflow: hidden;
+    padding-top: var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: var(--line);
+    text-align: right;
+    color: var(--color-ink-4);
+    padding-right: 0.625rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* the double rule between the numbers and the text */
+  .pp-body {
+    position: relative;
+    padding: var(--line) 2rem var(--line) 1.25rem;
+    border-left: 1px solid var(--color-rule-2);
+    line-height: var(--line);
+  }
+  /* the single rule on the right, set in from the edge like a real pleading */
+  .pp-sheet::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    right: 0.75rem;
+    width: 1px;
+    background: var(--color-rule-2);
+  }
+  .pp-body::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 3px;
+    width: 1px;
+    background: var(--color-rule-2);
+  }
+  .pp-body :global(p) {
+    line-height: var(--line);
+  }
+  .pp-body :global(p + p) {
+    margin-top: var(--line);
+  }
+  .pp-quote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.125rem;
+    line-height: var(--line);
+    color: var(--color-ink);
+    text-wrap: pretty;
+    hanging-punctuation: first;
+  }
+  @media (min-width: 48rem) {
+    .pp-quote {
+      font-size: 1.25rem;
+    }
+    .pp-lg .pp-quote {
+      font-size: 1.4375rem;
+    }
+  }
+  .pp-cite {
+    display: grid;
+    gap: 0.125rem;
+    margin-top: 0.875rem;
+    padding-left: 2.5rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  .pp-who {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .pp-context {
+    color: var(--color-ink-3);
+  }
+  :global(.section-dark) .pp-who {
+    color: var(--color-paper);
+  }
+  :global(.section-dark) .pp-context {
+    color: var(--color-green-200);
+  }
+</style>

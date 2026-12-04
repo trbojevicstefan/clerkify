@@ -1,0 +1,115 @@
+---
+/**
+ * A quotation in Besley with the opening mark hung in the margin.
+ * Attribution: role and firm, never an invented name; no avatars.
+ * On a dark band the quote turns paper and the attribution green-200.
+ */
+interface Props {
+  quote: string;
+  /** Who said or wrote it: a role and/or the firm, e.g. "Lead attorney, Dimmich Litigation". */
+  who: string;
+  /** Context line, e.g. "Said during a working session ..." */
+  context?: string;
+  /** `lg` for a short quote that should carry more weight. */
+  size?: 'md' | 'lg';
+  /** Reserve lines for the attribution so two quotes side by side share one hairline. */
+  citeLines?: 2 | 3;
+  class?: string;
+}
+
+const { quote, who, context, size = 'md', citeLines, class: className } = Astro.props;
+---
+
+<figure class:list={['quote', `quote-${size}`, className]}>
+  <blockquote class="quote-text">
+    <p><span class="quote-mark" aria-hidden="true">“</span>{quote}<span aria-hidden="true">”</span></p>
+  </blockquote>
+  <figcaption class:list={['quote-cite', citeLines && `cite-${citeLines}`]}>
+    <span class="quote-who">{who}</span>
+    {context && <span class="quote-context">{context}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .quote {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    height: 100%;
+  }
+  .quote-text {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-quote);
+    line-height: var(--text-quote--line-height);
+    letter-spacing: var(--text-quote--letter-spacing);
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+  .quote-lg .quote-text {
+    font-size: clamp(2.125rem, 1.6rem + 2vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+  }
+  .quote-text p {
+    position: relative;
+  }
+  .quote-mark {
+    position: absolute;
+    right: 100%;
+    padding-right: 0.06em;
+    color: var(--color-green-600);
+  }
+  .quote-cite {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+    display: grid;
+    align-content: start;
+    gap: 0.125rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  @media (min-width: 64rem) {
+    .cite-2 {
+      min-height: calc(1rem + 1px + 2lh + 0.125rem);
+    }
+    .cite-3 {
+      min-height: calc(1rem + 1px + 3lh + 0.125rem);
+    }
+  }
+  .quote-who {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .quote-context {
+    color: var(--color-ink-3);
+  }
+  /* Keep the hung mark inside the viewport on small screens */
+  @media (max-width: 47.99rem) {
+    .quote-text p {
+      padding-left: 0.5em;
+    }
+    .quote-mark {
+      right: auto;
+      left: 0;
+      padding-right: 0;
+    }
+  }
+  :global(.section-dark) .quote-text {
+    color: var(--color-paper);
+  }
+  :global(.section-dark) .quote-mark {
+    color: var(--color-pad-300);
+  }
+  :global(.section-dark) .quote-cite {
+    border-color: rgb(255 255 255 / 0.18);
+  }
+  :global(.section-dark) .quote-who {
+    color: var(--color-paper);
+  }
+  :global(.section-dark) .quote-context {
+    color: var(--color-green-200);
+  }
+</style>

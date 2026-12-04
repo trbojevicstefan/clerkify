@@ -1,0 +1,255 @@
+---
+/**
+ * Binder divider tabs over one white panel. Each tab has its own palette colour
+ * (pad, manila, ink blue, redline, green, bone, in that order unless set); the
+ * active tab joins the panel. Real tablist semantics with arrow-key navigation
+ * (Left/Right, Home/End), automatic activation.
+ * Below 768 px, and without JavaScript, there are no tabs: every panel shows,
+ * stacked, each headed by its coloured tab label as a chip.
+ *
+ *   <IndexTabs label="The six clerks" tabs={[{ id: 'time', label: 'Time' }, { id: 'file', label: 'File' }]}>
+ *     <Fragment slot="time">...panel content...</Fragment>
+ *     <Fragment slot="file">...</Fragment>
+ *   </IndexTabs>
+ *
+ * Props: tabs ({ id, label, tone? }[]; id is also the slot name), label (accessible
+ * name of the tab list), id (prefix for element ids; unique per page), class.
+ * Each panel dispatches a "tabs:show" event (detail: { id }) when it becomes active,
+ * so a vignette inside can replay its animation.
+ */
+type Tone = 'pad' | 'manila' | 'blue' | 'red' | 'green' | 'bone';
+
+interface Tab {
+  id: string;
+  label: string;
+  tone?: Tone;
+}
+
+interface Props {
+  tabs: Tab[];
+  label: string;
+  id?: string;
+  class?: string;
+}
+
+const { tabs, label, id = 'tabs', class: className } = Astro.props;
+const tones: Tone[] = ['pad', 'manila', 'blue', 'red', 'green', 'bone'];
+const panels = await Promise.all(
+  tabs.map((t) => (Astro.slots.has(t.id) ? Astro.slots.render(t.id) : Promise.resolve(''))),
+);
+const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
+---
+
+<div class:list={['tabs', className]} data-tabs id={id}>
+  <div class="tabs-list" data-tablist aria-label={label}>
+    {
+      tabs.map((t, i) => (
+        <button
+          type="button"
+          class:list={['tab', `tone-${toneOf(t, i)}`]}
+          id={`${id}-tab-${t.id}`}
+          data-tab={t.id}
+          aria-controls={`${id}-panel-${t.id}`}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {t.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    tabs.map((t, i) => (
+      <section
+        class:list={['tab-panel', `tone-${toneOf(t, i)}`]}
+        id={`${id}-panel-${t.id}`}
+        data-panel={t.id}
+        aria-label={t.label}
+      >
+        <p class="tab-chip" aria-hidden="true">
+          {t.label}
+        </p>
+        <div class="tab-body" set:html={panels[i]} />
+      </section>
+    ))
+  }
+</div>
+
+<script>
+  const wide = window.matchMedia('(min-width: 48rem)');
+
+  function setup(root: HTMLElement) {
+    const list = root.querySelector<HTMLElement>('[data-tablist]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    if (!list || !tabs.length) return;
+    let active = 0;
+
+    const select = (i: number, focus = false) => {
+      active = (i + tabs.length) % tabs.length;
+      tabs.forEach((tab, j) => {
+        const on = j === active;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[j]!.hidden = !on;
+      });
+      if (focus) tabs[active]!.focus();
+      panels[active]!.dispatchEvent(new CustomEvent('tabs:show', { bubbles: true, detail: { id: tabs[active]!.dataset.tab } }));
+    };
+
+    const apply = (asTabs: boolean) => {
+      root.dataset.mode = asTabs ? 'tabs' : 'stack';
+      if (asTabs) {
+        list.setAttribute('role', 'tablist');
+        tabs.forEach((t) => t.setAttribute('role', 'tab'));
+        panels.forEach((p, j) => {
+          p.setAttribute('role', 'tabpanel');
+          p.setAttribute('aria-labelledby', tabs[j]!.id);
+          p.removeAttribute('aria-label');
+          p.tabIndex = 0;
+        });
+        select(active);
+      } else {
+        list.removeAttribute('role');
+        tabs.forEach((t) => t.removeAttribute('role'));
+        panels.forEach((p, j) => {
+          p.removeAttribute('role');
+          p.removeAttribute('aria-labelledby');
+          p.setAttribute('aria-label', tabs[j]!.textContent?.trim() ?? '');
+          p.removeAttribute('tabindex');
+          p.hidden = false;
+        });
+      }
+    };
+
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
+    list.addEventListener('keydown', (e) => {
+      const keys: Record<string, number> = { ArrowRight: active + 1, ArrowLeft: active - 1, Home: 0, End: tabs.length - 1 };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      select(keys[e.key]!, true);
+    });
+    wide.addEventListener('change', (e) => apply(e.matches));
+    apply(wide.matches);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setup);
+</script>
+
+<style>
+  .tabs {
+    --tone: var(--color-bone-2);
+  }
+  .tone-pad {
+    --tone: var(--color-pad-300);
+  }
+  .tone-manila {
+    --tone: var(--color-manila-300);
+  }
+  .tone-blue {
+    --tone: var(--color-inkblue-100);
+  }
+  .tone-red {
+    --tone: var(--color-redline-100);
+  }
+  .tone-green {
+    --tone: var(--color-green-100);
+  }
+  .tone-bone {
+    --tone: var(--color-bone-2);
+  }
+
+  /* Stacked (phones, no JavaScript) */
+  .tabs-list {
+    display: none;
+  }
+  .tab-panel {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-top: 4px solid var(--tone);
+    border-radius: 4px 4px var(--radius-lg) var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+  .tab-panel + .tab-panel {
+    margin-top: 1rem;
+  }
+  .tab-chip {
+    display: inline-block;
+    margin-bottom: 0.875rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: 4px;
+    background: var(--tone);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  /* Tabs (768 px and up, with JavaScript) */
+  .tabs[data-mode='tabs'] .tabs-list {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25rem;
+    padding-left: 0.75rem;
+  }
+  .tabs[data-mode='tabs'] .tab {
+    position: relative;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem 0.625rem;
+    background: var(--tone);
+    border: 1px solid rgb(15 20 25 / 0.1);
+    border-bottom: 0;
+    border-radius: 9px 9px 0 0;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    cursor: pointer;
+    translate: 0 5px;
+    transition:
+      translate 180ms var(--ease-soft),
+      color 150ms ease;
+  }
+  .tabs[data-mode='tabs'] .tab:hover {
+    translate: 0 2px;
+    color: var(--color-ink);
+  }
+  /* inactive tabs tuck behind the panel; the active one sits in front, joined to it */
+  .tabs[data-mode='tabs'] .tab[aria-selected='true'] {
+    z-index: 2;
+    translate: 0 1px;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .tabs[data-mode='tabs'] .tab:focus-visible {
+    outline-offset: -4px;
+  }
+  .tabs[data-mode='tabs'] .tab-panel {
+    position: relative;
+    z-index: 1;
+    margin-top: 0;
+    border-top-width: 6px;
+    border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+    padding: 2rem 2rem 2.25rem;
+  }
+  .tabs[data-mode='tabs'] .tab-chip {
+    display: none;
+  }
+  .tabs[data-mode='tabs'] .tab-panel:focus-visible {
+    outline-offset: 3px;
+  }
+  @media (min-width: 64rem) {
+    .tabs[data-mode='tabs'] .tab-panel {
+      padding: 2.5rem 2.75rem 2.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tabs[data-mode='tabs'] .tab {
+      transition: none;
+    }
+  }
+</style>

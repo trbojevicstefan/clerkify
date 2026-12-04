@@ -8,3 +8,6 @@ Thumbs.db
 *.log
 # internal planning notes and research stay local
 /docs/
+
+# screenshots from scripts/shots.mjs
+.shots/

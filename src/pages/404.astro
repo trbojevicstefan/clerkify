@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { routes, site } from '../data/site';
+
+const links = [
+  { label: 'Home', href: routes.home, external: false },
+  { label: 'Billable time capture', href: routes.billableTime, external: false },
+  { label: 'Practice areas', href: routes.practiceAreas, external: false },
+  { label: 'Book a 30-minute call', href: site.bookingUrl, external: true },
+];
+---
+
+<Base
+  title="Page not found | Clerkify"
+  description="This page was not filed. Start from the home page, billable time capture, the practice areas, or book a 30-minute call."
+  noindex
+  canonicalPath="/404/"
+>
+  <section class="nf section-paper" aria-labelledby="nf-title">
+    <div class="wrap">
+      <p class="exhibit nf-code">Error 404 · No such page</p>
+      <h1 id="nf-title" class="nf-title text-h1">This page was not filed.</h1>
+      <p class="nf-lead text-lead">The address may be out of date or mistyped. Start again from one of these.</p>
+      <ul class="nf-links">
+        {
+          links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                class="nf-link"
+                target={l.external ? '_blank' : undefined}
+                rel={l.external ? 'noopener' : undefined}
+              >
+                <span>{l.label}</span>
+                <Icon name={l.external ? 'arrow-up-right' : 'arrow-right'} size={18} />
+                {l.external && <span class="sr-only"> (opens in a new tab)</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+  }
+  .nf-title {
+    margin-top: 1rem;
+  }
+  .nf-lead {
+    margin-top: 1.25rem;
+    max-width: 36rem;
+  }
+  .nf-links {
+    margin-top: 2.5rem;
+    max-width: 32rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .nf-links li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .nf-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+    transition: color 150ms ease;
+  }
+  .nf-link:hover {
+    color: var(--color-green-800);
+  }
+</style>

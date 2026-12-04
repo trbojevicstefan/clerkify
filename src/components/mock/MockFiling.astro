@@ -1,0 +1,162 @@
+---
+/**
+ * An email attachment filed to a matter folder: the file, the matter it was
+ * matched to, and the "Filed to" path in mono, with a small green tick.
+ * Decorative: wrap it in a figure with a caption or a text alternative.
+ */
+import Icon from '../Icon.astro';
+
+export interface FilingRow {
+  file: string;
+  from?: string;
+  matter: string;
+  path: string;
+}
+
+interface Props {
+  rows?: FilingRow[];
+  title?: string;
+  elevation?: 'card' | 'lift';
+  class?: string;
+}
+
+const defaultRows: FilingRow[] = [
+  {
+    file: 'Mercy_Regional_records_part_2.pdf',
+    from: 'Records department',
+    matter: 'Hargrove v. Mercy Regional',
+    path: 'Hargrove v. Mercy Regional / Records / Medical',
+  },
+  {
+    file: 'Delgado_2nd_RFP_responses.pdf',
+    from: 'Opposing counsel',
+    matter: 'Delgado v. Brightline Freight',
+    path: 'Delgado v. Brightline Freight / Discovery / Responses',
+  },
+];
+
+const { rows = defaultRows, title = 'Filed from email', elevation = 'card', class: className } = Astro.props;
+---
+
+<div class:list={['filing', `elev-${elevation}`, className]}>
+  <div class="f-head">{title}</div>
+  <ul>
+    {
+      rows.map((row) => (
+        <li class="f-row">
+          <div class="f-file">
+            <span class="f-type">PDF</span>
+            <span class="f-name">{row.file}</span>
+          </div>
+          {row.from && <p class="f-from">From {row.from}</p>}
+          <div class="f-to">
+            <Icon name="check" size={16} strokeWidth={2} class="f-tick" />
+            <div class="f-dest">
+              <span class="f-matter">{row.matter}</span>
+              <span class="f-path">
+                <span class="f-k">Filed to</span> {row.path}
+              </span>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .filing {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    text-align: left;
+    overflow: hidden;
+  }
+  .elev-card {
+    box-shadow: var(--shadow-card);
+  }
+  .elev-lift {
+    box-shadow: var(--shadow-lift);
+  }
+  .f-head {
+    padding: 0.6875rem 1.125rem;
+    background: var(--color-bone);
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-ink-2);
+  }
+  .f-row {
+    padding: 0.9375rem 1.125rem 1rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .f-row + .f-row {
+    border-top: 1px solid var(--color-rule);
+  }
+  .f-file {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .f-type {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    color: var(--color-flag-600);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-xs);
+    padding: 0 0.3125rem;
+    background: var(--color-bone);
+  }
+  .f-name {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .f-from {
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+  .f-to {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+    padding: 0.5625rem 0.75rem;
+    background: var(--color-green-50);
+    border: 1px solid var(--color-green-100);
+    border-radius: var(--radius-xs);
+  }
+  :global(.f-tick) {
+    margin-top: 0.125rem;
+    color: var(--color-green-600);
+  }
+  .f-dest {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  .f-matter {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .f-path {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  .f-k {
+    color: var(--color-ink-3);
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+/**
+ * A handwritten margin note in blue ballpoint (Caveat 600, ink blue), with an
+ * optional hand-drawn arrow that draws itself before the words fade in.
+ * Our voice, never anything the reader must not miss. Max 9 words; at most two
+ * notes visible at once; light backgrounds only.
+ *
+ *   <MarginNote text="sent from a phone at 7:42 pm" arrow="left" />
+ *   <MarginNote text="nobody typed this" arrow="down" rotate={2} />
+ *
+ * Props: text, arrow (none | left | right | up | down; where it points), flip (mirror the
+ * curve), rotate (deg, -3 to 2, default -2), reveal (default true), delay (ms).
+ */
+interface Props {
+  text: string;
+  arrow?: 'none' | 'left' | 'right' | 'up' | 'down';
+  flip?: boolean;
+  rotate?: number;
+  reveal?: boolean;
+  delay?: number;
+  class?: string;
+}
+
+const { text, arrow = 'none', flip = false, rotate = -2, reveal = true, delay, class: className } = Astro.props;
+const rot = Math.max(-3, Math.min(2, rotate));
+const horizontal = arrow === 'left' || arrow === 'right';
+const revealType = reveal ? (arrow === 'none' ? 'fade' : 'draw') : undefined;
+---
+
+<span
+  class:list={['mn', `mn-${arrow}`, flip && 'mn-flip', className]}
+  style={`--rot: ${rot}deg`}
+  data-reveal={revealType}
+  data-reveal-delay={reveal && delay ? String(delay) : undefined}
+>
+  {
+    arrow !== 'none' &&
+      (horizontal ? (
+        <svg class="mn-arrow mn-arrow-h" viewBox="0 0 72 40" width="72" height="40" aria-hidden="true" focusable="false">
+          <path d="M3 30.5c9.5 5.2 22.6 4.6 34.8-2.6 9.4-5.6 17.7-13.4 28.4-18.9" pathLength="1" />
+          <path d="M57.4 7.2l9.4 1.6-5.3 8.4" pathLength="1" />
+        </svg>
+      ) : (
+        <svg class="mn-arrow mn-arrow-v" viewBox="0 0 40 64" width="40" height="64" aria-hidden="true" focusable="false">
+          <path d="M11 3.5c-6.2 10.4-5.6 22.4 2.4 32.5 5.6 7 10.6 13.4 13 23" pathLength="1" />
+          <path d="M19.4 53.6l7.2 6.5 4.3-8.9" pathLength="1" />
+        </svg>
+      ))
+  }
+  <span class="mn-text hand" data-after-draw={arrow !== 'none' ? '' : undefined}>{text}</span>
+</span>
+
+<style>
+  .mn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    rotate: var(--rot);
+    color: var(--color-inkblue-700);
+    pointer-events: none;
+  }
+  .mn-text {
+    white-space: nowrap;
+  }
+  .mn-arrow {
+    flex: none;
+    overflow: visible;
+  }
+  .mn-arrow path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  /* DOM order is arrow, then words. right: words then the arrow */
+  .mn-right {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .mn-right .mn-arrow {
+    margin-top: 0.5rem;
+  }
+  /* left: the arrow first, mirrored */
+  .mn-left {
+    flex-direction: row;
+  }
+  .mn-left .mn-arrow {
+    scale: -1 1;
+    margin-top: 0.5rem;
+  }
+  /* down: words above, the arrow below */
+  .mn-down {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.125rem;
+  }
+  .mn-down .mn-arrow {
+    margin-left: 1rem;
+  }
+  /* up: the arrow above, words below */
+  .mn-up {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+  }
+  .mn-up .mn-arrow {
+    margin-left: 1rem;
+    scale: 1 -1;
+  }
+  .mn-flip.mn-right .mn-arrow {
+    scale: 1 -1;
+  }
+  .mn-flip.mn-left .mn-arrow {
+    scale: -1 -1;
+  }
+  .mn-flip.mn-down .mn-arrow {
+    scale: -1 1;
+  }
+  .mn-flip.mn-up .mn-arrow {
+    scale: -1 -1;
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+/**
+ * The practice areas as quiet links: name, one-line hook, arrow.
+ * Defaults to all 12 in the order of CONTENT.md section 12.
+ */
+import Icon from './Icon.astro';
+import { practiceAreas, type PracticeArea } from '../data/site';
+
+interface Props {
+  areas?: PracticeArea[];
+  columns?: 2 | 3;
+  class?: string;
+}
+
+const { areas = practiceAreas, columns = 3, class: className } = Astro.props;
+---
+
+<ul class:list={['pal', `pal-${columns}`, className]}>
+  {
+    areas.map((area) => (
+      <li class="pal-item">
+        <a class="pal-link" href={area.href}>
+          <span class="pal-text">
+            <span class="pal-name">{area.name}</span>
+            <span class="pal-hook">{area.hook}</span>
+          </span>
+          <Icon name="arrow-right" size={18} strokeWidth={1.5} class="pal-arrow" />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .pal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 2rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  @media (min-width: 48rem) {
+    .pal {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .pal-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .pal-item {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .pal-link {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.125rem 0 1.25rem;
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+  }
+  .pal-text {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .pal-name {
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: color 150ms ease;
+  }
+  .pal-hook {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  :global(.pal-arrow) {
+    margin-top: 0.25rem;
+    color: var(--color-ink-3);
+    transition:
+      transform 150ms ease,
+      color 150ms ease;
+  }
+  .pal-link:hover .pal-name {
+    color: var(--color-green-800);
+  }
+  .pal-link:hover :global(.pal-arrow) {
+    color: var(--color-green-800);
+    transform: translateX(2px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pal-name,
+    :global(.pal-arrow) {
+      transition: none;
+    }
+  }
+</style>

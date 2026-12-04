@@ -1,0 +1,522 @@
+/*
+  Clerkify design tokens and base styles.
+  Source of truth for the visual system described in docs/DESIGN.md and docs/DESIGN-V2.md
+  (V2 overrides: Besley / Public Sans / Caveat, the redline-inkblue-manila palette, the scale).
+  Values in @theme are design decisions: do not change them without updating the design docs.
+*/
+@import "tailwindcss";
+@import "./motion.css";
+
+/* Metric-matched fallbacks (values from @capsizecss/metrics: Besley on Georgia, Public Sans on Arial). */
+@font-face {
+  font-family: "Besley Fallback";
+  src: local("Georgia");
+  size-adjust: 112.94%;
+  ascent-override: 110.68%;
+  descent-override: 37.63%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Public Sans Fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 104.87%;
+  ascent-override: 90.59%;
+  descent-override: 21.46%;
+  line-gap-override: 0%;
+}
+
+@theme {
+  /* The default Tailwind palette is switched off on purpose. Only these colours exist. */
+  --color-*: initial;
+
+  --color-white: #ffffff;
+  --color-paper: #ffffff;
+  --color-bone: #f8f7f3;
+  --color-bone-2: #f1efe9;
+
+  --color-ink: #0f1419;
+  --color-ink-2: #2b323b;
+  --color-ink-3: #5c6570;
+  --color-ink-4: #8b939d;
+
+  --color-rule: #e6e3db;
+  --color-rule-2: #d6d2c7;
+
+  --color-green-950: #08201a;
+  --color-green-900: #0c2b22;
+  --color-green-800: #103b2e;
+  --color-green-700: #15503e;
+  --color-green-600: #1d6a52;
+  --color-green-500: #2a8a6b;
+  --color-green-200: #cfe5db;
+  --color-green-100: #e4f1eb;
+  --color-green-50: #f2f8f5;
+
+  --color-pad-700: #7a5b00;
+  --color-pad-400: #ffd84a;
+  --color-pad-300: #ffe680;
+  --color-pad-200: #fff0b3;
+  --color-pad-100: #fff8db;
+
+  /* Redline, ink blue and manila (DESIGN-V2 section 2). Red and blue are marks only:
+     redlines, stamps, handwriting, the flag, the comment bubble. Never buttons or large fills. */
+  --color-redline-700: #a3271f;
+  --color-redline-600: #c63d32;
+  --color-redline-100: #fbe9e6;
+
+  --color-inkblue-800: #172e86;
+  --color-inkblue-700: #1f3fae;
+  --color-inkblue-600: #2a52d1;
+  --color-inkblue-100: #e7edfc;
+  --color-inkblue-50: #f3f6fe;
+
+  --color-manila-700: #7d6226;
+  --color-manila-500: #d6bc78;
+  --color-manila-300: #ead9a8;
+  --color-manila-200: #f2e6c4;
+  --color-manila-100: #faf4e2;
+
+  /* flag-* is the legacy name of the redline tones */
+  --color-flag-600: #c63d32;
+  --color-flag-100: #fbe9e6;
+
+  /* Type families (self-hosted through Fontsource). The "Fallback" faces are
+     metric-matched local fonts (defined above) so the swap causes no layout shift. */
+  --font-display: "Besley Variable", "Besley Fallback", Georgia, "Times New Roman", serif;
+  --font-sans: "Public Sans Variable", "Public Sans Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font-hand: "Caveat Variable", "Segoe Print", "Bradley Hand", cursive;
+
+  /* Type scale (DESIGN-V2 section 3: Besley is wider and darker than the V1 serif) */
+  --text-display: clamp(2.5rem, 1.5rem + 3.9vw, 3.875rem);
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.012em;
+
+  --text-h1: clamp(2.25rem, 1.5rem + 2.9vw, 3.25rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.012em;
+
+  --text-h2: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  --text-h2--line-height: 1.14;
+  --text-h2--letter-spacing: -0.012em;
+
+  --text-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.625rem);
+  --text-h3--line-height: 1.22;
+  --text-h3--letter-spacing: 0em;
+
+  --text-h4: 1.1875rem;
+  --text-h4--line-height: 1.35;
+  --text-h4--letter-spacing: -0.005em;
+
+  --text-lead: clamp(1.15rem, 1.05rem + 0.45vw, 1.34rem);
+  --text-lead--line-height: 1.55;
+
+  --text-body: 1.09375rem;
+  --text-body--line-height: 1.62;
+
+  --text-small: 0.90625rem;
+  --text-small--line-height: 1.55;
+
+  --text-micro: 0.78125rem;
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.08em;
+
+  --text-data: 0.875rem;
+  --text-data--line-height: 1.5;
+
+  --text-figure: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.01em;
+
+  --text-quote: clamp(1.4375rem, 1.2rem + 1vw, 1.875rem);
+  --text-quote--line-height: 1.34;
+  --text-quote--letter-spacing: -0.008em;
+
+  --text-hand: clamp(1.5rem, 1.35rem + 0.5vw, 1.75rem);
+  --text-hand--line-height: 1.1;
+
+  /* Shape */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-card: 0 1px 2px rgb(15 20 25 / 0.04), 0 1px 1px rgb(15 20 25 / 0.03);
+  --shadow-lift: 0 18px 40px -18px rgb(15 20 25 / 0.22), 0 3px 8px rgb(15 20 25 / 0.06);
+  --shadow-panel: 0 24px 48px -20px rgb(15 20 25 / 0.2), 0 2px 6px rgb(15 20 25 / 0.05);
+
+  /* Widths */
+  --container-page: 75rem;
+  --container-measure: 42rem;
+  --container-narrow: 52rem;
+
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-kerning: normal;
+  }
+
+  /* Besley: 500 for headings (never lighter), tracking from the scale tokens */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green-600);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  ::selection {
+    background: var(--color-pad-300);
+    color: var(--color-ink);
+  }
+
+  /* Numbers that are data line up */
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+@layer components {
+  /* Page wrapper */
+  .wrap {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  /* Section tones. Padding lives here so every section breathes the same way. */
+  .section {
+    padding-block: clamp(4.5rem, 3rem + 6vw, 7rem);
+  }
+  .section-paper {
+    background: var(--color-paper);
+  }
+  .section-bone {
+    background: var(--color-bone);
+  }
+  /* V2 tones: manila, green-bar ledger, legal pad (also usable as .bg-* on any block) */
+  .section-manila,
+  .bg-manila {
+    background: var(--color-manila-100);
+  }
+  /* Green-bar ledger paper: 28 px bands alternating paper and green-50 */
+  .section-ledger,
+  .bg-ledger {
+    background-color: var(--color-paper);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--color-paper) 0,
+      var(--color-paper) 28px,
+      var(--color-green-50) 28px,
+      var(--color-green-50) 56px
+    );
+  }
+  /* Legal pad: pad-100 ruled every 28 px, red margin line */
+  .section-pad,
+  .bg-pad {
+    position: relative;
+    background-color: var(--color-pad-100);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgb(122 91 0 / 0.12) 27px,
+      rgb(122 91 0 / 0.12) 28px
+    );
+  }
+  /* The red margin line sits in the gutter just left of the content column */
+  .section-pad::before,
+  .bg-pad::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: max(
+      calc(clamp(1.25rem, 4vw, 2.5rem) * 0.5),
+      calc(50% - 37.5rem + clamp(1.25rem, 4vw, 2.5rem) * 0.5)
+    );
+    width: 1px;
+    background: rgb(198 61 50 / 0.5);
+    pointer-events: none;
+  }
+  .section-pad > *,
+  .bg-pad > * {
+    position: relative;
+  }
+
+  /* Figures: Besley 600, lining tabular numerals */
+  .figure {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-figure);
+    line-height: var(--text-figure--line-height);
+    letter-spacing: var(--text-figure--letter-spacing);
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+  }
+  /* Currency sign next to Besley numerals: Public Sans 600, smaller, raised */
+  .cur {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.6em;
+    vertical-align: 0.48em;
+    margin-right: 0.04em;
+    letter-spacing: 0;
+  }
+
+  /* Handwriting (margin notes only) */
+  .hand {
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: var(--text-hand);
+    line-height: var(--text-hand--line-height);
+    color: var(--color-inkblue-700);
+  }
+  .section-dark {
+    background: var(--color-green-900);
+    color: var(--color-green-200);
+  }
+  .section-dark h1,
+  .section-dark h2,
+  .section-dark h3,
+  .section-dark h4,
+  .section-dark strong {
+    color: var(--color-paper);
+  }
+  .section-dark :focus-visible {
+    outline-color: var(--color-pad-300);
+  }
+
+  /* Eyebrow: small uppercase label, optionally led by a mono section mark (§ 2) */
+  .eyebrow {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-green-700);
+  }
+  .eyebrow .mark {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-ink-3);
+  }
+  .section-dark .eyebrow {
+    color: var(--color-pad-300);
+  }
+  .section-dark .eyebrow .mark {
+    color: var(--color-green-200);
+  }
+
+  /* Exhibit caption for proof figures */
+  .exhibit {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-3);
+  }
+  .section-dark .exhibit {
+    color: var(--color-green-200);
+  }
+
+  /* The highlighter. One phrase per heading. Lower band on light backgrounds. */
+  .hl {
+    background-image: linear-gradient(var(--color-pad-300), var(--color-pad-300));
+    background-repeat: no-repeat;
+    background-position: 0 86%;
+    background-size: 100% 0.46em;
+    padding-inline: 0.06em;
+    margin-inline: -0.06em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* On the dark band the phrase is set in legal-pad yellow instead of being underlaid */
+  .section-dark .hl {
+    background: none;
+    color: var(--color-pad-300);
+    padding: 0;
+    margin: 0;
+  }
+  /* Full-height marker, used inside mock emails */
+  .hl-marker {
+    background: var(--color-pad-200);
+    border-radius: 2px;
+    padding: 0.05em 0.18em;
+    margin-inline: -0.18em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hl[data-draw] {
+      background-size: 0% 0.46em;
+      animation: hl-draw 600ms var(--ease-soft) 380ms forwards;
+    }
+    .rise {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: rise 260ms var(--ease-soft) forwards;
+      animation-delay: calc(var(--i, 0) * 120ms + 120ms);
+    }
+  }
+
+  /* h4 role (DESIGN.md: Inter 600, 19 px). Use on any element, whatever its heading level. */
+  .type-h4 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+    letter-spacing: var(--text-h4--letter-spacing);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .section-dark .type-h4 {
+    color: var(--color-paper);
+  }
+
+  /* Measure for body copy */
+  .measure {
+    max-width: var(--container-measure);
+  }
+
+  /* Hairline utilities used across components */
+  .hairline {
+    border-color: var(--color-rule);
+  }
+  .section-dark .hairline {
+    border-color: rgb(255 255 255 / 0.14);
+  }
+
+  /* Legal pad note: one honest aside per page at most */
+  .pad-note {
+    position: relative;
+    background-color: var(--color-pad-100);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgb(122 91 0 / 0.12) 27px,
+      rgb(122 91 0 / 0.12) 28px
+    );
+    background-position: 0 12px;
+    border-radius: var(--radius-sm);
+    padding: 1.75rem 1.75rem 1.75rem 4.25rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 28px;
+    color: var(--color-ink);
+  }
+  .pad-note::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 2.75rem;
+    width: 1px;
+    background: var(--color-flag-600);
+    opacity: 0.55;
+  }
+
+  /* Long-form legal text (privacy, terms) */
+  .prose-doc {
+    max-width: var(--container-measure);
+  }
+  .prose-doc h2 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    margin-top: 2.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose-doc h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: var(--text-h4);
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .prose-doc p,
+  .prose-doc ul,
+  .prose-doc ol {
+    margin-bottom: 1rem;
+  }
+  .prose-doc ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose-doc ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  .prose-doc a {
+    color: var(--color-green-800);
+    text-decoration: underline;
+  }
+}
+
+@keyframes hl-draw {
+  to {
+    background-size: 100% 0.46em;
+  }
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

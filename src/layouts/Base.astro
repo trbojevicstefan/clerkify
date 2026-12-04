@@ -1,0 +1,137 @@
+---
+/**
+ * Base layout: <head> (title, description, canonical, Open Graph, Twitter,
+ * favicons, font preloads, Organization JSON-LD plus any page JSON-LD),
+ * skip link, header, <main>, footer.
+ *
+ *   <Base title="Billable time capture | Clerkify" description="..." jsonLd={[serviceSchema]}>
+ *     ...sections...
+ *   </Base>
+ */
+import '@fontsource-variable/besley/wght.css';
+import '@fontsource-variable/besley/wght-italic.css';
+import '@fontsource-variable/public-sans/wght.css';
+import '@fontsource-variable/caveat/wght.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '../styles/global.css';
+
+import besleyUrl from '@fontsource-variable/besley/files/besley-latin-wght-normal.woff2?url';
+import publicSansUrl from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { batesFor, site } from '../data/site';
+
+interface Props {
+  /** Full title tag, e.g. "Security | Clerkify". Unique per page. */
+  title: string;
+  /** Meta description, 140 to 160 characters. Unique per page. */
+  description: string;
+  /** Open Graph / Twitter title if different from the title tag. */
+  ogTitle?: string;
+  /** Path of the OG image (defaults to the site image). */
+  ogImage?: string;
+  /** Extra JSON-LD objects (Service, BreadcrumbList, ...). Organization is always included. */
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  /** Override the canonical path (defaults to the current URL). */
+  canonicalPath?: string;
+  /** Bates number shown in the footer (pages are numbered in site-map order; see docs/COMPONENTS.md). */
+  bates?: number;
+}
+
+const { title, description, ogTitle, ogImage = site.ogImage, jsonLd = [], noindex = false, canonicalPath, bates } = Astro.props;
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, site.url).href;
+const ogImageUrl = new URL(ogImage, site.url).href;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${site.url}/#organization`,
+  name: site.name,
+  url: `${site.url}/`,
+  logo: `${site.url}/brand/clerkify-mark-512.png`,
+  email: site.email,
+  description:
+    'Clerkify builds AI clerks into the systems a law firm already runs: time capture, filing, intake, docketing, billing and records work, with attorney approval on every entry.',
+  parentOrganization: { '@type': 'Organization', name: site.parent.name, url: site.parent.url },
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <link rel="preload" href={besleyUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={publicSansUrl} as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={ogTitle ?? title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle ?? title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <JsonLd data={organization} />
+    {jsonLd.map((data) => <JsonLd data={data} />)}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer bates={bates ?? batesFor(Astro.url.pathname)} />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: var(--color-green-800);
+    color: var(--color-paper);
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+  main:focus {
+    outline: none;
+  }
+  html.scroll-locked {
+    overflow: hidden;
+  }
+</style>

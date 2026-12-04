@@ -1,0 +1,130 @@
+---
+/**
+ * A manila matter folder: two rectangles and a tab with the matter name.
+ * Papers (the default slot: white cards) sit in it with their tops showing.
+ *
+ *   <Folder tab="Hargrove v. Mercy Regional">
+ *     <MockEmail ... />
+ *   </Folder>
+ *   <Folder tab="Hargrove v. Mercy Regional" tabAt="right" front />   with a front flap over the papers' lower half
+ *
+ * Props: tab (matter name, shown uppercase in mono), tabAt (left | center | right),
+ * front (draw the front flap over the lower part of the papers), size (sm | md),
+ * reveal (fade, default false), class.
+ * The folder sizes to its content; give it a width from the parent.
+ */
+interface Props {
+  tab: string;
+  tabAt?: 'left' | 'center' | 'right';
+  front?: boolean;
+  size?: 'sm' | 'md';
+  reveal?: boolean;
+  class?: string;
+}
+
+const { tab, tabAt = 'left', front = false, size = 'md', reveal = false, class: className } = Astro.props;
+---
+
+<div
+  class:list={['fld', `fld-${size}`, `fld-tab-${tabAt}`, front && 'fld-has-front', className]}
+  data-reveal={reveal ? 'fade' : undefined}
+>
+  <div class="fld-back" aria-hidden="true">
+    <span class="fld-tab"><span class="fld-tab-text">{tab}</span></span>
+  </div>
+  <div class="fld-papers"><slot /></div>
+  {front && <div class="fld-front" aria-hidden="true"></div>}
+  <span class="sr-only">Matter folder: {tab}</span>
+</div>
+
+<style>
+  .fld {
+    --tab-h: 1.625rem;
+    position: relative;
+    padding-top: var(--tab-h);
+  }
+  .fld-back {
+    position: absolute;
+    inset: var(--tab-h) 0 0 0;
+    background: var(--color-manila-300);
+    border: 1px solid var(--color-manila-500);
+    border-radius: 2px 8px 8px 8px;
+  }
+  .fld-tab-right .fld-back {
+    border-radius: 8px 2px 8px 8px;
+  }
+  .fld-tab-center .fld-back {
+    border-radius: 8px;
+  }
+  .fld-tab {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: -1px;
+    display: flex;
+    align-items: center;
+    max-width: 72%;
+    height: var(--tab-h);
+    padding: 0 0.875rem;
+    background: var(--color-manila-300);
+    border: 1px solid var(--color-manila-500);
+    border-bottom: 0;
+    border-radius: 7px 7px 0 0;
+  }
+  /* the tab's lower edge merges into the folder face */
+  .fld-tab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--color-manila-300);
+  }
+  .fld-tab-center .fld-tab {
+    left: 50%;
+    translate: -50% 0;
+  }
+  .fld-tab-right .fld-tab {
+    left: auto;
+    right: -1px;
+  }
+  .fld-tab-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-manila-700);
+  }
+  .fld-papers {
+    position: relative;
+    padding: 0.875rem 0.875rem 1rem;
+  }
+  .fld-sm {
+    --tab-h: 1.375rem;
+  }
+  .fld-sm .fld-tab {
+    padding: 0 0.625rem;
+  }
+  .fld-sm .fld-tab-text {
+    font-size: 10px;
+  }
+  .fld-sm .fld-papers {
+    padding: 0.5rem 0.5rem 0.625rem;
+  }
+  /* front flap: covers the lower part of the papers, as in a real folder */
+  .fld-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42%;
+    background: var(--color-manila-300);
+    border: 1px solid var(--color-manila-500);
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 -1px 0 rgb(125 98 38 / 0.08);
+  }
+</style>

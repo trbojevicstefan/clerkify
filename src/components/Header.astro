@@ -1,0 +1,572 @@
+---
+/**
+ * Site header: sticky, 68 px. Lockup, main nav with the practice-areas panel,
+ * the "Book a call" button, and (below lg) a full-height menu sheet.
+ * Three behaviours, vanilla TS: scroll hairline, panel, mobile sheet.
+ * Without JavaScript the panel trigger and the menu button fall back to links.
+ * Page builders: do not edit; everything comes from src/data/site.ts.
+ */
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import Button from './Button.astro';
+import { mainNav, practiceAreas, routes, site } from '../data/site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="hdr" data-header>
+  <div class="wrap hdr-bar">
+    <div class="hdr-brand">
+      <a href="/" class="hdr-home" aria-label="Clerkify, home">
+        <Logo size={28} />
+      </a>
+      <span class="hdr-by"><span class="hdr-by-rule" aria-hidden="true"></span>by n8n Lab</span>
+    </div>
+
+    <nav class="hdr-nav" aria-label="Main">
+      <ul class="hdr-list">
+        {
+          mainNav.map((item) =>
+            item.panel ? (
+              <li class="hdr-item">
+                <a href={item.href} class:list={['hdr-link', 'nojs-only', isCurrent(item.href) && 'is-current']} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+                <button
+                  type="button"
+                  class:list={['hdr-link', 'hdr-trigger', 'js-only', isCurrent(item.href) && 'is-current']}
+                  aria-expanded="false"
+                  aria-controls="pa-panel"
+                  data-panel-trigger
+                >
+                  {item.label}
+                  <Icon name="chevron-down" size={16} strokeWidth={1.75} class="hdr-chev" />
+                </button>
+                <div id="pa-panel" class="pa-panel" hidden data-panel>
+                  <div class="wrap">
+                    <div class="pa-card">
+                      <div class="pa-head">
+                        <p class="pa-title">Practice areas</p>
+                        <a class="pa-all" href={routes.practiceAreas}>
+                          <span>All practice areas</span>
+                          <Icon name="arrow-right" size={16} strokeWidth={1.75} />
+                        </a>
+                      </div>
+                      <ul class="pa-grid">
+                        {
+                          practiceAreas.map((area) => (
+                            <li>
+                              <a class:list={['pa-link', isCurrent(area.href) && 'is-current']} href={area.href} aria-current={isCurrent(area.href) ? 'page' : undefined}>
+                                <span class="pa-name">{area.name}</span>
+                                <span class="pa-hook">{area.hook}</span>
+                              </a>
+                            </li>
+                          ))
+                        }
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ) : (
+              <li class="hdr-item">
+                <a href={item.href} class:list={['hdr-link', isCurrent(item.href) && 'is-current']} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="hdr-actions">
+      <Button book size="md" class="hdr-cta hdr-cta-lg">Book a call</Button>
+      <Button book size="sm" class="hdr-cta hdr-cta-sm">Book a call</Button>
+      <a href="#footer-nav" class="hdr-menu nojs-only">Menu</a>
+      <button type="button" class="hdr-menu js-only" aria-expanded="false" aria-controls="menu-sheet" data-menu-toggle>
+        <span class="hdr-menu-open"><Icon name="menu" size={22} strokeWidth={1.75} /></span>
+        <span class="hdr-menu-close"><Icon name="x" size={22} strokeWidth={1.75} /></span>
+        <span class="sr-only" data-menu-label>Open menu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu sheet (below lg) -->
+  <div id="menu-sheet" class="sheet" hidden data-sheet>
+    <div class="wrap sheet-inner">
+      <nav aria-label="Menu">
+        <ul class="sheet-list">
+          {
+            mainNav.map((item) =>
+              item.panel ? (
+                <li class="sheet-item">
+                  <button type="button" class="sheet-link sheet-acc" aria-expanded="false" aria-controls="sheet-pa" data-acc>
+                    <span>{item.label}</span>
+                    <Icon name="plus" size={22} strokeWidth={1.5} class="sheet-acc-icon" />
+                  </button>
+                  <ul id="sheet-pa" class="sheet-sub" hidden>
+                    {practiceAreas.map((area) => (
+                      <li>
+                        <a href={area.href} class="sheet-sublink" aria-current={isCurrent(area.href) ? 'page' : undefined}>{area.name}</a>
+                      </li>
+                    ))}
+                    <li>
+                      <a href={routes.practiceAreas} class="sheet-sublink sheet-sublink-all">All practice areas</a>
+                    </li>
+                  </ul>
+                </li>
+              ) : (
+                <li class="sheet-item">
+                  <a href={item.href} class="sheet-link" aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+                </li>
+              ),
+            )
+          }
+          <li class="sheet-item">
+            <a href={routes.howItWorks} class="sheet-link" aria-current={isCurrent(routes.howItWorks) ? 'page' : undefined}>How it works</a>
+          </li>
+        </ul>
+      </nav>
+      <div class="sheet-foot">
+        <Button book size="lg" block />
+        <p class="sheet-mail">Or write to <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+
+  if (header) {
+    // 1. Hairline after 8 px of scroll
+    const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // 2. Practice-areas panel
+    const trigger = header.querySelector<HTMLButtonElement>('[data-panel-trigger]');
+    const panel = header.querySelector<HTMLElement>('[data-panel]');
+    const setPanel = (open: boolean, focusTrigger = false) => {
+      if (!trigger || !panel) return;
+      trigger.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      header.toggleAttribute('data-panel-open', open);
+      if (!open && focusTrigger) trigger.focus();
+    };
+    trigger?.addEventListener('click', () => setPanel(trigger.getAttribute('aria-expanded') !== 'true'));
+    trigger?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' && panel) {
+        e.preventDefault();
+        setPanel(true);
+        panel.querySelector<HTMLElement>('a')?.focus();
+      }
+    });
+    panel?.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !panel.contains(next) && next !== trigger) setPanel(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (!panel || panel.hidden) return;
+      const t = e.target as Node;
+      if (!panel.contains(t) && !trigger?.contains(t)) setPanel(false);
+    });
+
+    // 3. Menu sheet (below lg)
+    const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const sheet = header.querySelector<HTMLElement>('[data-sheet]');
+    const label = header.querySelector<HTMLElement>('[data-menu-label]');
+    const outside = () => Array.from(document.querySelectorAll<HTMLElement>('body > *:not(header), main, footer'));
+    const setSheet = (open: boolean) => {
+      if (!toggle || !sheet) return;
+      toggle.setAttribute('aria-expanded', String(open));
+      sheet.hidden = !open;
+      header.toggleAttribute('data-sheet-open', open);
+      document.documentElement.classList.toggle('scroll-locked', open);
+      if (label) label.textContent = open ? 'Close menu' : 'Open menu';
+      for (const el of outside()) el.inert = open;
+      if (open) sheet.querySelector<HTMLElement>('a, button')?.focus();
+    };
+    toggle?.addEventListener('click', () => setSheet(toggle.getAttribute('aria-expanded') !== 'true'));
+
+    const acc = header.querySelector<HTMLButtonElement>('[data-acc]');
+    acc?.addEventListener('click', () => {
+      const sub = document.getElementById(acc.getAttribute('aria-controls') ?? '');
+      const open = acc.getAttribute('aria-expanded') !== 'true';
+      acc.setAttribute('aria-expanded', String(open));
+      if (sub) sub.hidden = !open;
+    });
+
+    // Close sheet when crossing into the desktop layout
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    desktop.addEventListener('change', (e) => {
+      if (e.matches) setSheet(false);
+      else setPanel(false);
+    });
+
+    // Escape closes whichever is open
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (panel && !panel.hidden) setPanel(false, true);
+      if (sheet && !sheet.hidden) {
+        setSheet(false);
+        toggle?.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--color-paper);
+    border-bottom: 1px solid transparent;
+    transition: border-color 150ms ease;
+  }
+  .hdr[data-scrolled],
+  .hdr[data-panel-open],
+  .hdr[data-sheet-open] {
+    border-bottom-color: var(--color-rule);
+  }
+  .hdr-bar {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .hdr-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    flex: none;
+  }
+  .hdr-home {
+    display: inline-flex;
+    padding: 0.375rem 0;
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+  }
+  .hdr-by {
+    display: none;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  .hdr-by-rule {
+    width: 1px;
+    height: 1.25rem;
+    background: var(--color-rule-2);
+  }
+
+  .hdr-nav {
+    display: none;
+    margin-left: auto;
+  }
+  .hdr-list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .hdr-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 2.75rem;
+    padding-inline: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink-2);
+    text-decoration-line: none;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    text-decoration-color: var(--color-green-800);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    border-radius: var(--radius-xs);
+    white-space: nowrap;
+    transition: color 150ms ease;
+  }
+  .hdr-link:hover {
+    color: var(--color-ink);
+  }
+  .hdr-link.is-current {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+  }
+  :global(.hdr-chev) {
+    color: var(--color-ink-3);
+    transition: transform 150ms ease;
+  }
+  .hdr-trigger[aria-expanded='true'] {
+    color: var(--color-ink);
+  }
+  .hdr-trigger[aria-expanded='true'] :global(.hdr-chev) {
+    transform: rotate(180deg);
+  }
+
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+  :global(.hdr-cta-lg) {
+    display: none !important;
+  }
+  .hdr-menu {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
+    border: 0;
+    background: none;
+    color: var(--color-ink);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .hdr-menu-close {
+    display: none;
+  }
+  /* The sheet has its own primary button: one primary per view */
+  .hdr[data-sheet-open] :global(.hdr-cta-sm) {
+    visibility: hidden;
+  }
+  .hdr[data-sheet-open] .hdr-menu-open {
+    display: none;
+  }
+  .hdr[data-sheet-open] .hdr-menu-close {
+    display: block;
+  }
+  .hdr-menu-open,
+  .hdr-menu-close {
+    line-height: 0;
+  }
+
+  /* No-JS fallbacks */
+  :global(html.js) .nojs-only {
+    display: none;
+  }
+  :global(html:not(.js)) .js-only {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .hdr-nav {
+      display: block;
+    }
+    .hdr-actions {
+      margin-left: 0.75rem;
+    }
+    :global(.hdr-cta-lg) {
+      display: inline-flex !important;
+    }
+    :global(.hdr-cta-sm),
+    .hdr-menu {
+      display: none !important;
+    }
+  }
+  @media (min-width: 80rem) {
+    .hdr-by {
+      display: inline-flex;
+    }
+    .hdr-list {
+      gap: 0.5rem;
+    }
+  }
+
+  /* Practice-areas panel */
+  .pa-panel {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% - 0.375rem);
+  }
+  .pa-card {
+    margin-left: auto;
+    max-width: 50rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-panel);
+    padding: 1.5rem 1.75rem 1.25rem;
+  }
+  .pa-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .pa-title {
+    font-size: var(--text-micro);
+    letter-spacing: var(--text-micro--letter-spacing);
+    line-height: var(--text-micro--line-height);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-green-700);
+  }
+  .pa-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 4px;
+    border-radius: var(--radius-xs);
+  }
+  .pa-all:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+  .pa-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    margin-top: 0.5rem;
+  }
+  .pa-link {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.6875rem 0.75rem;
+    margin-inline: -0.75rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+  .pa-link:hover,
+  .pa-link.is-current {
+    background: var(--color-bone);
+  }
+  .pa-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .pa-hook {
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--color-ink-3);
+  }
+
+  /* Menu sheet */
+  .sheet {
+    position: fixed;
+    inset: 68px 0 0;
+    background: var(--color-paper);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--color-rule);
+  }
+  .sheet-inner {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: 0.5rem;
+    padding-bottom: 2rem;
+  }
+  .sheet-item {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .sheet-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.625rem 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    color: var(--color-ink);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    border-radius: var(--radius-xs);
+  }
+  .sheet-link[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    text-decoration-color: var(--color-green-800);
+  }
+  :global(.sheet-acc-icon) {
+    color: var(--color-green-600);
+    transition: transform 200ms var(--ease-soft);
+  }
+  .sheet-acc[aria-expanded='true'] :global(.sheet-acc-icon) {
+    transform: rotate(45deg);
+  }
+  .sheet-sub {
+    padding: 0 0 1rem;
+    display: grid;
+  }
+  .sheet-sublink {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1.0625rem;
+    color: var(--color-ink-2);
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+  }
+  .sheet-sublink[aria-current='page'] {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .sheet-sublink-all {
+    margin-top: 0.25rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 4px;
+  }
+  .sheet-foot {
+    margin-top: auto;
+    padding-top: 2rem;
+    display: grid;
+    gap: 0.875rem;
+  }
+  .sheet-mail {
+    text-align: center;
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .sheet-mail a {
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 64rem) {
+    .sheet {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hdr,
+    .hdr-link,
+    :global(.hdr-chev),
+    :global(.sheet-acc-icon),
+    .pa-link {
+      transition: none;
+    }
+  }
+</style>

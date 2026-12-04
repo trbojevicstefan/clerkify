@@ -1,0 +1,56 @@
+---
+/**
+ * FirmCards in a 2-column grid (one column on small screens). From md the
+ * cards share a CSS subgrid, so the logo/name block, the "built" list, the
+ * result line and the links line up across each row of cards.
+ * Defaults to the four production firms in CONTENT.md order.
+ */
+import FirmCard from './FirmCard.astro';
+import { productionFirms, type Firm } from '../data/firms';
+
+interface Props {
+  firms?: Firm[];
+  level?: 3 | 4;
+  showCase?: boolean;
+  class?: string;
+}
+
+const { firms = productionFirms, level = 3, showCase = true, class: className } = Astro.props;
+---
+
+<ul class:list={['firm-grid', className]}>
+  {
+    firms.map((firm) => (
+      <li>
+        <FirmCard firm={firm} level={level} showCase={showCase} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .firm-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .firm-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.25rem;
+      row-gap: 0;
+    }
+    .firm-grid > li {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .firm-grid > li:nth-child(n + 3) {
+      margin-top: 1.25rem;
+    }
+    .firm-grid > li > :global(.firm) {
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+</style>

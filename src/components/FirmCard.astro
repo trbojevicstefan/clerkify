@@ -1,0 +1,225 @@
+---
+/**
+ * A client firm in production: logo (or the name set in the serif when there
+ * is no verified logo), location and practice, three "what was built" lines,
+ * the result under a hairline, and footer links (firm site when verified,
+ * "Read the case" when a case page exists). White tile on any background.
+ */
+import Icon from './Icon.astro';
+import CheckList from './CheckList.astro';
+import { fitLogo } from '../data/logos';
+import type { Firm } from '../data/firms';
+
+interface Props {
+  firm: Firm;
+  level?: 3 | 4;
+  /** Show the "Read the case" link (off on the firm's own case page). */
+  showCase?: boolean;
+  class?: string;
+}
+
+const { firm, level = 3, showCase = true, class: className } = Astro.props;
+const Tag = `h${level}` as 'h3' | 'h4';
+const logoSize = firm.logo
+  ? fitLogo(firm.logo, { maxWidth: 200, maxHeight: firm.logoMaxHeight ?? 44, area: 5200, optical: firm.logoOptical })
+  : null;
+const domain = firm.url ? new URL(firm.url).hostname.replace(/^www\./, '') : null;
+---
+
+<article class:list={['firm', className]} data-firm={firm.id}>
+  <div class="firm-top">
+    {
+      firm.logo && logoSize ? (
+        <>
+          <div class="firm-logo">
+            <img
+              src={firm.logo.src}
+              width={logoSize.width}
+              height={logoSize.height}
+              alt={`${firm.name} logo`}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <Tag class="firm-name type-h4">{firm.name}</Tag>
+        </>
+      ) : (
+        <div class="firm-logo firm-logo-text">
+          <Tag class="firm-wordmark">{firm.name}</Tag>
+        </div>
+      )
+    }
+    <p class="firm-meta">
+      {firm.location}
+      <span class="firm-sep" aria-hidden="true">·</span>
+      {firm.practice}
+    </p>
+  </div>
+
+  <div class="firm-built-wrap">
+    <CheckList items={firm.built} tone="light" class="firm-built" />
+  </div>
+
+  <p class="firm-result">
+    {firm.resultIsQuote ? <q>{firm.result}</q> : firm.result}
+  </p>
+
+  <div class="firm-links">
+  {
+    (firm.url || (showCase && firm.casePath)) && (
+      <>
+        {showCase && firm.casePath && (
+          <a class="firm-link" href={firm.casePath}>
+            <span class="firm-link-label">Read the case</span>
+            <Icon name="arrow-right" size={16} strokeWidth={1.75} class="firm-link-icon" />
+          </a>
+        )}
+        {firm.url && (
+          <a class="firm-link firm-link-ext" href={firm.url} target="_blank" rel="noopener">
+            <span class="firm-link-label">{domain}</span>
+            <Icon name="arrow-up-right" size={16} strokeWidth={1.75} class="firm-link-icon" />
+            <span class="sr-only"> ({firm.name} website, opens in a new tab)</span>
+          </a>
+        )}
+      </>
+    )
+  }
+  </div>
+</article>
+
+<style>
+  /* Four regions (top, built, result, links). Inside FirmGrid they sit on a
+     shared subgrid, so the hairlines of cards in one row line up. */
+  .firm {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    grid-row: span 4;
+    height: 100%;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.5rem 1.5rem 1.25rem;
+    color: var(--color-ink-2);
+  }
+  @media (min-width: 64rem) {
+    .firm {
+      padding: 1.75rem 1.75rem 1.375rem;
+    }
+  }
+  .firm-logo {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  /* Dimmich's file has about 9.5% empty space on the left: align the ink, not the box. */
+  [data-firm='dimmich-litigation'] .firm-logo img {
+    transform: translateX(-9.5%);
+  }
+  .firm-logo img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  /* No verified logo: the name, set in the serif, sits on the same baseline as the others' h4 */
+  .firm-logo-text {
+    height: auto;
+    min-height: calc(52px + 1rem + var(--text-h4) * 1.35);
+    align-items: flex-end;
+    margin-bottom: 0;
+  }
+  .firm-wordmark {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.012em;
+    color: var(--color-ink);
+  }
+  .firm-name {
+    color: var(--color-ink);
+  }
+  .firm-meta {
+    margin-top: 0.25rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  .firm-sep {
+    margin-inline: 0.375rem;
+  }
+  .firm-built-wrap {
+    padding-top: 1.25rem;
+  }
+  :global(.firm .firm-built) {
+    color: var(--color-ink-2);
+  }
+  .firm-result {
+    margin-top: 1.5rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--color-rule);
+    align-self: start;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+  .firm-result q {
+    quotes: '“' '”';
+  }
+  .firm-links {
+    align-self: end;
+    padding-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--text-small);
+  }
+  .firm-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    min-height: 2.75rem;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .firm-link-label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-rule-2);
+    transition: text-decoration-color 150ms ease, color 150ms ease;
+  }
+  .firm-link:hover {
+    color: var(--color-green-800);
+  }
+  .firm-link:hover .firm-link-label {
+    text-decoration-color: var(--color-green-800);
+  }
+  .firm-link-ext {
+    color: var(--color-ink-3);
+  }
+  :global(.firm-link-icon) {
+    transition: transform 150ms ease;
+  }
+  .firm-link:hover :global(.firm-link-icon) {
+    transform: translateX(2px);
+  }
+  .firm-link-ext:hover :global(.firm-link-icon) {
+    transform: translate(1px, -1px);
+  }
+  /* The tile stays white on a dark band; restore its own focus colour. */
+  .firm :global(:focus-visible) {
+    outline-color: var(--color-green-600);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.firm-link-icon),
+    .firm-link-label {
+      transition: none;
+    }
+  }
+</style>

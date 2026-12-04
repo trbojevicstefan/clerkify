@@ -1,0 +1,98 @@
+---
+/**
+ * The closing call to action: dark band, centred. Used once at the bottom of
+ * every page, directly above the footer. Defaults are the home page copy.
+ * The note under the button defaults to "Or write to team@n8nlab.io" (mailto).
+ */
+import Button from './Button.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  body?: string;
+  /** Replace the email line with a reassurance line (string). */
+  note?: string;
+  buttonLabel?: string;
+  /** Defaults to the booking link (new tab). */
+  href?: string;
+  id?: string;
+}
+
+const {
+  title = 'Thirty minutes. Two workflows mapped. A straight answer.',
+  body = 'We ask how work moves through your firm, then tell you whether this is worth doing and where it would start. If it is not, we say that too.',
+  note,
+  buttonLabel,
+  href,
+  id = 'cta',
+} = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section class="section section-dark cta" id={id} aria-labelledby={headingId}>
+  <div class="wrap">
+    <div class="cta-inner">
+      <h2 id={headingId} class="cta-title">
+        {Astro.slots.has('title') ? <slot name="title" /> : title}
+      </h2>
+      <p class="cta-body text-lead">{body}</p>
+      <div class="cta-action">
+        {
+          href ? (
+            <Button href={href} variant="on-dark" size="lg">{buttonLabel ?? site.bookingLabel}</Button>
+          ) : (
+            <Button book variant="on-dark" size="lg">{buttonLabel ?? site.bookingLabel}</Button>
+          )
+        }
+      </div>
+      <p class="cta-note">
+        {
+          note ?? (
+            <>
+              Or write to <a href={`mailto:${site.email}`}>{site.email}</a>
+            </>
+          )
+        }
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-inner {
+    max-width: 44rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .cta-title {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    color: var(--color-paper);
+    margin-inline: auto;
+    max-width: 24ch;
+  }
+  .cta-body {
+    margin: 1.25rem auto 0;
+    max-width: 38rem;
+    color: var(--color-green-200);
+  }
+  .cta-action {
+    margin-top: 2.25rem;
+  }
+  .cta-note {
+    margin-top: 1.125rem;
+    font-size: var(--text-small);
+    color: var(--color-green-200);
+  }
+  .cta-note a {
+    color: var(--color-paper);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.35);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease;
+  }
+  .cta-note a:hover {
+    text-decoration-color: var(--color-pad-300);
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+/**
+ * A tracked change, as in a comparison document. The deletion is struck in
+ * redline red (the line draws left to right when revealed); the insertion is
+ * ink blue with a double underline and slides in after the strike.
+ *
+ *   <Redline del="Rebuild Tuesday's time from memory on Friday afternoon." ins="Approve finished time entries each morning." />
+ *   <Redline ins="Review" />                      insertion only
+ *   <Redline>Plain text <del>struck</del> <ins>inserted</ins></Redline>   free markup
+ *
+ * Props: del, ins, stack (insertion on its own line), reveal (default true), delay (ms).
+ * Screen readers hear "deleted:" / "inserted:" before each part.
+ */
+interface Props {
+  del?: string;
+  ins?: string;
+  /** Put the insertion on the next line. */
+  stack?: boolean;
+  /** Animate on view (strike). Default true. */
+  reveal?: boolean;
+  /** Reveal delay in ms. */
+  delay?: number;
+  class?: string;
+}
+
+const { del, ins, stack = false, reveal = true, delay, class: className } = Astro.props;
+---
+
+<span
+  class:list={['rl', stack && 'rl-stack', className]}
+  data-reveal={reveal ? 'strike' : undefined}
+  data-reveal-delay={reveal && delay ? String(delay) : undefined}
+>
+  {
+    del && (
+      <del>
+        <span class="sr-only">deleted: </span>
+        {del}
+      </del>
+    )
+  }
+  {del && ins && ' '}
+  {
+    ins && (
+      <ins>
+        <span class="sr-only">inserted: </span>
+        {ins}
+      </ins>
+    )
+  }
+  <slot />
+</span>
+
+<style>
+  .rl :global(del) {
+    color: var(--color-redline-700);
+    text-decoration: none;
+    /* the strike line: 2 px, through the middle of the x-height, follows wrapped lines */
+    background-image: linear-gradient(var(--color-redline-600), var(--color-redline-600));
+    background-repeat: no-repeat;
+    background-position: 0 58%;
+    background-size: 100% 2px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .rl :global(ins) {
+    display: inline-block;
+    color: var(--color-inkblue-700);
+    text-decoration-line: underline;
+    text-decoration-style: double;
+    text-decoration-color: var(--color-inkblue-600);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    text-decoration-skip-ink: none;
+  }
+  .rl :global(del + ins) {
+    margin-left: 0.3em;
+  }
+  .rl-stack :global(ins) {
+    display: block;
+    width: fit-content;
+    margin-top: 0.25rem;
+    margin-left: 0;
+  }
+</style>

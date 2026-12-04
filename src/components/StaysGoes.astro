@@ -1,0 +1,119 @@
+---
+/**
+ * The line we draw, as a two-column ledger: "Stays with you" / "Goes to the clerk".
+ * From md the two lists share one grid, so the hairlines of both columns line up.
+ * Below md each list is its own card, one above the other.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  stays: string[];
+  goes: string[];
+  staysTitle?: string;
+  goesTitle?: string;
+  /** Heading level of the two column heads. */
+  level?: 3 | 4;
+  class?: string;
+}
+
+const {
+  stays,
+  goes,
+  staysTitle = 'Stays with you',
+  goesTitle = 'Goes to the clerk',
+  level = 3,
+  class: className,
+} = Astro.props;
+const Tag = `h${level}` as 'h3' | 'h4';
+---
+
+<div class:list={['sg', className]}>
+  <Tag class="sg-head sg-c1">{staysTitle}</Tag>
+  <ul class="sg-list">
+    {stays.map((item) => <li class="sg-item sg-c1">{item}</li>)}
+  </ul>
+  <Tag class="sg-head sg-c2 sg-head-goes">{goesTitle}</Tag>
+  <ul class="sg-list">
+    {
+      goes.map((item) => (
+        <li class="sg-item sg-c2">
+          <Icon name="check" size={18} strokeWidth={1.75} class="sg-tick" />
+          <span>{item}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .sg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .sg-list {
+    display: contents;
+  }
+  .sg-head {
+    font-family: var(--font-sans);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    background: var(--color-bone-2);
+    padding: 0.9375rem 1.25rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .sg-head-goes {
+    color: var(--color-green-700);
+    border-top: 1px solid var(--color-rule);
+  }
+  .sg-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    color: var(--color-ink);
+    line-height: 1.5;
+  }
+  .sg-item + .sg-item {
+    border-top: 1px solid var(--color-rule);
+  }
+  .sg-c2.sg-item {
+    color: var(--color-ink-2);
+  }
+  :global(.sg-tick) {
+    color: var(--color-green-600);
+    margin-top: 0.1875rem;
+  }
+
+  @media (min-width: 48rem) {
+    .sg {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: row dense;
+    }
+    .sg-c1 {
+      grid-column: 1;
+    }
+    .sg-c2 {
+      grid-column: 2;
+      border-left: 1px solid var(--color-rule);
+    }
+    .sg-head {
+      grid-row: 1;
+      padding-inline: 1.75rem;
+    }
+    .sg-head-goes {
+      border-top: 0;
+    }
+    .sg-item {
+      padding: 1.0625rem 1.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+/**
+ * A torn sheet of a legal pad: one honest aside per page at most.
+ * Text is Besley italic on ruled yellow with a red margin line.
+ */
+interface Props {
+  /** Optional small label above the note, e.g. "What we never do". */
+  label?: string;
+  class?: string;
+}
+
+const { label, class: className } = Astro.props;
+---
+
+<aside class:list={['pad-note', className]}>
+  {label && <p class="pad-label">{label}</p>}
+  <div class="pad-text"><slot /></div>
+</aside>
+
+<style>
+  /* Put the baselines just above the ruled lines (20/28 line grid; check after any font change) */
+  .pad-note {
+    background-position: 0 21px;
+    font-weight: 500;
+  }
+  .pad-text :global(.pad-line) {
+    display: block;
+  }
+  .pad-label {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: var(--text-micro);
+    letter-spacing: var(--text-micro--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    line-height: 28px;
+    color: var(--color-pad-700);
+  }
+  .pad-text :global(p + p) {
+    margin-top: 28px;
+  }
+</style>

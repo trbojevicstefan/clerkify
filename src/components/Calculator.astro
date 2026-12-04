@@ -1,0 +1,654 @@
+---
+/**
+ * "What is your inbox hiding?" calculator, in two modes (DESIGN.md section 5,
+ * CONTENT.md sections 10, 12 and 16).
+ * - mode="hourly": billable time found (and typing hours returned) for hourly firms.
+ * - mode="capacity": hours returned for flat-fee and contingency firms.
+ * - mode="both": a switch ("We bill hourly" / "We bill flat fee or contingency")
+ *   that works without JavaScript (radio buttons + CSS :has).
+ * Inputs left, results right on a bone panel. The default example is rendered
+ * on the server, so every figure reads with JavaScript disabled; one small
+ * script updates all calculators on a page. Give each instance a unique `id`.
+ */
+import Button from './Button.astro';
+import CalcField from './calc/CalcField.astro';
+import { standardLines } from '../data/site';
+import { hourly, capacity, hourlySummary, capacitySummary, fmt, type Unit } from '../lib/calc';
+
+interface Props {
+  id?: string;
+  mode?: 'hourly' | 'capacity' | 'both';
+  /** Card title; pass "" to omit it (e.g. when the page H1 already says it). */
+  title?: string;
+  intro?: string;
+  level?: 2 | 3;
+  /** Hourly mode defaults */
+  rate?: number;
+  timekeepers?: number;
+  hoursPerDay?: number;
+  typingHours?: number;
+  workingDays?: number;
+  collected?: number;
+  /** Capacity mode defaults */
+  matters?: number;
+  minutesPerMatter?: number;
+  hourValue?: number;
+  /** Replaces the default source line (e.g. a practice with no Clio figure). Plain text. */
+  sourceNote?: string;
+  /** The "Book a 30-minute call" button under the results. */
+  cta?: boolean;
+  class?: string;
+}
+
+const {
+  id = 'calculator',
+  mode = 'hourly',
+  title = 'What is your inbox hiding?',
+  intro = 'Put in your own numbers. The arithmetic is simple and it is yours.',
+  level = 3,
+  rate = 362,
+  timekeepers = 4,
+  hoursPerDay = 0.4,
+  typingHours = 20,
+  workingDays = 21,
+  collected = 83,
+  matters = 25,
+  minutesPerMatter = 90,
+  hourValue = 362,
+  sourceNote,
+  cta = true,
+  class: className,
+} = Astro.props;
+
+const Heading = `h${level}` as 'h2' | 'h3';
+const showHourly = mode === 'hourly' || mode === 'both';
+const showCapacity = mode === 'capacity' || mode === 'both';
+
+const hIn = { timekeepers, rate, hoursPerDay, typingHours, workingDays, collected };
+const cIn = { matters, minutesPerMatter, hourValue };
+const h = hourly(hIn);
+const c = capacity(cIn);
+
+interface Field {
+  name: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  jump?: number;
+  unit: Unit;
+  help?: string;
+  helpKind?: 'minutes';
+}
+
+const hourlyFields: Field[] = [
+  { name: 'timekeepers', label: 'Timekeepers', value: timekeepers, min: 1, max: 25, step: 1, unit: 'int' },
+  { name: 'rate', label: 'Hourly rate', value: rate, min: 150, max: 800, step: 1, jump: 5, unit: 'usd', help: 'Set your own rate.' },
+  {
+    name: 'hoursPerDay',
+    label: 'Unlogged billable time per timekeeper, per day',
+    value: hoursPerDay,
+    min: 0.1,
+    max: 1.5,
+    step: 0.1,
+    unit: 'hours',
+    help: `That is ${fmt.minutes(hoursPerDay)} a day.`,
+    helpKind: 'minutes',
+  },
+  { name: 'typingHours', label: 'Hours a month spent typing time entries', value: typingHours, min: 0, max: 60, step: 1, unit: 'hours' },
+];
+const advancedFields: Field[] = [
+  { name: 'workingDays', label: 'Working days a month', value: workingDays, min: 15, max: 25, step: 1, unit: 'days' },
+  { name: 'collected', label: 'Share of found time you would bill and collect', value: collected, min: 50, max: 100, step: 1, unit: 'pct' },
+];
+const capacityFields: Field[] = [
+  { name: 'matters', label: 'New matters a month', value: matters, min: 1, max: 150, step: 1, unit: 'int' },
+  { name: 'minutesPerMatter', label: 'Admin minutes per matter you would hand to a clerk', value: minutesPerMatter, min: 15, max: 300, step: 5, unit: 'minutes' },
+  { name: 'hourValue', label: 'Value of an hour of your time', value: hourValue, min: 100, max: 800, step: 1, jump: 5, unit: 'usd' },
+];
+
+const rateUrl = 'https://www.clio.com/resources/legal-trends/compare-lawyer-rates/';
+const benchUrl = 'https://www.clio.com/resources/legal-trends/benchmarks/';
+const fid = (name: string) => `${id}-${name}`;
+---
+
+<div class:list={['calc', `calc-${mode}`, className]} id={id} data-calc>
+  <div class="calc-main">
+    <div class="calc-left">
+      {
+        (title || intro) && (
+          <div class="calc-head">
+            {title && <Heading class="calc-title">{title}</Heading>}
+            {intro && <p class="calc-intro">{intro}</p>}
+          </div>
+        )
+      }
+
+      {
+        mode === 'both' && (
+          <fieldset class="calc-switch">
+            <legend class="sr-only">How your firm bills</legend>
+            <label class="calc-tab">
+              <input type="radio" name={`${id}-mode`} value="hourly" checked />
+              <span>We bill hourly</span>
+            </label>
+            <label class="calc-tab">
+              <input type="radio" name={`${id}-mode`} value="capacity" />
+              <span>We bill flat fee or contingency</span>
+            </label>
+          </fieldset>
+        )
+      }
+
+      {
+        showHourly && (
+          <div class="calc-inputs" data-inputs="hourly">
+            {hourlyFields.map((f) => (
+              <CalcField id={fid(f.name)} {...f} />
+            ))}
+            <details class="calc-adv">
+              <summary>
+                <span class="calc-adv-label">Working days and collections</span>
+                <span class="calc-adv-now" data-adv-summary>{`${workingDays} days, ${collected}%`}</span>
+                <span class="calc-adv-icon" aria-hidden="true" />
+              </summary>
+              <div class="calc-adv-body">
+                {advancedFields.map((f) => (
+                  <CalcField id={fid(f.name)} {...f} />
+                ))}
+              </div>
+            </details>
+          </div>
+        )
+      }
+
+      {
+        showCapacity && (
+          <div class="calc-inputs" data-inputs="capacity">
+            <p class="calc-example">Example values, change them.</p>
+            {capacityFields.map((f) => (
+              <CalcField id={fid(f.name)} {...f} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <div class="calc-right">
+      {
+        showHourly && (
+          <div class="calc-results" data-results="hourly">
+            <div class="calc-live" aria-live="polite">
+              <div class="res">
+                <div class="res-row">
+                  <p class="res-label">Billable time found per month</p>
+                  <div class="res-pair">
+                    <p>
+                      <span class="res-fig" data-r="hoursMonth">{fmt.hours(h.hoursMonth)}</span> <span class="res-unit">hours</span>
+                    </p>
+                    <p>
+                      <span class="res-fig" data-r="dollarsMonth">{fmt.usd(h.dollarsMonth)}</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="res-row">
+                  <p class="res-label">Per year</p>
+                  <div class="res-pair">
+                    <p>
+                      <span class="res-fig" data-r="hoursYear">{fmt.hours(h.hoursYear)}</span> <span class="res-unit">hours</span>
+                    </p>
+                    <p>
+                      <span class="res-fig" data-r="dollarsYear">{fmt.usd(h.dollarsYear)}</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="res-row">
+                  <p class="res-label">Hours of typing returned per month</p>
+                  <div class="res-pair">
+                    <p>
+                      <span class="res-fig" data-r="typingHours">{fmt.hours(h.typingHours)}</span> <span class="res-unit">hours</span>
+                    </p>
+                    <p>
+                      <span class="res-fig" data-r="typingValue">{fmt.usd(h.typingValue)}</span>
+                      <span class="res-note">if an attorney is doing the typing</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <p class="res-summary" data-r="summary">{hourlySummary(hIn, h)}</p>
+            </div>
+            <p class="res-honesty">{standardLines.calculatorHonesty}</p>
+            {cta && <Button book size="lg" class="res-cta" />}
+          </div>
+        )
+      }
+
+      {
+        showCapacity && (
+          <div class="calc-results" data-results="capacity">
+            <div class="calc-live" aria-live="polite">
+              <div class="res">
+                <div class="res-row">
+                  <p class="res-label">Hours returned per month</p>
+                  <div class="res-pair">
+                    <p>
+                      <span class="res-fig" data-r="hoursMonth">{fmt.hours(c.hoursMonth)}</span> <span class="res-unit">hours</span>
+                    </p>
+                    <p>
+                      <span class="res-fig" data-r="valueMonth">{fmt.usd(c.valueMonth)}</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="res-row">
+                  <p class="res-label">Per year</p>
+                  <div class="res-pair">
+                    <p>
+                      <span class="res-fig" data-r="hoursYear">{fmt.hours(c.hoursYear)}</span> <span class="res-unit">hours</span>
+                    </p>
+                    <p>
+                      <span class="res-fig" data-r="valueYear">{fmt.usd(c.valueYear)}</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <p class="res-summary" data-r="summary">{capacitySummary(cIn, c)}</p>
+            </div>
+            <p class="res-honesty">{standardLines.calculatorHonesty}</p>
+            {cta && <Button book size="lg" class="res-cta" />}
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    showHourly && (
+      <p class="calc-source" data-source="hourly">
+        {sourceNote ?? (
+          <>
+            Default rate:{' '}
+            <a href={rateUrl} target="_blank" rel="noopener">Clio average hourly rates, October 2026<span class="sr-only"> (opens in a new tab)</span></a>{'. Default billed-and-collected share: '}
+            <a href={benchUrl} target="_blank" rel="noopener">Clio 2026 benchmarks<span class="sr-only"> (opens in a new tab)</span></a>{', 90% of billable work invoiced and 92% of invoices collected.'}
+          </>
+        )}
+      </p>
+    )
+  }
+  {
+    showCapacity && (
+      <p class="calc-source" data-source="capacity">
+        {sourceNote ?? (
+          <>
+            Default value of an hour:{' '}
+            <a href={rateUrl} target="_blank" rel="noopener">Clio average hourly rates, October 2026<span class="sr-only"> (opens in a new tab)</span></a>{'. Matters and minutes are example values.'}
+          </>
+        )}
+      </p>
+    )
+  }
+</div>
+
+<script>
+  import { hourly, capacity, hourlySummary, capacitySummary, fmt, formatValue, type Unit } from '../lib/calc';
+
+  function setText(root: Element, key: string, text: string) {
+    const el = root.querySelector(`[data-r="${key}"]`);
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+
+  function init(calc: HTMLElement, kind: 'hourly' | 'capacity') {
+    const inputsEl = calc.querySelector<HTMLElement>(`[data-inputs="${kind}"]`);
+    const resultsEl = calc.querySelector<HTMLElement>(`[data-results="${kind}"]`);
+    if (!inputsEl || !resultsEl) return;
+    const inputs = Array.from(inputsEl.querySelectorAll<HTMLInputElement>('input[type="range"]'));
+    const val = (key: string) => Number(inputs.find((i) => i.dataset.key === key)?.value ?? 0);
+
+    const update = () => {
+      for (const input of inputs) {
+        const text = formatValue(input.dataset.unit as Unit, Number(input.value));
+        input.setAttribute('aria-valuetext', text);
+        const out = inputsEl.querySelector(`[data-out="${input.dataset.key}"]`);
+        if (out && out.textContent !== text) out.textContent = text;
+      }
+      if (kind === 'hourly') {
+        const i = {
+          timekeepers: val('timekeepers'),
+          rate: val('rate'),
+          hoursPerDay: val('hoursPerDay'),
+          typingHours: val('typingHours'),
+          workingDays: val('workingDays'),
+          collected: val('collected'),
+        };
+        const r = hourly(i);
+        setText(resultsEl, 'hoursMonth', fmt.hours(r.hoursMonth));
+        setText(resultsEl, 'dollarsMonth', fmt.usd(r.dollarsMonth));
+        setText(resultsEl, 'hoursYear', fmt.hours(r.hoursYear));
+        setText(resultsEl, 'dollarsYear', fmt.usd(r.dollarsYear));
+        setText(resultsEl, 'typingHours', fmt.hours(r.typingHours));
+        setText(resultsEl, 'typingValue', fmt.usd(r.typingValue));
+        setText(resultsEl, 'summary', hourlySummary(i, r));
+        const help = inputsEl.querySelector('[data-help="minutes"]');
+        if (help) help.textContent = `That is ${fmt.minutes(i.hoursPerDay)} a day.`;
+        const adv = inputsEl.querySelector('[data-adv-summary]');
+        if (adv) adv.textContent = `${i.workingDays} days, ${i.collected}%`;
+      } else {
+        const i = { matters: val('matters'), minutesPerMatter: val('minutesPerMatter'), hourValue: val('hourValue') };
+        const r = capacity(i);
+        setText(resultsEl, 'hoursMonth', fmt.hours(r.hoursMonth));
+        setText(resultsEl, 'valueMonth', fmt.usd(r.valueMonth));
+        setText(resultsEl, 'hoursYear', fmt.hours(r.hoursYear));
+        setText(resultsEl, 'valueYear', fmt.usd(r.valueYear));
+        setText(resultsEl, 'summary', capacitySummary(i, r));
+      }
+    };
+
+    inputsEl.addEventListener('input', update);
+    inputsEl.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('.field-step');
+      if (!button) return;
+      const input = document.getElementById(button.getAttribute('aria-controls') ?? '') as HTMLInputElement | null;
+      if (!input) return;
+      const jump = Number(input.dataset.jump || input.step || 1);
+      const next = Number(input.value) + Number(button.dataset.step) * jump;
+      const clamped = Math.min(Number(input.max), Math.max(Number(input.min), Math.round(next * 10) / 10));
+      input.value = String(clamped);
+      update();
+    });
+    update();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-calc]').forEach((calc) => {
+    init(calc, 'hourly');
+    init(calc, 'capacity');
+  });
+</script>
+
+<style>
+  .calc {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .calc-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calc-left {
+    padding: 1.75rem 1.25rem 2rem;
+  }
+  .calc-head {
+    margin-bottom: 1.75rem;
+  }
+  .calc-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
+    color: var(--color-ink);
+  }
+  .calc-intro {
+    margin-top: 0.5rem;
+    color: var(--color-ink-2);
+  }
+
+  /* Mode switch (no JavaScript needed) */
+  .calc-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0 0 1.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    background: var(--color-bone);
+    width: fit-content;
+    max-width: 100%;
+  }
+  .calc-tab {
+    position: relative;
+    cursor: pointer;
+  }
+  .calc-tab input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .calc-tab span {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 7px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink-3);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+  .calc-tab input:checked + span {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 1px var(--color-rule);
+  }
+  .calc-tab input:focus-visible + span {
+    outline: 2px solid var(--color-green-600);
+    outline-offset: 2px;
+  }
+  .calc-both [data-inputs='capacity'],
+  .calc-both [data-results='capacity'],
+  .calc-both [data-source='capacity'] {
+    display: none;
+  }
+  .calc-both:has(input[value='capacity']:checked) :is([data-inputs='capacity'], [data-results='capacity']) {
+    display: grid;
+  }
+  .calc-both:has(input[value='capacity']:checked) [data-source='capacity'] {
+    display: block;
+  }
+  .calc-both:has(input[value='capacity']:checked) :is([data-inputs='hourly'], [data-results='hourly'], [data-source='hourly']) {
+    display: none;
+  }
+
+  /* Inputs */
+  .calc-inputs {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+  .calc-example {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-style: italic;
+    font-size: 1.0625rem;
+    color: var(--color-ink-3);
+  }
+  .calc-adv {
+    border-top: 1px solid var(--color-rule);
+    padding-top: 0.25rem;
+  }
+  .calc-adv summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--radius-xs);
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--color-ink-2);
+  }
+  .calc-adv summary::-webkit-details-marker {
+    display: none;
+  }
+  .calc-adv-label {
+    flex: 1;
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 4px;
+  }
+  .calc-adv summary:hover .calc-adv-label {
+    text-decoration-color: var(--color-green-800);
+  }
+  .calc-adv-now {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 400;
+    color: var(--color-ink-3);
+  }
+  .calc-adv-icon {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+  .calc-adv-icon::before,
+  .calc-adv-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6.25px;
+    height: 1.5px;
+    background: var(--color-green-600);
+    border-radius: 1px;
+  }
+  .calc-adv-icon::after {
+    transform: rotate(90deg);
+    transition: transform 200ms var(--ease-soft);
+  }
+  .calc-adv[open] .calc-adv-icon::after {
+    transform: rotate(0deg);
+  }
+  .calc-adv-body {
+    display: grid;
+    gap: 1.5rem;
+    padding: 0.75rem 0 0.25rem;
+  }
+
+  /* Results */
+  .calc-right {
+    background: var(--color-bone);
+    border-top: 1px solid var(--color-rule);
+  }
+  .calc-results {
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 1.25rem 2rem;
+  }
+  .res {
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .res-row {
+    padding: 1rem 0 1.125rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .res-label {
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .res-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0.5rem;
+  }
+  .res-pair > p + p {
+    border-left: 1px solid var(--color-rule-2);
+    padding-left: 1rem;
+  }
+  .res-fig {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.375rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+  .res-unit {
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .res-note {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--color-ink-3);
+  }
+  .res-summary {
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+  .res-honesty {
+    margin-top: 0.75rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  :global(.res-cta) {
+    margin-top: 1.75rem;
+    align-self: flex-start;
+  }
+  .calc-source {
+    padding: 0.875rem 1.25rem 1rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+  .calc-source a {
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 3px;
+  }
+  .calc-source a:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+
+  @media (min-width: 48rem) {
+    .calc-left,
+    .calc-results {
+      padding: 2.25rem 2.25rem 2.5rem;
+    }
+    .calc-source {
+      padding-inline: 2.25rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .calc-main {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .calc-right {
+      border-top: 0;
+      border-left: 1px solid var(--color-rule);
+    }
+    .calc-left {
+      padding-right: 2.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .calc-tab span,
+    .calc-adv-icon::after {
+      transition: none;
+    }
+  }
+</style>

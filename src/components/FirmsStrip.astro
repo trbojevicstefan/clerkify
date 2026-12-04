@@ -1,0 +1,126 @@
+---
+/**
+ * The client firms strip: logos on white tiles, each linking to the firm's
+ * site (in a new tab). A firm without a verified logo shows its name in the
+ * serif; a firm without a verified site is not linked.
+ * variant="production": "In production at" (the four production firms only).
+ * variant="all": "Law firms we work with" (adds Zimmer & Rens; neutral, no claims).
+ */
+import { fitLogo } from '../data/logos';
+import { productionFirms, workedWithFirms } from '../data/firms';
+
+interface Props {
+  variant?: 'production' | 'all';
+  label?: string;
+  class?: string;
+}
+
+const { variant = 'production', label, class: className } = Astro.props;
+const list = variant === 'all' ? workedWithFirms : productionFirms;
+const heading = label ?? (variant === 'all' ? 'Law firms we work with' : 'In production at');
+---
+
+<div class:list={['fs', `fs-${list.length}`, className]}>
+  <p class="fs-label">{heading}</p>
+  <ul class="fs-list">
+    {
+      list.map((firm) => {
+        const s = firm.logo
+          ? fitLogo(firm.logo, { maxWidth: 176, maxHeight: firm.logoMaxHeight ? 62 : 46, area: 6400, optical: firm.logoOptical })
+          : null;
+        const inner =
+          firm.logo && s ? (
+            <img src={firm.logo.src} width={s.width} height={s.height} alt={`${firm.name} logo`} loading="lazy" decoding="async" />
+          ) : (
+            <span class="fs-word">{firm.name}</span>
+          );
+        return (
+          <li>
+            {firm.url ? (
+              <a class="fs-tile" href={firm.url} target="_blank" rel="noopener">
+                {inner}
+                <span class="sr-only"> ({firm.name} website, opens in a new tab)</span>
+              </a>
+            ) : (
+              <span class="fs-tile">{inner}</span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .fs {
+    display: grid;
+    gap: 1rem;
+    align-items: center;
+  }
+  .fs-label {
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    text-align: center;
+  }
+  .fs-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .fs-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 5.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: border-color 150ms ease;
+  }
+  a.fs-tile:hover {
+    border-color: var(--color-rule-2);
+  }
+  .fs-tile img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .fs-word {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.1875rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    text-align: center;
+    text-wrap: balance;
+  }
+  @media (min-width: 48rem) {
+    .fs-4 .fs-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .fs-5 .fs-list {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .fs {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .fs-label {
+      text-align: left;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fs-tile {
+      transition: none;
+    }
+  }
+</style>

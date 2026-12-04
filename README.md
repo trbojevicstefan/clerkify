@@ -1,3 +1,14 @@
 # clerkify.io
 
-Marketing site for Clerkify, the legal practice of n8n Lab. Static site, deployed to GitHub Pages.
+Marketing site for Clerkify, the legal practice of n8n Lab. Static Astro site (Tailwind CSS v4, self-hosted fonts, no client framework), deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
+
+```bash
+npm ci
+npm run dev       # local dev server
+npm run build     # static build into dist/
+npm run check     # astro check (types)
+npm run shots     # build, serve dist on :4319, screenshots into .shots/ (see scripts/shots.mjs)
+npm run og        # regenerate public/og.png and the icons (see scripts/og.mjs)
+```
+
+Requires Node 22. The screenshot and OG scripts use Playwright's Chromium (or an installed Edge/Chrome).

@@ -1,0 +1,110 @@
+/*
+  Reveal states for src/scripts/motion.ts (DESIGN-V2 section 5).
+  Initial (hidden) states apply only with JavaScript (html.js) and when the
+  reader has not asked for reduced motion. Only transform-type properties,
+  opacity, background-size, stroke-dashoffset and clip-path animate.
+  --d is the per-element delay (data-reveal-delay sets it).
+*/
+
+/* Typewriter caret and untyped remainder (used while `type` runs) */
+.type-rest {
+  color: transparent;
+}
+.type-caret {
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  margin-right: -1px;
+  border-right: 1.5px solid currentColor;
+  vertical-align: -0.12em;
+  animation: caret-blink 900ms steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    border-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* fade: opacity + 10 px rise, 320 ms */
+  html.js [data-reveal=''],
+  html.js [data-reveal='fade'] {
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 320ms var(--ease-soft) var(--d, 0ms),
+      translate 320ms var(--ease-soft) var(--d, 0ms);
+  }
+  html.js [data-reveal=''].is-in,
+  html.js [data-reveal='fade'].is-in {
+    opacity: 1;
+    translate: none;
+  }
+
+  /* thump: rubber stamp, 1.35 to 1 with a slight overshoot, 180 ms (the only bounce) */
+  html.js [data-reveal='thump'] {
+    opacity: 0;
+    scale: 1.35;
+    transition:
+      opacity 110ms linear var(--d, 0ms),
+      scale 180ms cubic-bezier(0.34, 1.45, 0.64, 1) var(--d, 0ms);
+  }
+  html.js [data-reveal='thump'].is-in {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* grow: bars, scaleX from 0, origin left, 700 ms */
+  html.js [data-reveal='grow'] {
+    transform-origin: left center;
+    scale: 0 1;
+    transition: scale 700ms var(--ease-soft) var(--d, 0ms);
+  }
+  html.js [data-reveal='grow'].is-in {
+    scale: 1 1;
+  }
+
+  /* draw: SVG strokes (pathLength=1 is set on every shape) */
+  html.js [data-reveal='draw'] :is(path, line, polyline, polygon, circle, rect, ellipse) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 500ms var(--ease-soft) var(--d, 0ms);
+  }
+  html.js [data-reveal='draw'].is-in :is(path, line, polyline, polygon, circle, rect, ellipse) {
+    stroke-dashoffset: 0;
+  }
+  /* things that belong to a drawn element and appear after the stroke */
+  html.js [data-reveal='draw'] [data-after-draw] {
+    opacity: 0;
+    transition: opacity 260ms var(--ease-soft) calc(var(--d, 0ms) + 420ms);
+  }
+  html.js [data-reveal='draw'].is-in [data-after-draw] {
+    opacity: 1;
+  }
+
+  /* strike: Redline. The deletion line draws left to right (420 ms; a background line, so it
+     follows wrapped lines), then the insertion slides in. */
+  html.js [data-reveal='strike'] del {
+    background-size: 0% 2px;
+    transition: background-size 420ms var(--ease-soft) var(--d, 0ms);
+  }
+  html.js [data-reveal='strike'].is-in del {
+    background-size: 100% 2px;
+  }
+  html.js [data-reveal='strike'] ins {
+    opacity: 0;
+    translate: -6px 0;
+    transition:
+      opacity 280ms var(--ease-soft) calc(var(--d, 0ms) + 400ms),
+      translate 280ms var(--ease-soft) calc(var(--d, 0ms) + 400ms);
+  }
+  html.js [data-reveal='strike'].is-in ins {
+    opacity: 1;
+    translate: none;
+  }
+
+  /* type: text is held invisible (but laid out) until the typewriter starts */
+  html.js [data-reveal='type']:not(.is-in) {
+    color: transparent;
+  }
+}

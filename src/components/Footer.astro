@@ -1,0 +1,245 @@
+---
+/**
+ * Site footer: green-950. Lockup, the line we draw, the booking button, four
+ * link columns (Offer, Practice areas, Company, Legal) covering every route,
+ * then the statement, the two disclaimers and the year (computed at build).
+ * Page builders: do not edit; links come from src/data/site.ts.
+ */
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import Bates from './marks/Bates.astro';
+import { footerColumns, site, standardLines } from '../data/site';
+
+interface Props {
+  /** Bates number for this page (Base passes it). */
+  bates?: number;
+}
+
+const { bates } = Astro.props;
+const year = new Date().getFullYear();
+const path = Astro.url.pathname;
+---
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-top">
+      <div class="ftr-brand">
+        <a href="/" class="ftr-home" aria-label="Clerkify, home"><Logo tone="dark" size={28} /></a>
+        <p class="ftr-statement">{site.statement}</p>
+      </div>
+      <div class="ftr-cta">
+        <Button book variant="on-dark" size="md" />
+      </div>
+    </div>
+
+    <nav class="ftr-nav" id="footer-nav" aria-label="Footer">
+      {
+        footerColumns.map((col) => (
+          <div class:list={['ftr-col', col.title === 'Practice areas' && 'ftr-col-wide']}>
+            <h2 class="ftr-title">{col.title}</h2>
+            <ul class="ftr-links">
+              {col.links.map((link) => (
+                <li class:list={[link.sub && 'is-sub']}>
+                  <a href={link.href} aria-current={path === link.href ? 'page' : undefined}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+
+    <div class="ftr-legal">
+      <p class="ftr-owner">
+        Clerkify is the legal practice of <a href={site.parent.url} target="_blank" rel="noopener">{site.parent.name}<span class="sr-only"> (opens in a new tab)</span></a>.
+        <span class="ftr-mail">Write to <a href={`mailto:${site.email}`}>{site.email}</a></span>
+      </p>
+      <p>{standardLines.disclaimerLegal}</p>
+      <p>{standardLines.disclaimerTrademarks}</p>
+      <p class="ftr-copy">
+        <span>© {year} Clerkify</span>
+        {bates && <Bates number={bates} class="ftr-bates" />}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    background: var(--color-green-950);
+    color: var(--color-green-200);
+    padding-block: clamp(3.5rem, 2.5rem + 4vw, 5.5rem) 2.5rem;
+  }
+  .ftr :global(:focus-visible) {
+    outline-color: var(--color-pad-300);
+  }
+  .ftr-top {
+    display: grid;
+    gap: 1.75rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .ftr-home {
+    display: inline-flex;
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+  }
+  .ftr-statement {
+    margin-top: 1.25rem;
+    max-width: 30rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+  @media (min-width: 48rem) {
+    .ftr-top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+  }
+
+  .ftr-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+    padding-block: 2.75rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .ftr-col-wide {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .ftr-col:last-child {
+    order: 4;
+  }
+  .ftr-title {
+    font-family: var(--font-sans);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-paper);
+    margin-bottom: 0.875rem;
+  }
+  .ftr-links {
+    display: grid;
+    gap: 0.125rem;
+  }
+  .ftr-col-wide .ftr-links {
+    display: block;
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+  .ftr-col-wide .ftr-links li {
+    break-inside: avoid;
+    padding-block: 0.0625rem;
+  }
+  .ftr-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding-block: 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--color-green-200);
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+    transition: color 150ms ease;
+  }
+  .ftr-links a:hover,
+  .ftr-links a[aria-current='page'] {
+    color: var(--color-paper);
+  }
+  .ftr-links a[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: rgb(255 255 255 / 0.4);
+  }
+  .is-sub {
+    padding-left: 0.875rem;
+    border-left: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .is-sub a {
+    font-size: 0.875rem;
+  }
+  @media (min-width: 64rem) {
+    .ftr-nav {
+      grid-template-columns: 2.6fr 5.4fr 2.8fr 1.6fr;
+      gap: 2rem;
+    }
+    .ftr-col-wide {
+      grid-column: auto;
+      order: 0;
+    }
+    .ftr-col:last-child {
+      order: 0;
+    }
+  }
+
+  .ftr-legal {
+    padding-top: 2rem;
+    display: grid;
+    gap: 0.625rem;
+    max-width: 52rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--color-green-200);
+  }
+  .ftr-owner {
+    font-size: var(--text-small);
+    color: var(--color-paper);
+    margin-bottom: 0.25rem;
+  }
+  .ftr-mail {
+    display: block;
+    color: var(--color-green-200);
+  }
+  @media (min-width: 48rem) {
+    .ftr-mail {
+      display: inline;
+      margin-left: 0.75rem;
+    }
+  }
+  .ftr-legal a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms ease;
+  }
+  .ftr-mail a {
+    color: var(--color-paper);
+  }
+  .ftr-legal a:hover {
+    text-decoration-color: var(--color-pad-300);
+  }
+  .ftr-copy {
+    margin-top: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .ftr-legal {
+    max-width: none;
+  }
+  .ftr-legal > p:not(.ftr-copy) {
+    max-width: 52rem;
+  }
+  :global(.ftr-bates) {
+    color: rgb(255 255 255 / 0.5);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ftr-links a,
+    .ftr-legal a {
+      transition: none;
+    }
+  }
+</style>

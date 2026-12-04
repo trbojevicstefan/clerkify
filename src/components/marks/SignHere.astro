@@ -1,0 +1,82 @@
+---
+/**
+ * The "Sign here" adhesive flag: a yellow tab with a red arrow point, rotated
+ * 2 degrees, pointing at the one thing we ask the reader to do. Once per page,
+ * at the closing call to action (and on /book/).
+ *
+ *   <SignHere point="right" />      points right (place it left of the button)
+ *
+ * Props: point (left | right, default right), rotate (deg, default 2),
+ * reveal (fade, default true), delay (ms). Decorative (aria-hidden).
+ */
+interface Props {
+  point?: 'left' | 'right';
+  rotate?: number;
+  reveal?: boolean;
+  delay?: number;
+  class?: string;
+}
+
+const { point = 'right', rotate = 2, reveal = true, delay, class: className } = Astro.props;
+const rot = Math.max(-6, Math.min(6, rotate));
+---
+
+<span
+  class:list={['sh', `sh-${point}`, className]}
+  style={`--rot: ${rot}deg`}
+  aria-hidden="true"
+  data-reveal={reveal ? 'fade' : undefined}
+  data-reveal-delay={reveal && delay ? String(delay) : undefined}
+>
+  <span class="sh-body">Sign here</span>
+  <span class="sh-point"></span>
+</span>
+
+<style>
+  .sh {
+    display: inline-flex;
+    align-items: stretch;
+    height: 30px;
+    rotate: var(--rot);
+    filter: drop-shadow(0 1px 1px rgb(15 20 25 / 0.12));
+    user-select: none;
+  }
+  .sh-left {
+    flex-direction: row-reverse;
+  }
+  .sh-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 86px;
+    background: var(--color-pad-300);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+  .sh-right .sh-body {
+    border-radius: 3px 0 0 3px;
+    padding-left: 2px;
+  }
+  .sh-left .sh-body {
+    border-radius: 0 3px 3px 0;
+    padding-right: 2px;
+  }
+  /* the arrow point, in redline red, with a notch where it meets the tab */
+  .sh-point {
+    width: 22px;
+    background: var(--color-redline-600);
+  }
+  .sh-right .sh-point {
+    clip-path: polygon(0 0, 46% 0, 100% 50%, 46% 100%, 0 100%, 16% 50%);
+    margin-left: -3px;
+  }
+  .sh-left .sh-point {
+    clip-path: polygon(100% 0, 54% 0, 0 50%, 54% 100%, 100% 100%, 84% 50%);
+    margin-right: -3px;
+  }
+</style>
