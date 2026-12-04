@@ -1,0 +1,216 @@
+---
+/**
+ * File Clerk vignette: an attachment, named the way the firm names files,
+ * drops into the matter folder (behind the folder's front flap, next to a paper
+ * already filed); under it the folder path and a green FILED TO MATTER tick.
+ * Every text is a prop; the defaults are the DESIGN-V2 example (Hargrove).
+ *
+ *   <VignetteFile />                              standalone, large, with caption
+ *   <VignetteFile size="md" caption={false} />    inside the ClerkBinder
+ *   <VignetteFile folderTab="Matter of Okonkwo · I-130" fileName="Okonkwo_marriage_certificate.pdf"
+ *                 path="Civil documents / 2026-12-02" source="Client documents" subject="Marriage certificate scan" />
+ *
+ * Props: source (mono label, default "Incoming"), subject, attachments ("1 attachment"),
+ * folderTab, fileName, fileType ("PDF"), olderFile (a paper already in the folder,
+ * or false), path, doneLabel ("Filed to matter"), alt, size, caption,
+ * replayButton, id, class.
+ */
+import VignetteFrame from './VignetteFrame.astro';
+import Folder from '../../marks/Folder.astro';
+
+interface Props {
+  source?: string;
+  subject?: string;
+  attachments?: string;
+  folderTab?: string;
+  fileName?: string;
+  fileType?: string;
+  olderFile?: string | false;
+  path?: string;
+  doneLabel?: string;
+  alt?: string;
+  size?: 'md' | 'lg';
+  caption?: boolean | string;
+  replayButton?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  source = 'Incoming',
+  subject = 'RE: Hargrove, expert disclosure',
+  attachments = '1 attachment',
+  folderTab = 'Hargrove v. Mercy Regional',
+  fileName = 'Lin_disclosure_redline.pdf',
+  fileType = 'PDF',
+  olderFile = 'Lin_retention_letter.pdf',
+  path = 'Expert disclosures / 2026-12-01',
+  doneLabel = 'Filed to matter',
+  alt,
+  size = 'lg',
+  caption = true,
+  replayButton = false,
+  id,
+  class: className,
+} = Astro.props;
+
+const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is filed to the matter ${folderTab}, in ${path}.`;
+---
+
+<VignetteFrame kind="file" size={size} caption={caption} replayButton={replayButton} id={id} class={className} alt={altText}>
+  <div class="vf">
+    <p class="vf-src" data-reveal>
+      <span class="sc-label">{source}</span>
+      {subject && <span class="vf-subject">{subject}</span>}
+      {attachments && <span class="vf-att">{attachments}</span>}
+    </p>
+
+    <div class="vf-folder-wrap">
+    <Folder tab={folderTab} front class="vf-folder">
+      <div class:list={['vf-papers', !olderFile && 'vf-papers-one']}>
+        {
+          olderFile && (
+            <div class="vf-paper vf-old">
+              <p class="vf-file">
+                <span class="vf-pdf">{fileType}</span>
+                <span class="vf-name">{olderFile}</span>
+              </p>
+            </div>
+          )
+        }
+        <div class="vf-paper vf-new" data-reveal="drop" data-reveal-delay="450">
+          <p class="vf-file"><span class="vf-pdf">{fileType}</span><span class="vf-name">{fileName}</span></p>
+          <span class="vf-lines"><span></span><span></span><span></span></span>
+        </div>
+      </div>
+    </Folder>
+    {/* written on the folder’s front flap */}
+    <p class="vf-foot">
+      <span class="vf-path" data-reveal="wipe" data-reveal-delay="1250">{path}</span>
+      <span class="sc-done vf-done" data-reveal="pop" data-reveal-delay="1700">{doneLabel}</span>
+    </p>
+    </div>
+  </div>
+</VignetteFrame>
+
+<style>
+  .vf {
+    display: flex;
+    flex-direction: column;
+  }
+  .vf-src {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25em 0.75em;
+    font-size: 0.875em;
+    color: var(--color-ink-2);
+  }
+  .vf-subject {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .vf-att {
+    font-family: var(--font-mono);
+    font-size: 0.96em;
+    color: var(--color-ink-3);
+  }
+  /* room above the folder: the paper drops in from here */
+  .vf-folder-wrap {
+    position: relative;
+    margin-top: 1.75em;
+  }
+  /* two papers in one cell: the one already filed peeks out behind the new one */
+  .vf-papers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 2.25em;
+  }
+  .vf-papers-one {
+    padding-top: 0;
+  }
+  .vf-paper {
+    grid-area: 1 / 1;
+    min-width: 0;
+    position: relative;
+    margin-inline: 0.25em;
+    padding: 0.75em 0.875em 1em;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    box-shadow: var(--shadow-card);
+  }
+  .vf-old {
+    translate: 1.25em -2.25em;
+    margin-right: 1.5em;
+    box-shadow: none;
+  }
+  .vf-old .vf-name {
+    color: var(--color-ink-3);
+  }
+  .vf-new {
+    --ty: -4.5em;
+    margin-right: 1.25em;
+  }
+  .vf-file {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-width: 0;
+  }
+  .vf-pdf {
+    flex: none;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.84em;
+    letter-spacing: 0.04em;
+    color: var(--color-redline-700);
+  }
+  .vf-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--color-ink);
+  }
+  /* the page's text, as grey rules (it disappears behind the front flap) */
+  .vf-lines {
+    display: grid;
+    gap: 0.5em;
+    margin-top: 0.875em;
+  }
+  .vf-lines span {
+    height: 0.375em;
+    border-radius: 2px;
+    background: var(--color-bone-2);
+  }
+  .vf-lines span:nth-child(2) {
+    width: 82%;
+  }
+  .vf-lines span:nth-child(3) {
+    width: 64%;
+  }
+  /* the path and the tick sit on the front flap, as a label on the folder */
+  .vf-foot {
+    position: absolute;
+    z-index: 1;
+    left: 1em;
+    right: 1em;
+    bottom: 0.875em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375em 1.25em;
+  }
+  .vf-path {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--color-ink);
+  }
+  .vf-done {
+    color: var(--color-green-800);
+  }
+</style>

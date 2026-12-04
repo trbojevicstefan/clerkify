@@ -1,0 +1,221 @@
+---
+/**
+ * Billing Clerk vignette (invoices on the way in): a vendor invoice is read
+ * (vendor, amount, cause number), the red file-number stamp lands on it and it
+ * is filed to the matter; beside it, the exception queue: one invoice with no
+ * match, NEEDS A PERSON. Every text is a prop; the defaults are the DESIGN-V2
+ * example.
+ *
+ *   <VignetteBilling />
+ *   <VignetteBilling size="md" caption={false} />
+ *   <VignetteBilling vendorLines={[{ label: 'Vendor', value: '...' }, { label: 'Claim No.', value: '...' }]}
+ *                    stampText="File no. 2026-0388" />
+ *
+ * Props: invoiceLabel ("Invoice"), invoiceNo, vendorLines ({ label, value }[];
+ * the values are highlighted as read), stampText, doneLabel ("Filed to matter"),
+ * exceptionLabel ("Exception queue"), exceptionChip, alt, size, caption,
+ * replayButton, id, class.
+ */
+import VignetteFrame from './VignetteFrame.astro';
+import Stamp from '../../marks/Stamp.astro';
+
+interface Line {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  invoiceLabel?: string;
+  invoiceNo?: string;
+  vendorLines?: Line[];
+  stampText?: string;
+  doneLabel?: string;
+  exceptionLabel?: string;
+  exceptionChip?: string;
+  alt?: string;
+  size?: 'md' | 'lg';
+  caption?: boolean | string;
+  replayButton?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  invoiceLabel = 'Invoice',
+  invoiceNo = 'No. 8812',
+  vendorLines = [
+    { label: 'Vendor', value: 'Ridgeway Reporting, LLC' },
+    { label: 'Amount', value: '$1,240.00' },
+    { label: 'Cause No.', value: 'DC-25-08814' },
+  ],
+  stampText = 'File no. 2026-0412',
+  doneLabel = 'Filed to matter',
+  exceptionLabel = 'Exception queue',
+  exceptionChip = 'No match · needs a person',
+  alt,
+  size = 'lg',
+  caption = true,
+  replayButton = false,
+  id,
+  class: className,
+} = Astro.props;
+
+const read = (i: number) => String(380 + i * 170);
+const after = 380 + vendorLines.length * 170;
+const t = { stamp: after + 260, done: after + 760, exc: after + 1060, chip: after + 1360 };
+const altText =
+  alt ??
+  `Illustration: a vendor invoice is read (${vendorLines.map((l) => l.label.toLowerCase()).join(', ')}), matched to its matter, stamped “${stampText}” and filed. An invoice that matches no matter goes to the exception queue for a person.`;
+---
+
+<VignetteFrame kind="billing" size={size} caption={caption} replayButton={replayButton} id={id} class={className} alt={altText}>
+  <div class="vb">
+    <div class="vb-main">
+      <div class="vb-inv" data-reveal>
+        <p class="vb-head"><span class="sc-label">{invoiceLabel}</span><span class="vb-no">{invoiceNo}</span></p>
+        <dl class="vb-lines">
+          {
+            vendorLines.map((l, i) => (
+              <div class="vb-line">
+                <dt>{l.label}</dt>
+                <dd>
+                  <mark class="sc-hl" data-reveal="sweep" data-reveal-delay={read(i)}>{l.value}</mark>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <span class="vb-stamp"><Stamp text={stampText} ink="red" size="sm" rotate={-4} delay={t.stamp} /></span>
+      </div>
+      <p class="vb-filed"><span class="sc-done" data-reveal="pop" data-reveal-delay={String(t.done)}>{doneLabel}</span></p>
+    </div>
+
+    <div class="vb-exc" data-reveal data-reveal-delay={String(t.exc)}>
+      <p class="sc-label">{exceptionLabel}</p>
+      <div class="vb-ghost">
+        <span class="vb-ghost-lines" aria-hidden="true"><span></span><span></span></span>
+        <p class="vb-chip" data-reveal="pop" data-reveal-delay={String(t.chip)}>{exceptionChip}</p>
+      </div>
+    </div>
+  </div>
+</VignetteFrame>
+
+<style>
+  .vb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25em;
+  }
+  .vb-inv {
+    position: relative;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    padding: 0.875em 1em 1.75em;
+  }
+  .vb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1em;
+    padding-bottom: 0.5em;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .vb-no {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    color: var(--color-ink-3);
+  }
+  .vb-lines {
+    display: grid;
+    gap: 0.375em;
+    margin-top: 0.625em;
+  }
+  .vb-line {
+    display: grid;
+    grid-template-columns: 5.5em minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75em;
+  }
+  .vb-line dt {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    color: var(--color-ink-3);
+  }
+  .vb-line dd {
+    min-width: 0;
+    font-size: 0.9375em;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  /* the file-number stamp lands across the invoice's lower right */
+  .vb-stamp {
+    position: absolute;
+    right: 0.75em;
+    bottom: -0.875em;
+  }
+  .vb-filed {
+    margin-top: 1.5em;
+  }
+  .vb-exc {
+    display: grid;
+    align-content: start;
+    gap: 0.5em;
+  }
+  .vb-ghost {
+    display: grid;
+    gap: 0.875em;
+    padding: 0.875em 1em 1em;
+    border: 1px dashed var(--color-rule-2);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  }
+  .vb-ghost-lines {
+    display: grid;
+    gap: 0.5em;
+  }
+  .vb-ghost-lines span {
+    height: 0.375em;
+    border-radius: 2px;
+    background: var(--color-bone-2);
+  }
+  .vb-ghost-lines span + span {
+    width: 70%;
+  }
+  .vb-chip {
+    justify-self: start;
+    padding: 0.25em 0.5em;
+    border: 1.5px solid var(--color-redline-600);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.84em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-redline-700);
+  }
+
+  /* medium scenes: the invoice, then the exception queue set in below it */
+  @container sc (min-width: 30rem) {
+    .vb-main {
+      width: 88%;
+    }
+    .vb-exc {
+      width: 70%;
+      justify-self: end;
+    }
+  }
+  /* wide scenes: side by side */
+  @container sc (min-width: 44rem) {
+    .vb {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 1.75em;
+      align-items: start;
+    }
+    .vb-main,
+    .vb-exc {
+      width: auto;
+    }
+  }
+</style>

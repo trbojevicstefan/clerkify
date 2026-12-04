@@ -1,0 +1,257 @@
+---
+/**
+ * Private test page: every scene on its intended section tone, so each can be
+ * screenshotted and judged in isolation. noindex; everything under /dev/ is
+ * excluded from the sitemap (astro.config.mjs filter) and disallowed in
+ * robots.txt, the same exclusions as /dev/marks/.
+ */
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import PadNote from '../../components/PadNote.astro';
+import LogoWall from '../../components/LogoWall.astro';
+import StackFlow from '../../components/scenes/StackFlow.astro';
+import DryRunFunnel from '../../components/scenes/DryRunFunnel.astro';
+import PostedStream from '../../components/scenes/PostedStream.astro';
+import ClerkBinder from '../../components/scenes/ClerkBinder.astro';
+import ApprovalGate from '../../components/scenes/ApprovalGate.astro';
+import DocketSteps from '../../components/scenes/DocketSteps.astro';
+import PracticeTabs from '../../components/scenes/PracticeTabs.astro';
+import Quotes from '../../components/scenes/Quotes.astro';
+import AskedAndAnswered from '../../components/scenes/AskedAndAnswered.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import VignetteTime from '../../components/scenes/vignettes/VignetteTime.astro';
+import VignetteFile from '../../components/scenes/vignettes/VignetteFile.astro';
+import VignetteIntake from '../../components/scenes/vignettes/VignetteIntake.astro';
+import VignetteDocket from '../../components/scenes/vignettes/VignetteDocket.astro';
+import VignetteBilling from '../../components/scenes/vignettes/VignetteBilling.astro';
+import VignetteRecords from '../../components/scenes/vignettes/VignetteRecords.astro';
+import { withObjections } from '../../components/scenes/objections';
+import { faqs, homeFaqIds } from '../../data/faq';
+import { homeSoftwareGroups } from '../../data/software';
+---
+
+<Base title="Scenes | Clerkify (dev)" description="Internal test page for the Clerkify scenes. Not for publication." noindex>
+  <Section tone="paper" id="stack" labelledby="stack-title">
+    <p class="dev-label">StackFlow · paper · § 6 Your software</p>
+    <SectionHead
+      id="stack-title"
+      mark="§ 6"
+      eyebrow="Your software"
+      title="Built into the software your firm already pays for."
+      lead="You do not switch systems and your team does not learn a new one. The clerk works inside your practice management software and your mailbox."
+    />
+    <StackFlow class="mt-12" />
+    <LogoWall class="mt-12" groups={homeSoftwareGroups} columns={7} />
+  </Section>
+
+  <Section tone="ledger" id="exhibit-a" labelledby="funnel-title">
+    <p class="dev-label">DryRunFunnel · ledger · § 3 Exhibit A</p>
+    <SectionHead
+      id="funnel-title"
+      mark="§ 3"
+      eyebrow="Billable time"
+      title="A two-day test on one firm’s mailbox found 26.5 hours nobody had billed."
+      lead="Campbell Huber is a malpractice defense litigation firm in Texas. Its attorneys work out of Outlook, and time was rebuilt at the end of the day or lost. We ran the Time Clerk over two days of real email. Nothing posted until an attorney approved it."
+    />
+    <DryRunFunnel class="mt-12" />
+  </Section>
+
+  <Section tone="paper" id="exhibit-b" labelledby="stream-title">
+    <p class="dev-label">PostedStream system="smokeball" · paper · § 4 Exhibit B</p>
+    <SectionHead id="stream-title" mark="§ 4" eyebrow="Data entry">
+      <Fragment slot="title">2,000 entries into Smokeball. <Highlight nowrap>Nobody typed them.</Highlight></Fragment>
+    </SectionHead>
+    <PostedStream class="mt-14" />
+  </Section>
+
+  <Section tone="bone" id="clio-stream" labelledby="clio-title">
+    <p class="dev-label">PostedStream system="clio" · bone · /integrations/clio/</p>
+    <h2 id="clio-title" class="text-h2">The same panel on the Clio page</h2>
+    <PostedStream system="clio" class="mt-12" />
+  </Section>
+
+  <Section tone="paper" id="vignettes" labelledby="vignettes-title">
+    <p class="dev-label">Vignettes standalone (size lg) · paper · /what-we-automate/ and practice pages</p>
+    <h2 id="vignettes-title" class="text-h2">The six vignettes on their own</h2>
+    <div class="dev-grid mt-12">
+      <VignetteTime />
+      <VignetteFile />
+      <VignetteIntake />
+      <VignetteDocket />
+      <VignetteBilling />
+      <VignetteRecords />
+    </div>
+    <p class="dev-label mt-14">One vignette at full width (Intake), as beside a short text column</p>
+    <div class="dev-wide">
+      <VignetteIntake id="dev-intake-wide" />
+    </div>
+    <button type="button" class="dev-btn mt-4" data-replay="#dev-intake-wide">Replay the wide Intake vignette (data-replay hook)</button>
+
+    <p class="dev-label mt-14">Content overridden by props (practice pages), with replayButton</p>
+    <div class="dev-grid">
+      <VignetteIntake
+        replayButton
+        sourceLabel="Intake questionnaire"
+        fields={[
+          { label: 'Client', value: 'A. Moreau' },
+          { label: 'Spouse', value: 'L. Moreau' },
+          { label: 'Children', value: '2, ages 9 and 12' },
+          { label: 'Assets', value: 'Home, two retirement accounts' },
+          { label: 'Trustee', value: 'L. Moreau' },
+        ]}
+        formLabel="New matter"
+        resultChip="First drafts · staged for review"
+      />
+      <VignetteRecords
+        replayButton
+        stackNote="On the county portal"
+        stackLabel="County land records · 3 portals"
+        resultLabel="Search results · filed to the matter"
+        bars={['Liens', 'Easements', 'Chain of title']}
+      />
+      <VignetteDocket
+        noticeTitle="Receipt notice"
+        noticeText="Your biometrics appointment is scheduled for April 6 at 10:00 am at the application support center."
+        highlight="April 6 at 10:00 am"
+        tile={{ month: 'Apr', day: '6', time: '10:00 am', label: 'Biometrics' }}
+        matter="Matter of Adeyemi"
+        place="Application support center"
+      />
+      <VignetteTime
+        emailLine="Answered the client’s question on the lease assignment clause and sent the marked copy."
+        highlight={['Answered the client’s question', 'sent the marked copy']}
+        matter="Brightline Bakery, LLC"
+        narrative="Email to client re lease assignment clause; review and mark up lease."
+        tenths="0.3"
+        codes={false}
+      />
+    </div>
+  </Section>
+
+  <Section tone="manila" id="binder" labelledby="binder-title">
+    <p class="dev-label">ClerkBinder · manila · § 5 What we automate</p>
+    <SectionHead
+      id="binder-title"
+      mark="§ 5"
+      eyebrow="What we automate"
+      title="One clerk for each job that is not law."
+      lead="Each one is built into your own systems and does one job a person at your firm does by hand today. Most firms start with one."
+    />
+    <ClerkBinder class="mt-12" />
+  </Section>
+
+  <Section tone="paper" id="how-it-starts" labelledby="docket-title">
+    <p class="dev-label">DocketSteps · paper · § 10 How it starts</p>
+    <SectionHead id="docket-title" mark="§ 10" eyebrow="How it starts" title="From a call to a clerk in production in weeks." />
+    <DocketSteps class="mt-14" />
+    <p class="dev-fine mt-8">
+      Fixed price per phase, agreed before the build starts. No per-seat license. No monthly retainer to us. At the end you
+      hold the keys and we remove our access.
+    </p>
+  </Section>
+
+  <Section tone="bone" id="control" labelledby="gate-title">
+    <p class="dev-label">ApprovalGate · bone · § 9 Control</p>
+    <SectionHead
+      id="gate-title"
+      mark="§ 9"
+      eyebrow="Control"
+      title="The clerk drafts. The attorney decides."
+      lead="Legal work fails on trust long before it fails on capability. So the senior person can always see what the clerk did, approve it or refuse it, and the client file never leaves infrastructure the firm controls."
+    />
+    <div class="dev-gate mt-12">
+      <ApprovalGate />
+      <PadNote>
+        <p>
+          <span class="pad-line">No autonomous filing.</span>
+          <span class="pad-line">No autonomous client email.</span>
+          <span class="pad-line">No silent time entries.</span>
+        </p>
+      </PadNote>
+    </div>
+  </Section>
+
+  <Section tone="paper" id="in-their-words" labelledby="quotes-title">
+    <p class="dev-label">Quotes · paper · § 8 In their words</p>
+    <SectionHead id="quotes-title" mark="§ 8" eyebrow="In their words" />
+    <Quotes class="mt-8" />
+  </Section>
+
+  <Section tone="bone" id="practice" labelledby="practice-title">
+    <p class="dev-label">PracticeTabs · bone · § 11 Your practice</p>
+    <SectionHead
+      id="practice-title"
+      mark="§ 11"
+      eyebrow="Your practice"
+      title="Built around how your practice actually bills."
+      lead="An hourly litigation firm loses time in email. A flat-fee closing practice loses it in data entry. A contingency firm loses it chasing records. The first clerk is different for each."
+    />
+    <PracticeTabs class="mt-12" />
+  </Section>
+
+  <Section tone="paper" id="questions" labelledby="aa-title">
+    <p class="dev-label">AskedAndAnswered · paper · § 12 Questions</p>
+    <div class="dev-faq">
+      <SectionHead id="aa-title" mark="§ 12" eyebrow="Questions" title="Asked and answered." />
+      <AskedAndAnswered items={withObjections(faqs(homeFaqIds))} openFirst />
+    </div>
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+
+<style>
+  .dev-label {
+    margin-bottom: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .dev-fine {
+    max-width: 38rem;
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .dev-grid {
+    display: grid;
+    gap: 3rem 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .dev-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  .dev-wide {
+    max-width: 50rem;
+  }
+  .dev-btn {
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+  .dev-gate {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .dev-gate :global(.pad-note) {
+    max-width: 28rem;
+  }
+  .dev-faq {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .dev-faq {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+  }
+</style>

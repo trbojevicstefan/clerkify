@@ -1,0 +1,150 @@
+---
+/**
+ * ClerkBinder (DESIGN-V2 6.6): the six clerks as a binder. IndexTabs across the
+ * top (TIME, FILE, INTAKE, DOCKET, BILLING, RECORDS), one white panel per clerk:
+ * the clerk's name, its job, the three "does" lines and "Running at" on the
+ * left; on the right its vignette, which plays when the binder first comes into
+ * view and again whenever its tab is shown. Below 768 px (and without
+ * JavaScript) the six panels stack, each with its coloured tab label as a chip.
+ * Meant for a manila section. Copy comes from src/data/clerks.ts.
+ *
+ *   <Section tone="manila" id="clerks" labelledby="s5-title">
+ *     <SectionHead ... />
+ *     <ClerkBinder class="mt-12" />
+ *   </Section>
+ *
+ * Props: id (unique per page, default "clerk-binder"), level (heading level of
+ * the clerk names, default 3), caption (illustration caption under the binder,
+ * default true), class.
+ */
+import '../../styles/scenes.css';
+import IndexTabs from '../marks/IndexTabs.astro';
+import CheckList from '../CheckList.astro';
+import VignetteTime from './vignettes/VignetteTime.astro';
+import VignetteFile from './vignettes/VignetteFile.astro';
+import VignetteIntake from './vignettes/VignetteIntake.astro';
+import VignetteDocket from './vignettes/VignetteDocket.astro';
+import VignetteBilling from './vignettes/VignetteBilling.astro';
+import VignetteRecords from './vignettes/VignetteRecords.astro';
+import { clerks, type Clerk } from '../../data/clerks';
+import { firms } from '../../data/firms';
+
+interface Props {
+  id?: string;
+  level?: 3 | 4;
+  caption?: boolean;
+  class?: string;
+}
+
+const { id = 'clerk-binder', level = 3, caption = true, class: className } = Astro.props;
+const Tag = `h${level}` as 'h3' | 'h4';
+
+type VignetteProps = { size?: 'md' | 'lg'; caption?: boolean | string; class?: string };
+const vignettes: Record<Clerk['id'], (props: VignetteProps) => unknown> = {
+  time: VignetteTime,
+  file: VignetteFile,
+  intake: VignetteIntake,
+  docket: VignetteDocket,
+  billing: VignetteBilling,
+  records: VignetteRecords,
+};
+const tabs = clerks.map((c) => ({ id: c.id, label: c.name.replace(/ Clerk$/, '') }));
+const running = (c: Clerk) => c.runningAt.map((f) => firms[f].shortName).join(', ');
+---
+
+<div class:list={['binder', className]}>
+  <IndexTabs id={id} label="The six clerks" tabs={tabs}>
+    {
+      clerks.map((c) => {
+        const Vignette = vignettes[c.id];
+        return (
+          <div slot={c.id} class="binder-panel">
+            <div class="binder-text">
+              <p class="binder-index">{c.index}</p>
+              <Tag class="binder-name">{c.name}</Tag>
+              <p class="binder-job">{c.job}</p>
+              <CheckList class="binder-does" items={[...c.does]} />
+              <p class="binder-running">
+                <span class="binder-running-label">Running at:</span> {running(c)}
+              </p>
+            </div>
+            <Vignette size="md" caption={false} class="binder-vignette" />
+          </div>
+        );
+      })
+    }
+  </IndexTabs>
+  {
+    caption && (
+      <p class="sc-caption binder-caption">
+        Illustration. Names and matters are invented; the mechanism is the one running in production.
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .binder-panel {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .binder-index {
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-green-700);
+  }
+  .binder-name {
+    margin-top: 0.875rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+  }
+  .binder-job {
+    margin-top: 0.625rem;
+    color: var(--color-ink);
+    line-height: 1.5;
+    max-width: 34rem;
+  }
+  :global(.binder-does) {
+    margin-top: 1.125rem;
+    max-width: 34rem;
+  }
+  .binder-running {
+    margin-top: 1.25rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+    max-width: 34rem;
+  }
+  .binder-running-label {
+    color: var(--color-ink-2);
+    font-weight: 500;
+  }
+  .binder-caption {
+    margin-top: 1rem;
+  }
+  /* Every panel as tall as the tallest (measured), so switching tabs never moves
+     the page below. 768 to 1023 px: text above the vignette. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    :global([data-mode='tabs']) .binder-panel {
+      min-height: 43.25rem;
+    }
+  }
+  /* 1024 px and up: text left, vignette right */
+  @media (min-width: 64rem) {
+    .binder-panel {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 3rem;
+      align-items: center;
+    }
+    :global([data-mode='tabs']) .binder-panel {
+      min-height: 25rem;
+    }
+  }
+</style>
