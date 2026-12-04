@@ -4,8 +4,9 @@
  * top (TIME, FILE, INTAKE, DOCKET, BILLING, RECORDS), one white panel per clerk:
  * the clerk's name, its job, the three "does" lines and "Running at" on the
  * left; on the right its vignette, which plays when the binder first comes into
- * view and again whenever its tab is shown. Below 768 px (and without
- * JavaScript) the six panels stack, each with its coloured tab label as a chip.
+ * view and again whenever its tab is shown. Phones keep the tabs too (the tab
+ * row scrolls sideways): six panels stacked ran past six screens. Without
+ * JavaScript the six panels stack, each with its coloured tab label as a chip.
  * Meant for a manila section. Copy comes from src/data/clerks.ts.
  *
  *   <Section tone="manila" id="clerks" labelledby="s5-title">
@@ -53,7 +54,7 @@ const running = (c: Clerk) => c.runningAt.map((f) => firms[f].shortName).join(',
 ---
 
 <div class:list={['binder', className]}>
-  <IndexTabs id={id} label="The six clerks" tabs={tabs}>
+  <IndexTabs id={id} label="The six clerks" tabs={tabs} phoneTabs>
     {
       clerks.map((c) => {
         const Vignette = vignettes[c.id];

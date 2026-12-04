@@ -5,7 +5,9 @@
  * active tab joins the panel. Real tablist semantics with arrow-key navigation
  * (Left/Right, Home/End), automatic activation.
  * Below 768 px, and without JavaScript, there are no tabs: every panel shows,
- * stacked, each headed by its coloured tab label as a chip.
+ * stacked, each headed by its coloured tab label as a chip. With phoneTabs the
+ * tabs stay below 768 px too (with JavaScript): the tab row scrolls sideways to
+ * the screen edge, for panels too tall to stack six deep on a phone.
  *
  *   <IndexTabs label="The six clerks" tabs={[{ id: 'time', label: 'Time' }, { id: 'file', label: 'File' }]}>
  *     <Fragment slot="time">...panel content...</Fragment>
@@ -13,7 +15,8 @@
  *   </IndexTabs>
  *
  * Props: tabs ({ id, label, tone? }[]; id is also the slot name), label (accessible
- * name of the tab list), id (prefix for element ids; unique per page), class.
+ * name of the tab list), id (prefix for element ids; unique per page), phoneTabs
+ * (default false), class.
  * Each panel dispatches a "tabs:show" event (detail: { id }) when it becomes active,
  * so a vignette inside can replay its animation.
  */
@@ -29,10 +32,11 @@ interface Props {
   tabs: Tab[];
   label: string;
   id?: string;
+  phoneTabs?: boolean;
   class?: string;
 }
 
-const { tabs, label, id = 'tabs', class: className } = Astro.props;
+const { tabs, label, id = 'tabs', phoneTabs = false, class: className } = Astro.props;
 const tones: Tone[] = ['pad', 'manila', 'blue', 'red', 'green', 'bone'];
 const panels = await Promise.all(
   tabs.map((t) => (Astro.slots.has(t.id) ? Astro.slots.render(t.id) : Promise.resolve(''))),
@@ -40,7 +44,7 @@ const panels = await Promise.all(
 const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
 ---
 
-<div class:list={['tabs', className]} data-tabs id={id}>
+<div class:list={['tabs', className]} data-tabs data-phone-tabs={phoneTabs ? '' : undefined} id={id}>
   <div class="tabs-list" data-tablist aria-label={label}>
     {
       tabs.map((t, i) => (
@@ -82,9 +86,19 @@ const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab]'));
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
     if (!list || !tabs.length) return;
+    const phoneTabs = root.hasAttribute('data-phone-tabs');
     let active = 0;
 
-    const select = (i: number, focus = false) => {
+    // a tab row that scrolls sideways (phones): bring the chosen tab fully into view,
+    // without scrolling the page
+    const showTab = (tab: HTMLElement) => {
+      const l = list.getBoundingClientRect();
+      const t = tab.getBoundingClientRect();
+      if (t.left < l.left) list.scrollLeft -= l.left - t.left + 8;
+      else if (t.right > l.right) list.scrollLeft += t.right - l.right + 8;
+    };
+
+    const select = (i: number, focus = false, user = false) => {
       active = (i + tabs.length) % tabs.length;
       tabs.forEach((tab, j) => {
         const on = j === active;
@@ -92,7 +106,8 @@ const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
         tab.tabIndex = on ? 0 : -1;
         panels[j]!.hidden = !on;
       });
-      if (focus) tabs[active]!.focus();
+      if (focus) tabs[active]!.focus({ preventScroll: true });
+      if (user) showTab(tabs[active]!);
       panels[active]!.dispatchEvent(new CustomEvent('tabs:show', { bubbles: true, detail: { id: tabs[active]!.dataset.tab } }));
     };
 
@@ -121,15 +136,15 @@ const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
       }
     };
 
-    tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i, false, true)));
     list.addEventListener('keydown', (e) => {
       const keys: Record<string, number> = { ArrowRight: active + 1, ArrowLeft: active - 1, Home: 0, End: tabs.length - 1 };
       if (!(e.key in keys)) return;
       e.preventDefault();
-      select(keys[e.key]!, true);
+      select(keys[e.key]!, true, true);
     });
-    wide.addEventListener('change', (e) => apply(e.matches));
-    apply(wide.matches);
+    wide.addEventListener('change', (e) => apply(e.matches || phoneTabs));
+    apply(wide.matches || phoneTabs);
   }
 
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(setup);
@@ -245,6 +260,30 @@ const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
   @media (min-width: 64rem) {
     .tabs[data-mode='tabs'] .tab-panel {
       padding: 2.5rem 2.75rem 2.75rem;
+    }
+  }
+  /* phoneTabs below 768 px: the tab row scrolls sideways and runs to the screen edge
+     (the negative margin is the page gutter, .wrap), so a cut tab shows there is more */
+  @media (max-width: 47.99rem) {
+    .tabs[data-mode='tabs'] .tabs-list {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      margin-right: calc(-1 * clamp(1.25rem, 4vw, 2.5rem));
+      padding-left: 0.5rem;
+      padding-right: 1rem;
+      padding-top: 0.375rem;
+    }
+    .tabs[data-mode='tabs'] .tabs-list::-webkit-scrollbar {
+      display: none;
+    }
+    .tabs[data-mode='tabs'] .tab {
+      flex: none;
+      padding-inline: 0.875rem;
+    }
+    .tabs[data-mode='tabs'] .tab-panel {
+      border-top-width: 5px;
+      padding: 1.375rem 1.25rem 1.5rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {

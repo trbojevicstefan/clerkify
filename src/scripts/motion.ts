@@ -37,9 +37,27 @@ function prepareCount(el: HTMLElement) {
   el.dataset.countFinal = final;
   // Keep the final value for assistive technology; animate an aria-hidden copy.
   el.setAttribute('aria-label', final.trim());
-  el.style.minWidth = `${el.getBoundingClientRect().width}px`;
   el.style.display = getComputedStyle(el).display === 'inline' ? 'inline-block' : '';
+  reserveWidth(el);
   el.textContent = format(final, match[0], 0);
+}
+
+/**
+ * Hold the final value's width while the figure counts, so nothing beside it moves.
+ * An element that is not rendered yet (inside a hidden tab panel, a closed details)
+ * measures 0: it is measured again when its count starts, by then it is visible.
+ */
+function reserveWidth(el: HTMLElement) {
+  if (el.dataset.countWidth) return;
+  const final = el.dataset.countFinal;
+  if (!final) return;
+  const shown = el.textContent;
+  if (shown !== final) el.textContent = final;
+  const width = el.getBoundingClientRect().width;
+  if (shown !== final) el.textContent = shown;
+  if (width <= 0) return;
+  el.style.minWidth = `${width}px`;
+  el.dataset.countWidth = '1';
 }
 
 function format(template: string, numText: string, value: number): string {
@@ -66,6 +84,7 @@ function runCount(el: HTMLElement) {
   if (!final) return;
   const numText = final.match(/-?[\d,]*\.?\d+/)?.[0];
   if (!numText) return;
+  reserveWidth(el);
   const target = Number(numText.replace(/,/g, ''));
   const duration = Number(el.dataset.countDuration ?? 900);
   const delay = parseDelay(el);

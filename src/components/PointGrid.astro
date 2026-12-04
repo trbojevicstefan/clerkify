@@ -12,14 +12,16 @@ interface Props {
   items: Point[];
   columns?: 2 | 3;
   level?: 3 | 4;
+  /** sm: a compact list (smaller title and body), e.g. under a diagram. */
+  size?: 'md' | 'sm';
   class?: string;
 }
 
-const { items, columns = 2, level = 3, class: className } = Astro.props;
+const { items, columns = 2, level = 3, size = 'md', class: className } = Astro.props;
 const Tag = `h${level}` as 'h3' | 'h4';
 ---
 
-<div class:list={['points', `points-${columns}`, className]}>
+<div class:list={['points', `points-${columns}`, size === 'sm' && 'points-sm', className]}>
   {
     items.map((item) => (
       <div class="point">
@@ -31,6 +33,17 @@ const Tag = `h${level}` as 'h3' | 'h4';
 </div>
 
 <style>
+  .points-sm .point {
+    padding: 1rem 0 1.125rem;
+  }
+  .points-sm :global(.point-title) {
+    font-size: 1rem;
+  }
+  .points-sm .point-body {
+    margin-top: 0.25rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
   .points {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

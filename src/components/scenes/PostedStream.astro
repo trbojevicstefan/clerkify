@@ -17,8 +17,10 @@
  *   <PostedStream system="clio" />
  *
  * Props: system (smokeball | clio), exhibit (show the Exhibit B figure, sticker
- * and note; default true for smokeball, always false for clio), letter (default
- * "B"), id, class.
+ * and note; default true for smokeball, always false for clio), note (the margin
+ * note with the exhibit; false where the text beside already says "20 to 30
+ * hours a month", as on the home page; default true), letter (default "B"), id,
+ * class.
  */
 import '../../styles/scenes.css';
 import ExhibitSticker from '../marks/ExhibitSticker.astro';
@@ -31,12 +33,13 @@ import { firms } from '../../data/firms';
 interface Props {
   system?: 'smokeball' | 'clio';
   exhibit?: boolean;
+  note?: boolean;
   letter?: string;
   id?: string;
   class?: string;
 }
 
-const { system = 'smokeball', exhibit: exhibitProp, letter = 'B', id, class: className } = Astro.props;
+const { system = 'smokeball', exhibit: exhibitProp, note = true, letter = 'B', id, class: className } = Astro.props;
 const exhibit = system === 'smokeball' && exhibitProp !== false;
 const brand = software[system]!;
 const logo = brand.logo ? { src: brand.logo.src, ...fitLogo(brand.logo, { maxWidth: 112, maxHeight: 24, area: 1800 }) } : null;
@@ -80,17 +83,21 @@ const alt = `Illustration: time entries posted by the clerk to ${brand.name}, on
       {
         exhibit ? (
           <>
-            <span class="ps-note ps-note-side">
-              <MarginNote text="20 to 30 hours a month of typing" arrow="right" rotate={-2} delay={700} />
-            </span>
+            {note && (
+              <span class="ps-note ps-note-side">
+                <MarginNote text="20 to 30 hours a month of typing" arrow="right" rotate={-2} delay={700} />
+              </span>
+            )}
             <div class="ps-count">
               <p class="ps-fig" data-reveal="count">2,000+</p>
               <p class="ps-label">Entries posted</p>
               <p class="ps-label ps-zero">0 typed by hand</p>
             </div>
-            <span class="ps-note ps-note-under">
-              <MarginNote text="20 to 30 hours a month of typing" arrow="up" rotate={-2} delay={700} />
-            </span>
+            {note && (
+              <span class="ps-note ps-note-under">
+                <MarginNote text="20 to 30 hours a month of typing" arrow="up" rotate={-2} delay={700} />
+              </span>
+            )}
           </>
         ) : (
           <span class="ps-stamp">

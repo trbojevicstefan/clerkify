@@ -5,10 +5,14 @@
  * vertical double rule, "An attorney approves". Right, "It lands": the matter
  * (Smokeball or Clio), the client, the invoice. On reveal each item goes to the
  * gate and stops, an APPROVED stamp thumps, and only then does it continue to
- * where it lands, one after another. Below, a red dashed lane: an item that is
+ * where it lands, one after another. There is one stamp at a time: as the next
+ * item is stamped, the one before settles to a small tick, so the final picture
+ * is three ticks and the last stamp. Below, a red dashed lane: an item that is
  * not approved stays at the gate, NOT APPROVED · NOTHING MOVES.
- * Below 768 px each item is followed by its own pass strip (stamp, arrow,
- * destination). For the Control section (bone) and /security/.
+ * Below 768 px the same picture in two columns (item, gate, where it lands),
+ * with a tick at the gate for every item and no stamps. Without JavaScript or
+ * with reduced motion the final picture shows at once.
+ * For the Control section (bone) and /security/.
  *
  *   <ApprovalGate class="mt-12" />
  *   <ApprovalGate flag />            adds the SignHere flag pointing at "An attorney approves"
@@ -42,6 +46,8 @@ const beat = 800;
 const at = (i: number, offset: number) => 250 + i * beat + offset;
 const rejectAt = at(rows.length, 0);
 const stamps = [-3, 2, -2, 3];
+// An earlier stamp is interim: it fades as the next one thumps (0.86 of its hold).
+const hold = Math.round(beat / 0.86);
 
 const logos = (['smokeball', 'clio'] as const).map((slug) => {
   const s = software[slug]!;
@@ -63,22 +69,41 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     <p class="ag-h ag-h-out">It lands</p>
 
     {
-      rows.map((r, i) => (
-        <div class="ag-row" style={`--r: ${i + 2}`}>
-          <div class="ag-card">
-            <p class="sc-label">{r.kind}</p>
-            <p class:list={['ag-text', r.mono && 'ag-mono']}>{r.text}</p>
+      rows.map((r, i) => {
+        const last = i === rows.length - 1;
+        return (
+          <div class="ag-row" style={`--r: ${i + 2}`}>
+            <div class="ag-card">
+              <p class="sc-label">{r.kind}</p>
+              <p class:list={['ag-text', r.mono && 'ag-mono']}>
+                {/* a file name breaks after an underscore, not mid-word */}
+                {r.text.split('_').map((part, j, all) => (j < all.length - 1 ? <>{part}_<wbr /></> : part))}
+              </p>
+            </div>
+            <span class="ag-line ag-in" data-reveal="wipe" data-reveal-delay={String(at(i, 0))} />
+            <span class="ag-gate">
+              <span class="ag-mark">
+                <span
+                  class:list={['ag-tick', last && 'ag-tick-last']}
+                  data-reveal="pop"
+                  data-reveal-delay={String(at(i, 480))}
+                />
+                {last ? (
+                  <Stamp text="Approved" size="sm" rotate={stamps[i]} delay={at(i, 430)} />
+                ) : (
+                  <span class="ag-interim" data-reveal="interim" data-reveal-delay={String(at(i, 430))} style={`--hold: ${hold}ms`}>
+                    <Stamp text="Approved" size="sm" rotate={stamps[i]} delay={at(i, 430)} />
+                  </span>
+                )}
+              </span>
+            </span>
+            <span class="ag-line ag-out" data-reveal="wipe" data-reveal-delay={String(at(i, 620))} />
+            <span class="ag-to" data-reveal data-reveal-delay={String(at(i, 900))}>
+              {r.to}
+            </span>
           </div>
-          <span class="ag-line ag-in" data-reveal="wipe" data-reveal-delay={String(at(i, 0))} />
-          <span class="ag-gate">
-            <Stamp text="Approved" size="sm" rotate={stamps[i]} delay={at(i, 430)} />
-          </span>
-          <span class="ag-line ag-out" data-reveal="wipe" data-reveal-delay={String(at(i, 620))} />
-          <span class="ag-to" data-reveal data-reveal-delay={String(at(i, 900))}>
-            {r.to}
-          </span>
-        </div>
-      ))
+        );
+      })
     }
 
     <div class="ag-dest ag-dest-matter">
@@ -126,10 +151,9 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     max-width: 62rem;
   }
 
-  /* ---------- phones: each item, then its own pass strip ---------- */
+  /* ---------- shared parts ---------- */
   .ag-diagram {
     display: grid;
-    gap: 1.125rem;
   }
   .ag-h {
     display: none;
@@ -144,16 +168,13 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     color: var(--color-ink-3);
   }
   .ag-row {
-    display: grid;
-    grid-template-columns: auto 2.5rem minmax(0, 1fr);
-    grid-template-areas:
-      'card card card'
-      'gate out to';
-    align-items: center;
-    row-gap: 0.625rem;
+    display: contents;
+  }
+  .ag-row > * {
+    grid-row: var(--r);
   }
   .ag-card {
-    grid-area: card;
+    grid-column: 1;
     padding: 0.75rem 0.875rem 0.8125rem;
     background: var(--color-paper);
     border: 1px solid var(--color-rule);
@@ -171,26 +192,59 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     font-size: 0.84375rem;
     overflow-wrap: anywhere;
   }
-  .ag-line.ag-in {
-    display: none;
-  }
-  .ag-gate {
-    grid-area: gate;
-    display: flex;
-    justify-content: center;
-    padding-left: 0.5rem;
-  }
-  .ag-out {
-    grid-area: out;
-  }
-  .ag-to {
-    grid-area: to;
-    padding-left: 0.5rem;
-    font-weight: 600;
-    color: var(--color-ink);
-  }
   .ag-dest {
     display: none;
+  }
+
+  /* the gate: a double rule down its column, interrupted by each item's mark */
+  .ag-gate {
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    justify-items: center;
+  }
+  .ag-gate::before,
+  .ag-gate::after {
+    content: '';
+    width: 5px;
+    border-inline: 1px solid var(--color-ink);
+  }
+  .ag-gate::before {
+    grid-row: 1;
+  }
+  .ag-gate::after {
+    grid-row: 3;
+  }
+  .ag-mark {
+    grid-row: 2;
+    display: grid;
+    place-items: center;
+    margin-block: 0.25rem;
+  }
+  .ag-mark > * {
+    grid-area: 1 / 1;
+  }
+  /* an approved item that has gone through: a small tick on the gate */
+  .ag-tick {
+    position: relative;
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    color: color-mix(in srgb, var(--color-green-600) 88%, transparent);
+  }
+  .ag-tick::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.28125rem;
+    margin: -0.21875rem 0 0 -0.25rem;
+    border-left: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: -45deg;
   }
 
   /* connector line with an arrowhead; the element is taller than the line so the
@@ -236,21 +290,11 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
   }
 
   /* the rejected lane */
-  .ag-reject {
-    position: relative;
-    grid-template-areas:
-      'card card card'
-      'gate held held';
-    margin-top: 0.75rem;
-    padding: 0.875rem;
-    border: 1.5px dashed color-mix(in srgb, var(--color-redline-600) 70%, transparent);
-    border-radius: var(--radius-md);
+  .ag-reject .ag-card {
+    box-shadow: none;
   }
   .ag-reject-box {
     display: none;
-  }
-  .ag-reject .ag-card {
-    box-shadow: none;
   }
   .ag-stop {
     display: block;
@@ -271,14 +315,86 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     background: var(--color-redline-600);
   }
   .ag-held {
-    grid-area: held;
-    padding-left: 0.75rem;
     font-family: var(--font-mono);
     font-weight: 500;
     font-size: var(--text-micro);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-redline-700);
+  }
+
+  /* ---------- phones: the item, the gate, where it lands; ticks, no stamps ---------- */
+  @media (max-width: 47.99rem) {
+    .ag-diagram {
+      grid-template-columns: minmax(0, 1fr) 2.25rem 1.125rem auto;
+      grid-template-rows: auto repeat(4, auto) 1rem auto;
+    }
+    .ag-legend {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      padding-bottom: 0.625rem;
+    }
+    .ag-card {
+      margin-block: 0.3125rem;
+    }
+    .ag-line.ag-in {
+      display: none;
+    }
+    .ag-gate {
+      grid-column: 2;
+    }
+    .ag-interim,
+    .ag-mark :global(.stamp) {
+      display: none;
+    }
+    .ag-out {
+      grid-column: 3;
+      align-self: center;
+    }
+    .ag-to {
+      grid-column: 4;
+      align-self: center;
+      padding-left: 0.375rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+    /* the rejected item: its own dashed lane under the four */
+    .ag-reject {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 7;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        'card card'
+        'gate held';
+      align-items: center;
+      row-gap: 0.625rem;
+      padding: 0.875rem;
+      border: 1.5px dashed color-mix(in srgb, var(--color-redline-600) 70%, transparent);
+      border-radius: var(--radius-md);
+    }
+    .ag-reject > * {
+      grid-row: auto;
+    }
+    .ag-reject .ag-card {
+      grid-area: card;
+      margin-block: 0;
+    }
+    .ag-reject .ag-gate {
+      grid-area: gate;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ag-reject .ag-gate::before,
+    .ag-reject .ag-gate::after {
+      display: none;
+    }
+    .ag-held {
+      grid-area: held;
+      padding-left: 0.75rem;
+    }
   }
 
   /* ---------- 768 px and up: three lanes and one gate ---------- */
@@ -289,8 +405,6 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
         minmax(12rem, 16.5rem) minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr)
         minmax(8.5rem, 11rem);
       grid-template-rows: auto repeat(4, auto) 1.75rem auto;
-      row-gap: 0;
-      column-gap: 0;
     }
     .ag-legend {
       display: none;
@@ -320,18 +434,10 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     .ag-h-out {
       grid-column: 5;
     }
-    .ag-row {
-      display: contents;
-    }
-    .ag-row > * {
-      grid-row: var(--r);
-    }
     .ag-card {
-      grid-column: 1;
       margin-block: 0.4375rem;
     }
     .ag-line.ag-in {
-      display: block;
       grid-column: 2;
       align-self: center;
       margin-left: 0.5rem;
@@ -344,30 +450,13 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     .ag-to {
       display: none;
     }
-    /* the gate: a double rule down the middle column, interrupted by each stamp */
     .ag-gate {
       grid-column: 3;
-      align-self: stretch;
-      display: grid;
-      grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
-      justify-items: center;
       padding: 0 0.5rem;
     }
-    .ag-gate::before,
-    .ag-gate::after {
-      content: '';
-      width: 5px;
-      border-inline: 1px solid var(--color-ink);
-    }
-    .ag-gate::before {
-      grid-row: 1;
-    }
-    .ag-gate::after {
-      grid-row: 3;
-    }
-    .ag-gate > :global(*) {
-      grid-row: 2;
-      margin-block: 0.25rem;
+    /* one stamp at a time: the last item keeps its stamp, the earlier ones a tick */
+    .ag-tick-last {
+      display: none;
     }
     .ag-dest {
       display: grid;
@@ -404,9 +493,6 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     }
 
     /* the rejected lane spans the grid's last row */
-    .ag-reject {
-      display: contents;
-    }
     .ag-reject-box {
       display: block;
       grid-row: 7;
@@ -431,6 +517,12 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
       grid-column: 4 / span 2;
       align-self: center;
       padding-left: 0.75rem;
+    }
+  }
+  /* with motion, an earlier item's tick appears as the next item is stamped (800 ms = beat) */
+  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .ag-tick {
+      transition-delay: calc(var(--d, 0ms) + 800ms);
     }
   }
 

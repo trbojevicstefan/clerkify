@@ -338,6 +338,15 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   .hdr-menu-close {
     display: none;
   }
+  /* 320 to 359 px: the brand, the small button and the menu button need tighter gaps to fit */
+  @media (max-width: 22.49rem) {
+    .hdr-bar {
+      gap: 0.75rem;
+    }
+    .hdr-actions {
+      gap: 0.25rem;
+    }
+  }
   /* The sheet has its own primary button: one primary per view */
   .hdr[data-sheet-open] :global(.hdr-cta-sm) {
     visibility: hidden;

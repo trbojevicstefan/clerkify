@@ -186,6 +186,13 @@ try {
       await page.goto(`${ORIGIN}${route}`, { waitUntil: 'networkidle' });
       if (!nojs) await page.evaluate(() => document.fonts.ready);
       if (frames.length) {
+        // with --at, the timer starts once the first element is centred (a loop below the fold)
+        if (atList.length) {
+          await page.evaluate((sel) => {
+            const el = document.querySelector(sel);
+            if (el) el.scrollIntoView({ block: 'center' });
+          }, atList[0]);
+        }
         const t0 = Date.now();
         for (const [k, ms] of frames.entries()) {
           await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0)));

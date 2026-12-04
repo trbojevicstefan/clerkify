@@ -325,5 +325,13 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
     .sl-log {
       display: none;
     }
+    /* narrow: the source line runs too far right; the stamp lands on the free end of
+       the actions row instead (the log line is hidden here) */
+    .sl-stamp {
+      right: 0.5rem;
+      bottom: 0.5rem;
+      scale: 0.86;
+      transform-origin: right bottom;
+    }
   }
 </style>
