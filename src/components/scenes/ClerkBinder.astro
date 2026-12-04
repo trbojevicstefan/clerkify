@@ -129,8 +129,14 @@ const running = (c: Clerk) => c.runningAt.map((f) => firms[f].shortName).join(',
   .binder-caption {
     margin-top: 1rem;
   }
-  /* Wide panels: text left, vignette right; every panel the same height, so
-     switching tabs never moves the page below. */
+  /* Every panel as tall as the tallest (measured), so switching tabs never moves
+     the page below. 768 to 1023 px: text above the vignette. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    :global([data-mode='tabs']) .binder-panel {
+      min-height: 43.25rem;
+    }
+  }
+  /* 1024 px and up: text left, vignette right */
   @media (min-width: 64rem) {
     .binder-panel {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

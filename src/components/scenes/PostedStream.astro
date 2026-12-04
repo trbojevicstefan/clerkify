@@ -214,6 +214,10 @@ const alt = `Illustration: time entries posted by the clerk to ${brand.name}, on
       justify-content: flex-start;
       margin: -0.5rem 0 0 1rem;
     }
+    /* the handwriting may take two lines on the narrowest phones */
+    .ps-note-under :global(.mn-text) {
+      white-space: normal;
+    }
   }
   @media (min-width: 64rem) {
     .ps-head {

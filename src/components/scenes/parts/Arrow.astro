@@ -3,11 +3,11 @@
  * A small connector arrow that draws itself (reveal `draw`). Decorative.
  * dir="auto" points down in a narrow scene and right in a wide one: the switch
  * is a container query on the nearest `sc` container (scene roots set
- * `container: sc / inline-size`), at 32rem (`at="sm"`), 40rem (`md`) or 44rem (`lg`).
+ * `container: sc / inline-size`), at 28rem (`at="xs"`), 32rem (`sm`), 40rem (`md`) or 44rem (`lg`).
  */
 interface Props {
   dir?: 'auto' | 'right' | 'down';
-  at?: 'sm' | 'md' | 'lg';
+  at?: 'xs' | 'sm' | 'md' | 'lg';
   delay?: number;
   class?: string;
 }
@@ -62,6 +62,14 @@ const { dir = 'auto', at = 'sm', delay, class: className } = Astro.props;
   .sc-arrow-down .sc-arrow-r,
   .sc-arrow-auto .sc-arrow-r {
     display: none;
+  }
+  @container sc (min-width: 28rem) {
+    .sc-arrow-auto.sc-arrow-at-xs .sc-arrow-r {
+      display: block;
+    }
+    .sc-arrow-auto.sc-arrow-at-xs .sc-arrow-d {
+      display: none;
+    }
   }
   @container sc (min-width: 32rem) {
     .sc-arrow-auto.sc-arrow-at-sm .sc-arrow-r {

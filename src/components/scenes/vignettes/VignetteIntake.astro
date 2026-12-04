@@ -110,7 +110,7 @@ const altText =
       }
     </div>
 
-    <Arrow class="vi-arrow" at="lg" delay={t.arrow} />
+    <Arrow class="vi-arrow" at="xs" delay={t.arrow} />
 
     <div class="vi-form" data-reveal data-reveal-delay={String(t.form)}>
       <p class="sc-label">{formLabel}</p>
@@ -156,8 +156,7 @@ const altText =
     color: var(--color-ink-2);
   }
   :global(.vi-arrow) {
-    justify-self: start;
-    margin-left: 3em;
+    justify-self: center;
     padding-block: 0.5em;
   }
   .vi-fields {
@@ -234,24 +233,13 @@ const altText =
     box-shadow: 0 0 0 1px var(--color-pad-700);
   }
 
-  @container sc (min-width: 30rem) {
-    .vi-doc {
-      width: 88%;
-    }
-    .vi-form {
-      width: 88%;
-      justify-self: end;
-    }
-  }
-  @container sc (min-width: 44rem) {
+  /* 28rem and up: side by side; the matter's fields put each label over its
+     value until there is room for two columns (44rem) */
+  @container sc (min-width: 28rem) {
     .vi {
-      grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1fr);
       align-items: center;
-      column-gap: 0.75em;
-    }
-    .vi-doc,
-    .vi-form {
-      width: auto;
+      column-gap: 0.625em;
     }
     :global(.vi-arrow) {
       margin: 0;
@@ -259,6 +247,27 @@ const altText =
     }
     .vi-chip {
       grid-column: 1 / -1;
+    }
+    .vi-field {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-block: 0.3125em;
+    }
+    .vi-field dt {
+      padding-top: 0;
+    }
+  }
+  @container sc (min-width: 44rem) {
+    .vi {
+      column-gap: 0.75em;
+    }
+    .vi-field {
+      grid-template-columns: 6.75em minmax(0, 1fr);
+      gap: 0.75em;
+      padding-block: 0.4375em;
+    }
+    .vi-field dt {
+      padding-top: 0.15em;
     }
   }
 </style>

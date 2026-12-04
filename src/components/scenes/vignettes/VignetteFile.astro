@@ -65,6 +65,7 @@ const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is fi
       {attachments && <span class="vf-att">{attachments}</span>}
     </p>
 
+    <div class="vf-folder-wrap">
     <Folder tab={folderTab} front class="vf-folder">
       <div class:list={['vf-papers', !olderFile && 'vf-papers-one']}>
         {
@@ -83,11 +84,12 @@ const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is fi
         </div>
       </div>
     </Folder>
-
+    {/* written on the folder’s front flap */}
     <p class="vf-foot">
       <span class="vf-path" data-reveal="wipe" data-reveal-delay="1250">{path}</span>
-      <span class="sc-done" data-reveal="pop" data-reveal-delay="1700">{doneLabel}</span>
+      <span class="sc-done vf-done" data-reveal="pop" data-reveal-delay="1700">{doneLabel}</span>
     </p>
+    </div>
   </div>
 </VignetteFrame>
 
@@ -114,12 +116,14 @@ const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is fi
     color: var(--color-ink-3);
   }
   /* room above the folder: the paper drops in from here */
-  :global(.vf-folder) {
+  .vf-folder-wrap {
+    position: relative;
     margin-top: 1.75em;
   }
   /* two papers in one cell: the one already filed peeks out behind the new one */
   .vf-papers {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     padding-top: 2.25em;
   }
   .vf-papers-one {
@@ -127,6 +131,7 @@ const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is fi
   }
   .vf-paper {
     grid-area: 1 / 1;
+    min-width: 0;
     position: relative;
     margin-inline: 0.25em;
     padding: 0.75em 0.875em 1em;
@@ -187,17 +192,25 @@ const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is fi
   .vf-lines span:nth-child(3) {
     width: 64%;
   }
+  /* the path and the tick sit on the front flap, as a label on the folder */
   .vf-foot {
+    position: absolute;
+    z-index: 1;
+    left: 1em;
+    right: 1em;
+    bottom: 0.875em;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5em 1.25em;
-    margin-top: 1em;
+    gap: 0.375em 1.25em;
   }
   .vf-path {
     font-family: var(--font-mono);
     font-size: 0.875em;
-    color: var(--color-ink-2);
+    color: var(--color-ink);
+  }
+  .vf-done {
+    color: var(--color-green-800);
   }
 </style>

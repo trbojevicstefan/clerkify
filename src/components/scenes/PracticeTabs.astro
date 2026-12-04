@@ -71,10 +71,16 @@ const label = (name: string, g: FeeGroup) => `${name} · ${groups[g].length}`;
     margin-bottom: 1.25rem;
     color: var(--color-ink-2);
   }
-  /* every panel as tall as the longest list, so switching tabs never moves the page */
+  /* every panel as tall as the longest list (measured), so switching tabs never
+     moves the page */
   @media (min-width: 48rem) {
     :global(.pt[data-mode='tabs']) .pt-panel {
-      min-height: var(--pt-h, 26rem);
+      min-height: 32.25rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    :global(.pt[data-mode='tabs']) .pt-panel {
+      min-height: 26.75rem;
     }
   }
 </style>
