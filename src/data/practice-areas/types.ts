@@ -87,9 +87,63 @@ export type RedlineClauses = [
   KeptClause,
 ];
 
-/** One clerk, rewritten for this practice. Pair it with the shared clerk data (`clerk(id)`) for name and vignette. */
-export interface ClerkUse {
-  clerk: ClerkId;
+/**
+ * Vignette content per clerk (the ClerkBinder vignettes on the scenes branch take these as props).
+ * Everything in a vignette is invented and generic: no real person, no medical details.
+ */
+export interface TimeVignette {
+  /** One line of a sent email. */
+  emailLine: string;
+  /** The billable phrase inside `emailLine`, highlighted. */
+  highlight: string;
+  /** "0.4" */
+  tenths: string;
+  /** UTBMS pair where the practice bills under codes ("L340 · A104"); omitted where it does not. */
+  codes?: string;
+}
+export interface FileVignette {
+  fileName: string;
+  folderTab: string;
+  /** Folder path inside the matter, "Expert disclosures / 2026-12-01". */
+  path: string;
+}
+export interface IntakeVignette {
+  /** What the fields are read from. */
+  sourceLabel: string;
+  /** Five fields, in reading order. */
+  fields: { label: string; value: string }[];
+  resultChip: string;
+}
+export interface DocketVignette {
+  noticeTitle: string;
+  noticeText: string;
+  /** The date inside `noticeText`, highlighted. */
+  highlight: string;
+  /** The calendar tile, "MAR 14 · 9:30 am · Hearing". */
+  tile: string;
+  chip: string;
+}
+export interface BillingVignette {
+  /** Three label/value lines on the document. */
+  vendorLines: { label: string; value: string }[];
+  stampText: string;
+  exceptionChip: string;
+}
+export interface RecordsVignette {
+  stackLabel: string;
+  resultLabel: string;
+  /** Three labelled grey bars on the result sheet. */
+  bars: string[];
+}
+
+/** Where a clerk already runs, and for which part of the job. Only what the proof bank supports. */
+export interface RunningAt {
+  firm: ProofFirmId;
+  /** Short: "time capture", "county title searches". */
+  for: string;
+}
+
+interface ClerkUseBase {
   heading: string;
   /** What arrives (the trigger, in the practice's own documents). */
   arrives: string;
@@ -97,6 +151,33 @@ export interface ClerkUse {
   does: string;
   /** What a person approves, and the honest limit. */
   youApprove: string;
+  /** Omit when no client firm runs any part of this job yet. */
+  runningAt?: RunningAt[];
+}
+
+/** One clerk, rewritten for this practice. Pair it with the shared clerk data (`clerk(id)`) for the name. */
+export type ClerkUse =
+  | (ClerkUseBase & { clerk: 'time'; vignette: TimeVignette })
+  | (ClerkUseBase & { clerk: 'file'; vignette: FileVignette })
+  | (ClerkUseBase & { clerk: 'intake'; vignette: IntakeVignette })
+  | (ClerkUseBase & { clerk: 'docket'; vignette: DocketVignette })
+  | (ClerkUseBase & { clerk: 'billing'; vignette: BillingVignette })
+  | (ClerkUseBase & { clerk: 'records'; vignette: RecordsVignette });
+
+/** Hero figure: a sheet in a matter folder showing what the clerks did on one file. Illustration. */
+export interface HeroFileRow {
+  item: string;
+  status: string;
+  state: 'done' | 'staged' | 'approval' | 'waiting';
+}
+export interface HeroFile {
+  /** Folder tab: the practice name. */
+  tab: string;
+  /** Mono header of the sheet. */
+  title: string;
+  rows: HeroFileRow[];
+  /** MarginNote, max 9 words. */
+  note: string;
 }
 
 /** Civil litigation only: one illustrative day of sent mail and the entries the clerk drafted from it. */
@@ -149,6 +230,8 @@ interface CalculatorBase {
   lead: string;
   /** Clio average lawyer rate, October 2026 (CONTENT.md section 16). Hourly: `rate`. Capacity: `hourValue`. */
   rate: number;
+  /** The Clio category the rate is for, in running text ("medical malpractice"). Omitted for the national average. */
+  rateFor?: string;
   /** One sentence naming the source of the default rate. Compose the full line with `calculatorSourceNote()`. */
   note: string;
 }
@@ -194,6 +277,8 @@ export interface PracticePage {
     lead: string;
     secondaryCta: { label: string; targetId: SectionId };
   };
+  /** The hero figure (illustration, captioned). */
+  heroFile: HeroFile;
   /** "Where the week goes": 3 or 4 leaks. */
   leaks: { heading: string; items: Leak[] };
   /** RedlineWeek. `title` is the mono header, `heading` the section H2. */

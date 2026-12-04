@@ -1,0 +1,165 @@
+---
+/**
+ * The clerks of one practice as text cards (placeholder for the ClerkBinder
+ * scene, which will take each item's `vignette` as props). Each card: the
+ * clerk's name, the practice heading, what arrives, what the clerk does, what
+ * you approve, and "Running at" only where a client firm runs that part today.
+ */
+import { clerk } from '../../data/clerks';
+import { firms } from '../../data/firms';
+import type { ClerkUse } from '../../data/practice-areas';
+
+interface Props {
+  items: ClerkUse[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+const runningLine = (use: ClerkUse) =>
+  (use.runningAt ?? []).map((r) => ({ firm: firms[r.firm].name, what: r.for }));
+---
+
+<ol class:list={['cu', items.length === 3 ? 'cu-3' : 'cu-4', className]} data-reveal-group data-reveal-stagger="100">
+  {
+    items.map((use, i) => {
+      const c = clerk(use.clerk);
+      const running = runningLine(use);
+      return (
+        <li class="cu-card" data-reveal>
+          <p class="cu-name">
+            <span class="cu-index">{String(i + 1).padStart(2, '0')}</span>
+            <span>{c.name}</span>
+          </p>
+          <h3 class="cu-heading">{use.heading}</h3>
+          <dl class="cu-rows">
+            <div class="cu-row">
+              <dt>Arrives</dt>
+              <dd>{use.arrives}</dd>
+            </div>
+            <div class="cu-row">
+              <dt>The clerk</dt>
+              <dd>{use.does}</dd>
+            </div>
+            <div class="cu-row cu-row-approve">
+              <dt>You approve</dt>
+              <dd>{use.youApprove}</dd>
+            </div>
+          </dl>
+          {running.length > 0 && (
+            <p class="cu-running">
+              <span class="cu-running-label">Running at</span>{' '}
+              {running.map((r, j) => (
+                <>
+                  {j > 0 && <span aria-hidden="true"> · </span>}
+                  <span class="cu-firm">{r.firm}</span> <span class="cu-what">({r.what})</span>
+                </>
+              ))}
+            </p>
+          )}
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .cu {
+    display: grid;
+    gap: 1rem;
+  }
+  .cu-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.375rem 1.25rem 1.25rem;
+  }
+  .cu-name {
+    display: flex;
+    gap: 0.625rem;
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-green-700);
+  }
+  .cu-index {
+    color: var(--color-ink-4);
+  }
+  .cu-heading {
+    margin-top: 0.625rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: 1.22;
+    color: var(--color-ink);
+  }
+  .cu-rows {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .cu-row {
+    display: grid;
+    gap: 0.125rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .cu-row dt {
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .cu-row dd {
+    font-size: 0.96875rem;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+  .cu-row-approve dd {
+    color: var(--color-ink);
+  }
+  .cu-rows {
+    margin-bottom: 1.125rem;
+  }
+  .cu-running {
+    margin-top: auto;
+    padding-top: 0.875rem;
+    border-top: 1px dashed var(--color-rule-2);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+  .cu-running-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    margin-right: 0.25rem;
+  }
+  .cu-firm {
+    color: var(--color-ink-2);
+    font-weight: 500;
+  }
+
+  @media (min-width: 48rem) {
+    .cu {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .cu-card {
+      padding: 1.625rem 1.5rem 1.375rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .cu-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

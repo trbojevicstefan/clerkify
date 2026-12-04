@@ -17,6 +17,17 @@ export const employmentLaw: PracticePage = {
     lead: 'Whether you bill a carrier by the tenth or petition for fees at the end of a case, the time has to be recorded when the work happens. The Time Clerk drafts each entry from that day’s email, document or calendar event, and the timekeeper approves it before it becomes a record.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Employment law',
+    title: 'Time record · Dale v. Corbin Logistics',
+    rows: [
+      { item: 'Mar 4 · Draft agency charge', status: '1.2 · approved Mar 4', state: 'done' },
+      { item: 'Mar 11 · Call with client', status: '0.3 · approved Mar 11', state: 'done' },
+      { item: 'May 20 · Review personnel file', status: '2.1 · approved May 21', state: 'done' },
+      { item: 'Jun 2 · Draft interrogatory responses', status: '1.6 · for approval', state: 'approval' },
+    ],
+    note: 'approved the day the work happened',
+  },
   leaks: {
     heading: 'Six months of time, rebuilt the week the petition is due.',
     items: [
@@ -60,7 +71,7 @@ export const employmentLaw: PracticePage = {
   },
   clerks: {
     heading: 'Three clerks for a document-heavy practice.',
-    lead: 'Each is built into the system you run. The Time Clerk comes first on both sides: defense firms to bill, plaintiff firms to prove the fee.',
+    lead: 'The Time Clerk comes first on both sides: defense firms to bill, plaintiff firms to prove the fee.',
     items: [
       {
         clerk: 'time',
@@ -68,6 +79,13 @@ export const employmentLaw: PracticePage = {
         arrives: 'Sent email, calendar events and documents worked on, from the mailboxes on your allow-list.',
         does: 'Picks the matter, writes one task per entry with the date and the tenths, and attaches the source. Task and activity codes are added where a carrier requires them.',
         youApprove: 'Each entry, that day or that week. Approved entries post to Smokeball or Clio and stay tied to their source.',
+        runningAt: [{ firm: 'campbell-huber', for: 'time capture' }, { firm: 'vanhook-law', for: 'time capture' }],
+        vignette: {
+          emailLine: 'Went through the personnel file production; the write-up history starts in 2023, notes attached.',
+          highlight: 'Went through the personnel file production',
+          tenths: '1.2',
+          codes: 'L320 · A104',
+        },
       },
       {
         clerk: 'file',
@@ -75,6 +93,12 @@ export const employmentLaw: PracticePage = {
         arrives: 'Productions, personnel files, payroll exports and email collections from the client and the other side.',
         does: 'Files each to the matter under your naming and keeps an index of what arrived, from whom and when.',
         youApprove: 'A production it cannot place. Reading the documents stays with you.',
+        runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
+        vignette: {
+          fileName: 'Payroll_export_2024-2026.xlsx',
+          folderTab: 'Dale v. Corbin Logistics',
+          path: 'Productions / Defendant / Payroll',
+        },
       },
       {
         clerk: 'docket',
@@ -82,6 +106,17 @@ export const employmentLaw: PracticePage = {
         arrives: 'Agency correspondence, court notices and scheduling orders.',
         does: 'Reads the dates they set and stages them on the matter and the calendar, with reminders across your caseload.',
         youApprove: 'Every date. The clerk does not calculate filing windows; those stay with the attorney at intake.',
+        runningAt: [
+          { firm: 'vanhook-law', for: 'hearing dates from email' },
+          { firm: 'dimmich-litigation', for: 'deadline reminders' },
+        ],
+        vignette: {
+          noticeTitle: 'Scheduling order',
+          noticeText: 'Discovery closes June 30; dispositive motions are due July 31.',
+          highlight: 'June 30',
+          tile: 'JUN 30 · Discovery closes',
+          chip: 'NEEDS YOUR CONFIRMATION',
+        },
       },
     ],
   },
@@ -109,6 +144,7 @@ export const employmentLaw: PracticePage = {
     heading: 'Put a number on the time that never got recorded.',
     lead: 'For defense firms, read the result as unbilled time. For plaintiff firms on a fee-shifting claim, read it as hours your petition could not show.',
     rate: 388,
+    rateFor: 'employment and labor',
     note: 'Default rate: Clio average lawyer rate for employment and labor, October 2026.',
   },
   software: {

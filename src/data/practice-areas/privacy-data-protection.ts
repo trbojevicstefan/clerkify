@@ -63,6 +63,18 @@ export const privacyDataProtection: PracticePage = {
       },
     ],
   },
+  heroFile: {
+    tab: 'Privacy',
+    title: 'Clerk activity log · Tuesday',
+    rows: [
+      { item: '09:02 · Read advisory mailbox', status: 'On the allow-list', state: 'done' },
+      { item: '09:03 · Proposed entry, DPA question', status: '0.4 · for approval', state: 'approval' },
+      { item: '09:41 · Approved', status: 'By AK', state: 'done' },
+      { item: '10:15 · Filed DPA v3 redline', status: 'Client matter', state: 'done' },
+      { item: '10:16 · HR mailbox', status: 'Not on the allow-list · not read', state: 'waiting' },
+    ],
+    note: 'every read logged, with a name',
+  },
   leaks: {
     heading: 'Advisory work arrives in small pieces, all day.',
     items: [
@@ -102,7 +114,7 @@ export const privacyDataProtection: PracticePage = {
   },
   clerks: {
     heading: 'Three clerks, each with the least access its job needs.',
-    lead: 'Each reads only what is on its allow-list and writes nothing until a person approves it. None of them interprets a regulation or advises on risk.',
+    lead: 'Each reads only its allow-list and writes nothing until a person approves it; none of them interprets a regulation.',
     items: [
       {
         clerk: 'time',
@@ -110,6 +122,12 @@ export const privacyDataProtection: PracticePage = {
         arrives: 'Sent email, calendar events and documents, from the mailboxes on the allow-list.',
         does: 'Picks the client and the matter, writes the narrative, sets the tenths and attaches the message. Fixed-fee engagements can be left out.',
         youApprove: 'Each entry. Approved entries post to your practice management system once, with the source on record.',
+        runningAt: [{ firm: 'campbell-huber', for: 'time capture' }, { firm: 'vanhook-law', for: 'time capture' }],
+        vignette: {
+          emailLine: 'Yes, the new vendor needs a DPA before go-live; our template works with two changes.',
+          highlight: 'the new vendor needs a DPA before go-live',
+          tenths: '0.4',
+        },
       },
       {
         clerk: 'file',
@@ -117,6 +135,12 @@ export const privacyDataProtection: PracticePage = {
         arrives: 'DPAs, questionnaires, assessments and their redlines, from clients and counterparties.',
         does: 'Files each version to the client’s matter under your naming and keeps a list of open review requests with their due dates.',
         youApprove: 'Anything it cannot place, and each due date it reads.',
+        runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
+        vignette: {
+          fileName: 'DPA_v3_counterparty_redline.docx',
+          folderTab: 'Northgate Apps · Vendor review',
+          path: 'Agreements / DPA / v3',
+        },
       },
       {
         clerk: 'docket',
@@ -124,6 +148,14 @@ export const privacyDataProtection: PracticePage = {
         arrives: 'Regulator correspondence, client incident emails and engagement dates.',
         does: 'Stages the dates they set on the matter and the calendar and sends reminders across your clients.',
         youApprove: 'Every date. The clerk does not calculate a notification deadline; it carries the one you set.',
+        runningAt: [{ firm: 'dimmich-litigation', for: 'deadline reminders' }],
+        vignette: {
+          noticeTitle: 'Regulator letter',
+          noticeText: 'Please respond to the attached inquiry by March 20.',
+          highlight: 'March 20',
+          tile: 'MAR 20 · Regulator response',
+          chip: 'NEEDS YOUR CONFIRMATION',
+        },
       },
     ],
   },

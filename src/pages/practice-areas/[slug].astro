@@ -1,0 +1,511 @@
+---
+/**
+ * One practice-area lander per object in src/data/practice-areas (CONTENT.md
+ * section 12). Sections follow `sectionOrder(page)`; each exhibit gets its own
+ * section; tones are picked so no two neighbours match. Pieces whose scene is
+ * being built on the `scenes` branch render a placeholder from existing
+ * components, marked SCENE: Name (scenes branch).
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import Split from '../../components/Split.astro';
+import PointGrid from '../../components/PointGrid.astro';
+import PadNote from '../../components/PadNote.astro';
+import FirmCard from '../../components/FirmCard.astro';
+import FirmGrid from '../../components/FirmGrid.astro';
+import LogoWall from '../../components/LogoWall.astro';
+import Calculator from '../../components/Calculator.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import RedlineWeek from '../../components/scenes/RedlineWeek.astro';
+import PleadingPaper from '../../components/marks/PleadingPaper.astro';
+import PracticeFile from '../../components/practice/PracticeFile.astro';
+import ClerkUses from '../../components/practice/ClerkUses.astro';
+import DayLog from '../../components/practice/DayLog.astro';
+import PracticeExhibit from '../../components/practice/PracticeExhibit.astro';
+
+import { practiceArea, routes } from '../../data/site';
+import { firms } from '../../data/firms';
+import { groupTitles, productionSlugs, softwareBySlug, type SoftwareGroup } from '../../data/software';
+import { serviceSchema } from '../../lib/schema';
+import {
+  practicePages,
+  sectionOrder,
+  sectionEyebrows,
+  faqHeading,
+  faqItems,
+  redlineComment,
+  recordsDisclaimer,
+  clerksLeadTail,
+  calculatorSourceNote,
+  calculatorTitle,
+  type ExhibitId,
+  type PracticePage,
+  type SectionId,
+} from '../../data/practice-areas';
+
+export function getStaticPaths() {
+  return practicePages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: PracticePage;
+}
+
+const { page } = Astro.props;
+const area = practiceArea(page.slug);
+
+// ---- Section list: page order, exhibits after proof, each with a tone -------------------------
+type Tone = 'paper' | 'bone' | 'manila' | 'ledger' | 'pad';
+type Block = { key: string; kind: SectionId | 'exhibit'; exhibit?: ExhibitId; letter?: string; tone: Tone };
+const preferred: Record<string, Tone[]> = {
+  'where-the-week-goes': ['bone', 'manila'],
+  'your-week': ['paper', 'bone'],
+  'one-day': ['bone', 'paper'],
+  clerks: ['manila', 'bone'],
+  proof: ['bone', 'paper'],
+  'exhibit-dryRun': ['ledger', 'paper'],
+  'exhibit-postedEntries': ['paper', 'bone'],
+  'exhibit-vanhookFinding': ['pad', 'paper'],
+  calculator: ['ledger', 'paper'],
+  software: ['paper', 'bone'],
+  control: ['bone', 'paper'],
+  questions: ['paper', 'bone'],
+};
+const letters = ['A', 'B', 'C', 'D'];
+const blocks: Block[] = [];
+let exhibitCount = 0;
+let prevTone: Tone = 'paper'; // the hero
+const push = (b: Omit<Block, 'tone'>, prefKey: string) => {
+  const tone = (preferred[prefKey] ?? ['paper', 'bone']).find((t) => t !== prevTone) ?? 'paper';
+  prevTone = tone;
+  blocks.push({ ...b, tone });
+};
+for (const id of sectionOrder(page)) {
+  if (id === 'one-day' && !page.dayInMail) continue;
+  push({ key: id, kind: id }, id);
+  if (id === 'proof') {
+    for (const ex of page.proof.exhibits) {
+      const letter = letters[exhibitCount++] ?? 'A';
+      push({ key: `exhibit-${letter.toLowerCase()}`, kind: 'exhibit', exhibit: ex, letter }, `exhibit-${ex}`);
+    }
+  }
+}
+
+// ---- Content helpers --------------------------------------------------------------------------
+const proofFirms = page.proof.firmSlugs.map((id) => firms[id]);
+const quotes = {
+  spencer: {
+    quote:
+      'A personal AI assistant that operates like a well-trained legal clerk: deadline-aware, consistent with matter data, approval-first, and available whenever the practice needs support.',
+    who: firms['spencer-law'].name,
+    context: 'How the firm describes its clerk.',
+  },
+  dimmich: {
+    quote: 'Almost feels like cheating.',
+    who: `Lead attorney, ${firms['dimmich-litigation'].name}`,
+    context: 'Said during a working session, watching the assistant pull a case history.',
+  },
+} as const;
+const quote = page.proof.quote === 'none' ? null : quotes[page.proof.quote];
+
+const production = new Set<string>(productionSlugs);
+const softwareGroups: SoftwareGroup[] = [
+  { title: groupTitles.production, items: softwareBySlug(page.software.slugs.filter((s) => production.has(s))) },
+  { title: groupTitles.also, items: softwareBySlug(page.software.slugs.filter((s) => !production.has(s))) },
+].filter((g) => g.items.length > 0);
+const logoColumns = Math.max(4, Math.min(7, ...softwareGroups.map((g) => g.items.length))) as 4 | 5 | 6 | 7;
+
+const calc = page.calculator;
+// Keep "AS AMENDED" together and let the line break after the middle dot, never inside it.
+const nbsp = '\u00a0';
+const redlineTitle = page.redline.title.replace(/ \u00b7 AS AMENDED$/, `${nbsp}\u00b7 AS${nbsp}AMENDED`);
+// Closing title: the last sentence on its own line from 768 px, as on the home page.
+const closingParts = page.closing.h2.match(/[^.]+\./g)?.map((s) => s.trim()) ?? [page.closing.h2];
+const closingLead = closingParts.slice(0, -1).join(' ');
+const closingLast = closingParts.at(-1) ?? '';
+const faqList = faqItems(page).map((f) => ({ q: f.question, a: f.answer }));
+const headingId = (key: string) => `${key}-title`;
+
+const breadcrumbs = [
+  { label: 'Practice areas', href: routes.practiceAreas },
+  { label: page.shortName, href: area.href },
+];
+const jsonLd = [
+  serviceSchema({ name: `AI clerks for ${page.shortName.toLowerCase()} firms`, description: page.meta.description, path: area.href }),
+];
+---
+
+<Base title={page.meta.title} description={page.meta.description} jsonLd={jsonLd}>
+  <PageHero eyebrow={page.hero.eyebrow} lead={page.hero.lead} breadcrumbs={breadcrumbs} class="pa-hero">
+    <Fragment slot="title">
+      {page.hero.h1.before}<Highlight draw>{page.hero.h1.highlight}</Highlight>{page.hero.h1.after}
+    </Fragment>
+    <Button book size="lg" />
+    <Button href={`#${page.hero.secondaryCta.targetId}`} variant="link">{page.hero.secondaryCta.label}</Button>
+    <PracticeFile slot="figure" file={page.heroFile} />
+  </PageHero>
+
+  {
+    blocks.map((b) => (
+      <Section tone={b.tone} id={b.kind === 'exhibit' ? b.key : b.key} labelledby={headingId(b.key)}>
+        {b.kind === 'where-the-week-goes' && (
+          <>
+            <SectionHead id={headingId(b.key)} eyebrow={sectionEyebrows['where-the-week-goes']} title={page.leaks.heading} />
+            <PointGrid
+              class="mt-12"
+              columns={page.leaks.items.length === 3 ? 3 : 2}
+              items={page.leaks.items.map((l) => ({ title: l.heading, body: l.body }))}
+            />
+          </>
+        )}
+
+        {b.kind === 'your-week' && (
+          <>
+            <SectionHead id={headingId(b.key)} eyebrow={sectionEyebrows['your-week']} title={page.redline.heading} />
+            <RedlineWeek
+              class="mt-12"
+              title={redlineTitle}
+              comment={redlineComment}
+              clauses={page.redline.clauses.map((c) => ('keep' in c ? { text: c.keep } : { del: c.del, ins: c.ins }))}
+            />
+          </>
+        )}
+
+        {b.kind === 'one-day' && page.dayInMail && (
+          <>
+            <SectionHead
+              id={headingId(b.key)}
+              eyebrow={sectionEyebrows['one-day']}
+              title={page.dayInMail.heading}
+              lead={page.dayInMail.lead}
+            />
+            <DayLog class="mt-12" day={page.dayInMail} />
+          </>
+        )}
+
+        {b.kind === 'clerks' && (
+          <>
+            <SectionHead
+              id={headingId(b.key)}
+              eyebrow={sectionEyebrows.clerks}
+              title={page.clerks.heading}
+              lead={`${page.clerks.lead} ${clerksLeadTail}`}
+            />
+            {/* SCENE: ClerkBinder (scenes branch), one tab per item, vignette props from item.vignette */}
+            <ClerkUses class="mt-12" items={page.clerks.items} />
+            <div class="pa-foot">
+              <Button href={routes.whatWeAutomate} variant="link">See what each clerk does</Button>
+            </div>
+          </>
+        )}
+
+        {b.kind === 'proof' && (
+          <>
+            {proofFirms.length === 1 ? (
+              <Split ratio="6/6" align="start">
+                <div>
+                  <SectionHead id={headingId(b.key)} eyebrow={sectionEyebrows.proof} title={page.proof.heading} />
+                  <p class="pa-intro">{page.proof.intro}</p>
+                  <div class="pa-links">
+                    <Button href={routes.results} variant="link">Read the cases</Button>
+                  </div>
+                </div>
+                <FirmCard slot="side" firm={proofFirms[0]!} />
+              </Split>
+            ) : (
+              <>
+                <SectionHead id={headingId(b.key)} eyebrow={sectionEyebrows.proof} title={page.proof.heading} />
+                <p class="pa-intro pa-intro-wide">{page.proof.intro}</p>
+                <FirmGrid class="mt-12" firms={proofFirms} />
+                <div class="pa-foot">
+                  <Button href={routes.results} variant="link">Read the cases</Button>
+                </div>
+              </>
+            )}
+            {quote && (
+              <div class="pa-quote">
+                {/* SCENE: Quotes (scenes branch) */}
+                <PleadingPaper quote={quote.quote} who={quote.who} context={quote.context} size={page.proof.quote === 'dimmich' ? 'lg' : 'md'} />
+              </div>
+            )}
+          </>
+        )}
+
+        {b.kind === 'exhibit' && b.exhibit && b.letter && (
+          <PracticeExhibit which={b.exhibit} letter={b.letter} page={page} id={headingId(b.key)} />
+        )}
+
+        {b.kind === 'calculator' && (
+          <>
+            <SectionHead id={headingId(b.key)} eyebrow={sectionEyebrows.calculator} title={calc.heading} lead={calc.lead} />
+            {page.feeNote && (
+              <aside class="pa-feenote">
+                <h3 class="type-h4">{page.feeNote.heading}</h3>
+                <p>{page.feeNote.body}</p>
+              </aside>
+            )}
+            {calc.mode === 'capacity' ? (
+              <>
+                {/* Swap for the Calculator `exampleLabel` prop after the next merge of main */}
+                <p class="pa-example">
+                  <span class="pa-example-label">What the defaults stand for</span> {calc.example.label}
+                </p>
+                <Calculator
+                  class="pa-calc"
+                  id={`${page.slug}-calc`}
+                  mode="capacity"
+                  title={calculatorTitle(page)}
+                  matters={calc.example.matters}
+                  minutesPerMatter={calc.example.minutesPerMatter}
+                  hourValue={calc.rate}
+                  sourceNote={calculatorSourceNote(page)}
+                />
+              </>
+            ) : (
+              <Calculator
+                class="pa-calc pa-calc-hourly"
+                id={`${page.slug}-calc`}
+                mode="hourly"
+                title={calculatorTitle(page)}
+                rate={calc.rate}
+                sourceNote={calculatorSourceNote(page)}
+              />
+            )}
+          </>
+        )}
+
+        {b.kind === 'software' && (
+          <>
+            <SectionHead
+              id={headingId(b.key)}
+              eyebrow={sectionEyebrows.software}
+              title={page.software.heading}
+              lead={page.software.sentence}
+            />
+            <LogoWall class="mt-12" groups={softwareGroups} columns={logoColumns} />
+            <div class="pa-foot">
+              <Button href={routes.integrations} variant="link">See integrations</Button>
+            </div>
+          </>
+        )}
+
+        {b.kind === 'control' && (
+          <>
+            <Split ratio="7/5" align="start">
+              <div>
+                <SectionHead id={headingId(b.key)} eyebrow={sectionEyebrows.control} title={page.control.heading} />
+                <p class="pa-control-body">{page.control.body}</p>
+                <div class="pa-links">
+                  <Button href={routes.security} variant="link">How approval and security work</Button>
+                </div>
+              </div>
+              <div slot="side" class="pa-control-side">
+                {/* SCENE: ApprovalGate (scenes branch) could replace this note */}
+                <PadNote>
+                  <p>
+                    <span class="pad-line">No autonomous filing.</span>
+                    <span class="pad-line">No autonomous client email.</span>
+                    <span class="pad-line">No silent time entries.</span>
+                  </p>
+                </PadNote>
+              </div>
+            </Split>
+            {page.control.points && (
+              <PointGrid class="mt-12 pa-points" columns={3} items={page.control.points} />
+            )}
+            {page.authority && (
+              <aside class="pa-authority" aria-labelledby={`${b.key}-authority`}>
+                <h3 id={`${b.key}-authority`} class="pa-authority-title">{page.authority.heading}</h3>
+                <p class="pa-authority-body">{page.authority.body}</p>
+                <ul class="pa-sources">
+                  {page.authority.sources.map((s) => (
+                    <li>
+                      <a href={s.url} target="_blank" rel="noopener">
+                        {s.label}
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p class="pa-disclaimer">{recordsDisclaimer}</p>
+              </aside>
+            )}
+          </>
+        )}
+
+        {b.kind === 'questions' && (
+          <div class="pa-faq">
+            <SectionHead id={headingId(b.key)} eyebrow={sectionEyebrows.questions} title={faqHeading} class="pa-faq-head" />
+            {/* SCENE: AskedAndAnswered (scenes branch), objection lines from faqItems(page) */}
+            <Faq items={faqList} />
+          </div>
+        )}
+      </Section>
+    ))
+  }
+
+  <!-- SCENE: ClosingCta (scenes branch) -->
+  <CtaBand id="closing" body={page.closing.line}>
+    <Fragment slot="title">
+      {closingLead && <span class="cta-line">{closingLead}</span>} <span class="cta-line">{closingLast}</span>
+    </Fragment>
+  </CtaBand>
+</Base>
+
+<style>
+  .pa-foot {
+    margin-top: 2.5rem;
+  }
+  .pa-links {
+    margin-top: 1.75rem;
+  }
+  .pa-intro {
+    margin-top: 1.25rem;
+    max-width: 36rem;
+    font-size: var(--text-lead);
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+  .pa-intro-wide {
+    max-width: 46rem;
+  }
+  .pa-quote {
+    margin-top: 3.5rem;
+    max-width: 46rem;
+  }
+  @media (min-width: 64rem) {
+    .pa-quote {
+      margin-left: auto;
+      margin-right: 4rem;
+    }
+  }
+
+  .pa-feenote {
+    margin-top: 2rem;
+    max-width: 42rem;
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    border-left: 3px double var(--color-rule-2);
+  }
+  .pa-feenote p {
+    margin-top: 0.375rem;
+    color: var(--color-ink-2);
+  }
+  .pa-example {
+    margin-top: 2.5rem;
+    max-width: 46rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-2);
+  }
+  .pa-example-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    margin-right: 0.375rem;
+  }
+  :global(.pa-calc) {
+    margin-top: 1rem;
+    scroll-margin-top: 5.5rem;
+  }
+  :global(.pa-calc-hourly) {
+    margin-top: 3rem;
+  }
+
+  .pa-control-body {
+    margin-top: 1.25rem;
+    max-width: 38rem;
+    font-size: var(--text-lead);
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+  .pa-control-side {
+    display: flex;
+    justify-content: center;
+  }
+  @media (min-width: 64rem) {
+    .pa-control-side {
+      padding-top: 3.25rem;
+      justify-content: flex-end;
+    }
+  }
+  :global(.pa-points) {
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .pa-authority {
+    margin-top: 3.5rem;
+    max-width: 52rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-left: 3px double var(--color-ink-4);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 1.5rem 1.25rem 1.375rem;
+  }
+  .pa-authority-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: 1.22;
+  }
+  .pa-authority-body {
+    margin-top: 0.875rem;
+    color: var(--color-ink-2);
+  }
+  .pa-sources {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--text-small);
+  }
+  .pa-sources a {
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 3px;
+  }
+  .pa-sources a:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+  .pa-disclaimer {
+    margin-top: 1rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+  @media (min-width: 48rem) {
+    .pa-authority {
+      padding: 1.75rem 2rem 1.5rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .cta-line {
+      display: block;
+    }
+  }
+
+  .pa-faq {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .pa-faq {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+    :global(.pa-faq-head) {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+</style>

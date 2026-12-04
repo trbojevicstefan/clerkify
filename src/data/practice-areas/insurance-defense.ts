@@ -17,6 +17,18 @@ export const insuranceDefense: PracticePage = {
     lead: 'Bill reviewers cut entries for block billing, vague narratives and missing codes. The Time Clerk drafts each entry from the email or document behind it, with the UTBMS task and activity code, and you approve it before it reaches the pre-bill.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Insurance defense',
+    title: 'Pre-bill · Delgado v. Tri-County Transit',
+    rows: [
+      { item: 'Review plaintiff’s supplemental production', status: '0.6 · L320 A104', state: 'done' },
+      { item: 'Draft responses to interrogatories', status: '1.4 · L310 A103', state: 'done' },
+      { item: 'Attend deposition of plaintiff', status: '3.5 · L330 A109', state: 'done' },
+      { item: 'Internal conference re status', status: 'Likely questioned', state: 'waiting' },
+      { item: 'Status report to adjuster', status: 'Due Friday · on the list', state: 'staged' },
+    ],
+    note: 'one task per line, coded on the day',
+  },
   leaks: {
     heading: 'Profit is what survives the carrier’s bill review.',
     items: [
@@ -60,7 +72,7 @@ export const insuranceDefense: PracticePage = {
   },
   clerks: {
     heading: 'Four clerks for work billed under guidelines.',
-    lead: 'Each is built into the practice management system your billing runs on. None of them evaluates exposure or reports to a carrier on its own.',
+    lead: 'None of them evaluates exposure or reports to a carrier on its own.',
     items: [
       {
         clerk: 'time',
@@ -68,6 +80,13 @@ export const insuranceDefense: PracticePage = {
         arrives: 'Sent email, calendar events and documents, from the mailboxes on your allow-list.',
         does: 'Splits the work into one task per entry, writes a specific narrative in the timekeeper’s style, sets the tenths and adds the task and activity codes.',
         youApprove: 'Every entry, codes included. Approved entries post to your practice management system once.',
+        runningAt: [{ firm: 'campbell-huber', for: 'time capture' }],
+        vignette: {
+          emailLine: 'Reviewed plaintiff’s supplemental production and sent the adjuster a two-line summary.',
+          highlight: 'Reviewed plaintiff’s supplemental production',
+          tenths: '0.6',
+          codes: 'L320 · A104',
+        },
       },
       {
         clerk: 'billing',
@@ -75,6 +94,16 @@ export const insuranceDefense: PracticePage = {
         arrives: 'The month’s approved entries for each carrier.',
         does: 'Flags entries a reviewer is likely to question, such as a vague narrative, a task that reads as clerical or an internal conference, and reports weekly on time still unreviewed.',
         youApprove: 'What to change. The clerk flags; it does not rewrite an approved entry or adjust its time.',
+        runningAt: [{ firm: 'vanhook-law', for: 'the weekly report of unreviewed time' }],
+        vignette: {
+          vendorLines: [
+            { label: 'Entry', value: 'Internal conference re case status' },
+            { label: 'Time', value: '0.3' },
+            { label: 'Code', value: 'L120 · A105' },
+          ],
+          stampText: 'LIKELY QUESTIONED',
+          exceptionChip: 'FOR YOUR REVIEW',
+        },
       },
       {
         clerk: 'docket',
@@ -82,6 +111,14 @@ export const insuranceDefense: PracticePage = {
         arrives: 'The reporting schedule each carrier set for each file, and the dates already on your matters.',
         does: 'Keeps a list of which report is due to which adjuster, next to the hearing and discovery dates on each file, and puts it in front of you every Monday.',
         youApprove: 'The dates as staged. Writing the report, and deciding what the carrier hears, stay with you.',
+        runningAt: [{ firm: 'dimmich-litigation', for: 'deadline reminders' }],
+        vignette: {
+          noticeTitle: 'Reporting schedule',
+          noticeText: 'Delgado v. Tri-County Transit: status report due to the adjuster on Friday.',
+          highlight: 'Friday',
+          tile: 'FRI · Status report · Delgado',
+          chip: 'ON MONDAY’S LIST',
+        },
       },
       {
         clerk: 'records',
@@ -89,6 +126,12 @@ export const insuranceDefense: PracticePage = {
         arrives: 'Medical records already in the claim file.',
         does: 'Drafts a summary and treatment timeline and files it to the matter.',
         youApprove: 'The summary, before anyone relies on it. It offers no medical opinion.',
+        runningAt: [{ firm: 'dimmich-litigation', for: 'medical record summaries' }],
+        vignette: {
+          stackLabel: 'Medical records · claim file · 480 pages',
+          resultLabel: 'Summary · 2 pages · for review',
+          bars: ['Treatment timeline', 'Providers', 'Open questions'],
+        },
       },
     ],
   },
@@ -116,6 +159,7 @@ export const insuranceDefense: PracticePage = {
     heading: 'At negotiated rates, the lost tenths add up.',
     lead: 'The default is Clio’s average for insurance work, which does not separate defense from other insurance matters. Put in your panel rate.',
     rate: 225,
+    rateFor: 'insurance matters',
     note: 'Default rate: Clio average lawyer rate for insurance matters, October 2026, which does not separate defense work.',
   },
   software: {

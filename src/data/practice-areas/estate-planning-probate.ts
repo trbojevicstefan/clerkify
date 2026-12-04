@@ -17,6 +17,18 @@ export const estatePlanningProbate: PracticePage = {
     lead: 'The Intake Clerk reads the questionnaire, fills the matter and assembles first drafts from your own templates, so every name and asset is typed once. On administration matters, the clerks catch the court dates in your inbox and the small billable tasks that never reach a timesheet.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Estate planning',
+    title: 'Hale family · intake to drafts',
+    rows: [
+      { item: 'Intake questionnaire', status: 'Read · matter filled', state: 'done' },
+      { item: 'Revocable trust', status: 'First draft staged', state: 'approval' },
+      { item: 'Pour-over wills', status: 'First drafts staged', state: 'approval' },
+      { item: 'Powers of attorney', status: 'First drafts staged', state: 'approval' },
+      { item: 'Deed to fund the trust', status: 'Waiting on title', state: 'waiting' },
+    ],
+    note: 'names typed once, spelled once',
+  },
   leaks: {
     heading: 'Names, assets and beneficiaries, typed three times.',
     items: [
@@ -60,7 +72,7 @@ export const estatePlanningProbate: PracticePage = {
   },
   clerks: {
     heading: 'Four clerks for plans and administrations.',
-    lead: 'Each is built into your practice management system and works only from your own templates. None of them designs a plan or advises a family.',
+    lead: 'Each works only from your own templates, and none of them designs a plan or advises a family.',
     items: [
       {
         clerk: 'intake',
@@ -68,6 +80,18 @@ export const estatePlanningProbate: PracticePage = {
         arrives: 'The completed intake questionnaire, by email or upload.',
         does: 'Reads the client, family members, fiduciaries, assets and beneficiaries, fills the matter and assembles first drafts from your own templates.',
         youApprove: 'The matter and every draft. Nothing goes to the family until you have read it.',
+        runningAt: [{ firm: 'vanhook-law', for: 'first drafts from the firm’s own estate documents' }],
+        vignette: {
+          sourceLabel: 'Intake questionnaire, returned',
+          fields: [
+            { label: 'Clients', value: 'E. and R. Hale' },
+            { label: 'Children', value: 'Three, all adults' },
+            { label: 'Successor trustee', value: 'N. Hale' },
+            { label: 'Assets', value: 'Home, brokerage, two IRAs' },
+            { label: 'Plan', value: 'Revocable trust' },
+          ],
+          resultChip: 'First drafts · staged for review',
+        },
       },
       {
         clerk: 'time',
@@ -75,6 +99,12 @@ export const estatePlanningProbate: PracticePage = {
         arrives: 'Your sent email, calls on the calendar and documents worked on in administration matters.',
         does: 'Drafts an entry for each task with the matter, the tenths and a narrative tied to its source, and posts approved entries to Clio or Smokeball.',
         youApprove: 'Each entry. Flat-fee planning matters can be left out entirely.',
+        runningAt: [{ firm: 'vanhook-law', for: 'time capture to Clio' }],
+        vignette: {
+          emailLine: 'Called the bank about the decedent’s checking account; they need the letters before releasing the balance.',
+          highlight: 'Called the bank about the decedent’s checking account',
+          tenths: '0.2',
+        },
       },
       {
         clerk: 'docket',
@@ -82,6 +112,14 @@ export const estatePlanningProbate: PracticePage = {
         arrives: 'Court notices, orders and correspondence in your administration matters.',
         does: 'Reads the dates set for hearings, inventories and accountings and stages them on the matter and the calendar.',
         youApprove: 'Each date. The clerk reads dates from the documents; it does not calculate statutory deadlines.',
+        runningAt: [{ firm: 'vanhook-law', for: 'hearing dates from email' }],
+        vignette: {
+          noticeTitle: 'Order setting hearing',
+          noticeText: 'Hearing on the final accounting is set for March 3 at 10:00 am.',
+          highlight: 'March 3 at 10:00 am',
+          tile: 'MAR 3 · 10:00 am · Accounting',
+          chip: 'NEEDS YOUR CONFIRMATION',
+        },
       },
       {
         clerk: 'file',
@@ -89,6 +127,12 @@ export const estatePlanningProbate: PracticePage = {
         arrives: 'Bank and brokerage statements, deeds, death certificates and beneficiary forms.',
         does: 'Files each one to the right matter under your naming and queues anything unclear.',
         youApprove: 'A document it cannot tie to an estate or a plan. It waits for a person.',
+        runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
+        vignette: {
+          fileName: 'Brokerage_statement_Q3.pdf',
+          folderTab: 'Estate of W. Hale',
+          path: 'Assets / Brokerage',
+        },
       },
     ],
   },
@@ -109,6 +153,7 @@ export const estatePlanningProbate: PracticePage = {
     heading: 'What your administration matters are not billing.',
     lead: 'For hourly probate and trust administration. The default rate is Clio’s average for wills and estates; put in your own.',
     rate: 391,
+    rateFor: 'wills and estates',
     note: 'Default rate: Clio average lawyer rate for wills and estates, October 2026.',
   },
   software: {

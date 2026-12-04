@@ -1,0 +1,180 @@
+---
+/**
+ * Practice hero figure: one sheet in a matter folder (the folder tab is the
+ * practice name), listing what the clerks did on a single file, each line with
+ * its state, and one margin note. Illustration: names and matters are invented.
+ *
+ *   <PracticeFile file={page.heroFile} />
+ */
+import Folder from '../marks/Folder.astro';
+import MarginNote from '../marks/MarginNote.astro';
+import { standardLines } from '../../data/site';
+import type { HeroFile } from '../../data/practice-areas';
+
+interface Props {
+  file: HeroFile;
+  class?: string;
+}
+
+const { file, class: className } = Astro.props;
+const stateLabel: Record<HeroFile['rows'][number]['state'], string> = {
+  done: 'Done',
+  staged: 'Staged for confirmation',
+  approval: 'Waiting for your approval',
+  waiting: 'Waiting',
+};
+// Scenes with several matters say "matters" (COMPONENTS.md section 7).
+const caption = standardLines.illustration.replace('Names and matter are', 'Names and matters are');
+---
+
+<figure class:list={['pf', className]}>
+  <div class="pf-stage">
+    <Folder tab={file.tab} reveal>
+      <div class="pf-sheet">
+        <p class="pf-title">{file.title}</p>
+        <ol class="pf-rows" data-reveal-group data-reveal-stagger="90">
+          {
+            file.rows.map((r) => (
+              <li class:list={['pf-row', `is-${r.state}`]} data-reveal>
+                <span class="pf-mark" aria-hidden="true">
+                  {r.state === 'done' && (
+                    <svg viewBox="0 0 16 16" width="14" height="14">
+                      <path d="M3.5 8.5l3 3 6-7" />
+                    </svg>
+                  )}
+                </span>
+                <span class="pf-item">{r.item}</span>
+                <span class="pf-status">
+                  <span class="sr-only">{stateLabel[r.state]}: </span>
+                  {r.status}
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </Folder>
+    <div class="pf-note">
+      <MarginNote text={file.note} arrow="up" rotate={-2} delay={700} />
+    </div>
+  </div>
+  <figcaption class="pf-cap">{caption}</figcaption>
+</figure>
+
+<style>
+  .pf {
+    width: 100%;
+    max-width: 34rem;
+  }
+  .pf-sheet {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lift);
+    padding: 1rem 1rem 0.5rem;
+  }
+  .pf-title {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.71875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .pf-row {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+    align-items: baseline;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .pf-row:last-child {
+    border-bottom: 0;
+  }
+  .pf-mark {
+    grid-row: span 2;
+    align-self: start;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: 0.25rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  .pf-mark svg path {
+    fill: none;
+    stroke: var(--color-green-600);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .is-staged .pf-mark {
+    border-radius: 3px;
+    border: 1.5px dashed var(--color-ink-3);
+  }
+  .is-approval .pf-mark {
+    background: var(--color-pad-400);
+    box-shadow: 0 0 0 3px var(--color-pad-200);
+  }
+  .is-waiting .pf-mark {
+    border: 1.5px solid var(--color-ink-4);
+  }
+  .pf-item {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+  .pf-status {
+    grid-column: 2;
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+  .is-done .pf-status {
+    color: var(--color-green-700);
+  }
+  .is-approval .pf-status {
+    color: var(--color-pad-700);
+    background: var(--color-pad-200);
+    padding: 0 0.375rem;
+    border-radius: var(--radius-xs);
+  }
+  .pf-note {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.25rem;
+    padding-right: 1.5rem;
+    min-height: 5.5rem;
+  }
+  .pf-cap {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-ink-3);
+  }
+
+  /* Wider: item and status on one line */
+  @media (min-width: 30rem) {
+    .pf-sheet {
+      padding: 1.125rem 1.25rem 0.5rem;
+    }
+    .pf-row {
+      grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    }
+    .pf-mark {
+      grid-row: auto;
+    }
+    .pf-status {
+      grid-column: 3;
+      justify-self: end;
+      text-align: right;
+      padding-left: 1rem;
+    }
+  }
+</style>

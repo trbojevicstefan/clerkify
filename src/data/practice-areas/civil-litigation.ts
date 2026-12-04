@@ -17,6 +17,18 @@ export const civilLitigation: PracticePage = {
     lead: 'A litigator’s day goes out as email: to opposing counsel, the client, the expert, the court reporter. The Time Clerk turns that mail into one entry per task on the right matter, and posts it to Smokeball or Clio once you approve it.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Civil litigation',
+    title: 'Approval queue · Wed 8:15 am',
+    rows: [
+      { item: 'Brandt v. Halvorsen Supply', status: '0.1 · L330 A107', state: 'approval' },
+      { item: 'Okafor v. Lakeshore Builders', status: '0.8 · L310 A103', state: 'approval' },
+      { item: 'Okafor v. Lakeshore Builders', status: '0.1 · internal · bill or drop', state: 'waiting' },
+      { item: 'Pell Industries v. Ruiz', status: '0.2 · L160 A106', state: 'approval' },
+      { item: 'Brandt v. Halvorsen Supply', status: '0.6 · L350 A104', state: 'approval' },
+    ],
+    note: 'yesterday’s sent mail, matter by matter',
+  },
   leaks: {
     heading: 'Many matters, one inbox, time rebuilt on Friday.',
     items: [
@@ -118,7 +130,7 @@ export const civilLitigation: PracticePage = {
   },
   clerks: {
     heading: 'Four clerks across a litigation docket.',
-    lead: 'Each is built into Smokeball, Clio or the system you run. None of them decides what is filed, served or argued.',
+    lead: 'None of them decides what is filed, served or argued.',
     items: [
       {
         clerk: 'time',
@@ -126,6 +138,13 @@ export const civilLitigation: PracticePage = {
         arrives: 'Each timekeeper’s sent mail, calendar and document activity, from the mailboxes on your allow-list.',
         does: 'Matches each piece of work to its matter, writes one task per entry in your style, sets the tenths and the codes, and holds anything it is unsure of for you.',
         youApprove: 'Every entry, each morning. Approved entries post once; a source ID ties each one to its message.',
+        runningAt: [{ firm: 'campbell-huber', for: 'time capture' }, { firm: 'vanhook-law', for: 'time capture' }],
+        vignette: {
+          emailLine: 'Revised the interrogatory responses; draft attached for your review before we serve.',
+          highlight: 'Revised the interrogatory responses',
+          tenths: '0.8',
+          codes: 'L310 · A103',
+        },
       },
       {
         clerk: 'file',
@@ -133,6 +152,15 @@ export const civilLitigation: PracticePage = {
         arrives: 'Productions, discovery responses, deposition notices and letters from the other side.',
         does: 'Files each to the right matter under your naming and queues anything unclear for a person.',
         youApprove: 'Whatever it could not tie to a matter, from a short queue.',
+        runningAt: [
+          { firm: 'vanhook-law', for: 'email and attachment filing' },
+          { firm: 'campbell-huber', for: 'invoice filing' },
+        ],
+        vignette: {
+          fileName: 'Def_production_vol3.pdf',
+          folderTab: 'Brandt v. Halvorsen Supply',
+          path: 'Discovery / Defendant productions / Vol. 3',
+        },
       },
       {
         clerk: 'docket',
@@ -140,6 +168,17 @@ export const civilLitigation: PracticePage = {
         arrives: 'Scheduling orders, amended orders, notices and emails that set or move a date.',
         does: 'Reads the dates and stages them on the matter and the calendar, with reminders across every open matter.',
         youApprove: 'Every date. The clerk reads dates the court and the parties set; it does not compute deadlines under the rules.',
+        runningAt: [
+          { firm: 'vanhook-law', for: 'hearing dates from email' },
+          { firm: 'dimmich-litigation', for: 'deadline reminders' },
+        ],
+        vignette: {
+          noticeTitle: 'Amended scheduling order',
+          noticeText: 'Expert disclosures are due April 2; the discovery cutoff moves to May 28.',
+          highlight: 'May 28',
+          tile: 'MAY 28 · Discovery cutoff',
+          chip: 'NEEDS YOUR CONFIRMATION',
+        },
       },
       {
         clerk: 'billing',
@@ -147,6 +186,16 @@ export const civilLitigation: PracticePage = {
         arrives: 'Court reporter, process server and other vendor invoices in your invoices mailbox.',
         does: 'Reads the vendor, amount, cause number and parties, matches the invoice to the matter, stamps your file number on it and files it.',
         youApprove: 'The short list it could not match.',
+        runningAt: [{ firm: 'campbell-huber', for: 'vendor invoice intake' }],
+        vignette: {
+          vendorLines: [
+            { label: 'Vendor', value: 'Court reporting service' },
+            { label: 'Amount', value: '$1,140.50' },
+            { label: 'Caption', value: 'Brandt v. Halvorsen Supply' },
+          ],
+          stampText: 'FILE NO. 26-0188',
+          exceptionChip: 'NO MATCH · NEEDS A PERSON',
+        },
       },
     ],
   },
@@ -163,6 +212,7 @@ export const civilLitigation: PracticePage = {
     heading: 'Put your own sent folder into numbers.',
     lead: 'Timekeepers, your rate and the minutes a day of email work that never reach a timesheet. The default rate is Clio’s average for civil litigation.',
     rate: 368,
+    rateFor: 'civil litigation',
     note: 'Default rate: Clio average lawyer rate for civil litigation, October 2026.',
   },
   software: {

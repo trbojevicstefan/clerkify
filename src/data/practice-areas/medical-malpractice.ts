@@ -17,6 +17,18 @@ export const medicalMalpractice: PracticePage = {
     lead: 'Campbell Huber, PLLC defends malpractice cases in Texas and works out of Outlook. The Time Clerk read two days of its real email, proposed 94 entries, and posted nothing to Smokeball until an attorney approved it.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Medical malpractice',
+    title: 'Invoices mailbox · this week',
+    rows: [
+      { item: 'Expert invoice, cause 2026-CV-0412', status: 'Matched · file no. stamped', state: 'done' },
+      { item: 'Court reporter invoice', status: 'Matched · filed', state: 'done' },
+      { item: 'Record retrieval invoice', status: 'No match · needs a person', state: 'waiting' },
+      { item: 'Email to expert re disclosure', status: '0.3 · for approval', state: 'approval' },
+      { item: 'Records production, 3 providers', status: 'Filed to the matter', state: 'done' },
+    ],
+    note: 'the invoice never showed our file number',
+  },
   leaks: {
     heading: 'The work happens in Outlook. The time entry happens later, if at all.',
     items: [
@@ -54,7 +66,7 @@ export const medicalMalpractice: PracticePage = {
   },
   clerks: {
     heading: 'Four clerks for a defense file. Three run at Campbell Huber today.',
-    lead: 'Each is built into Smokeball and Outlook, where your attorneys already work. None of them has a view on the standard of care.',
+    lead: 'Each works in Smokeball and Outlook, and none of them has a view on the standard of care.',
     items: [
       {
         clerk: 'time',
@@ -62,6 +74,13 @@ export const medicalMalpractice: PracticePage = {
         arrives: 'Sent email, calendar events and documents, only from the mailboxes on your allow-list.',
         does: 'Picks the matter, writes one task per entry in the timekeeper’s style, sets the tenths and adds the UTBMS task and activity codes your carrier or health system client requires.',
         youApprove: 'Every entry, in a review portal with a login per attorney. Approve, edit or drop; approved entries post to Smokeball once.',
+        runningAt: [{ firm: 'campbell-huber', for: 'time capture' }],
+        vignette: {
+          emailLine: 'Reviewed the expert’s revised disclosure; two changes to the opinions section, redline attached.',
+          highlight: 'Reviewed the expert’s revised disclosure',
+          tenths: '0.4',
+          codes: 'L340 · A104',
+        },
       },
       {
         clerk: 'billing',
@@ -69,6 +88,16 @@ export const medicalMalpractice: PracticePage = {
         arrives: 'Invoices from experts, court reporters, record retrieval services and other vendors, in the invoices mailbox.',
         does: 'Reads the vendor, amount, cause number and parties from the PDF, matches the invoice to the matter, stamps your file number on it and files it.',
         youApprove: 'Only the invoices it could not match. They wait in an exception queue.',
+        runningAt: [{ firm: 'campbell-huber', for: 'vendor invoice intake' }],
+        vignette: {
+          vendorLines: [
+            { label: 'Vendor', value: 'Expert witness invoice' },
+            { label: 'Amount', value: '$4,200.00' },
+            { label: 'Cause No.', value: '2026-CV-0412' },
+          ],
+          stampText: 'FILE NO. 26-118',
+          exceptionChip: 'NO MATCH · NEEDS A PERSON',
+        },
       },
       {
         clerk: 'records',
@@ -76,6 +105,12 @@ export const medicalMalpractice: PracticePage = {
         arrives: 'Medical records already filed to the matter.',
         does: 'Drafts a summary and treatment timeline from them and files it to the matter.',
         youApprove: 'The summary. It says what the chart records, never whether the care met the standard.',
+        runningAt: [{ firm: 'dimmich-litigation', for: 'medical record summaries' }],
+        vignette: {
+          stackLabel: 'Medical records · 3 providers · 940 pages',
+          resultLabel: 'Summary · 3 pages · for review',
+          bars: ['Treatment timeline', 'Providers', 'Open questions'],
+        },
       },
       {
         clerk: 'file',
@@ -83,6 +118,15 @@ export const medicalMalpractice: PracticePage = {
         arrives: 'Disclosures, reports, records productions and correspondence from experts, the court and the other side.',
         does: 'Works out the matter, names each document the way your firm does and files it.',
         youApprove: 'Anything it is unsure of. It is held in a short queue for a person.',
+        runningAt: [
+          { firm: 'campbell-huber', for: 'invoice filing' },
+          { firm: 'vanhook-law', for: 'email and attachment filing' },
+        ],
+        vignette: {
+          fileName: 'Plaintiff_expert_disclosure.pdf',
+          folderTab: 'Hargrove v. Mercy Regional',
+          path: 'Expert disclosures / 2026-12-01',
+        },
       },
     ],
   },
@@ -103,6 +147,7 @@ export const medicalMalpractice: PracticePage = {
     heading: 'Put your own numbers to the same test.',
     lead: 'The default is Clio’s average rate for medical malpractice. Change it to the rate your carrier or health system client pays.',
     rate: 266,
+    rateFor: 'medical malpractice',
     note: 'Default rate: Clio average lawyer rate for medical malpractice, October 2026.',
   },
   software: {

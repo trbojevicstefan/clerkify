@@ -17,6 +17,18 @@ export const criminalDefense: PracticePage = {
     lead: 'The Docket Clerk reads every e-filing notice and court email, stages the setting on the matter and your calendar, and flags resets and conflicts for you to confirm. On a flat fee, every hour spent digging dates out of notices is paid for out of the fee; the clerk takes those hours off your desk.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Criminal defense',
+    title: 'Settings · week of Dec 7',
+    rows: [
+      { item: 'State v. Pruitt, pretrial', status: 'Reset to Jan 12 · confirm', state: 'staged' },
+      { item: 'State v. Ames, arraignment', status: 'Thu 9:00 am · confirmed', state: 'done' },
+      { item: 'State v. Ortega, production 2', status: 'Filed and indexed', state: 'done' },
+      { item: 'State v. Lyle, two settings', status: 'Conflict at 9:00 am', state: 'waiting' },
+      { item: 'Note to the Pruitt family', status: 'Drafted for approval', state: 'approval' },
+    ],
+    note: 'the reset came in at 4:52 pm',
+  },
   leaks: {
     heading: 'Many courts, many resets, one calendar.',
     items: [
@@ -66,7 +78,7 @@ export const criminalDefense: PracticePage = {
   },
   clerks: {
     heading: 'Three clerks for a practice that lives in court.',
-    lead: 'Each is built into the system you run and reads the courts the way you do, through the notices they send. None of them talks to a prosecutor, a court or a client on its own.',
+    lead: 'Each reads the courts the way you do, through the notices they send, and none of them talks to a prosecutor, a court or a client on its own.',
     items: [
       {
         clerk: 'docket',
@@ -74,6 +86,17 @@ export const criminalDefense: PracticePage = {
         arrives: 'E-filing notices and court emails, from every court you appear in.',
         does: 'Reads the setting, stages it on the matter and the calendar, shows a reset beside the date it replaces and flags a conflict with another setting. It drafts a short note to the client or family about the new date.',
         youApprove: 'Every date, and every note before a person sends it.',
+        runningAt: [
+          { firm: 'vanhook-law', for: 'hearing dates from email' },
+          { firm: 'spencer-law', for: 'dates on the matter and calendar' },
+        ],
+        vignette: {
+          noticeTitle: 'Notice of reset',
+          noticeText: 'State v. Pruitt: pretrial conference reset from December 8 to January 12 at 9:00 am, Courtroom 5.',
+          highlight: 'January 12 at 9:00 am',
+          tile: 'JAN 12 · 9:00 am · Pretrial',
+          chip: 'RESET · CONFIRM',
+        },
       },
       {
         clerk: 'file',
@@ -81,6 +104,12 @@ export const criminalDefense: PracticePage = {
         arrives: 'Discovery productions from the prosecution, and the letters and links that come with them.',
         does: 'Files each production to the matter under your naming and keeps an index of what arrived and when.',
         youApprove: 'A production it cannot tie to a case. Reviewing the discovery stays with you.',
+        runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
+        vignette: {
+          fileName: 'Discovery_production_02.zip',
+          folderTab: 'State v. Pruitt',
+          path: 'Discovery / Production 2',
+        },
       },
       {
         clerk: 'intake',
@@ -88,6 +117,18 @@ export const criminalDefense: PracticePage = {
         arrives: 'The engagement and the charging document for a new client.',
         does: 'Opens the matter and fills the client, case number, court and charges from the document, then stages the first setting on the calendar.',
         youApprove: 'The matter as opened, and the first date.',
+        runningAt: [{ firm: 'spencer-law', for: 'matter intake, in real estate' }],
+        vignette: {
+          sourceLabel: 'Charging document',
+          fields: [
+            { label: 'Client', value: 'D. Pruitt' },
+            { label: 'Case number', value: '26-CR-1043' },
+            { label: 'Court', value: 'County court, Div. 3' },
+            { label: 'Counts', value: 'Two' },
+            { label: 'First setting', value: 'Arraignment, Dec 8' },
+          ],
+          resultChip: 'Matter opened · first date staged',
+        },
       },
     ],
   },
@@ -104,6 +145,7 @@ export const criminalDefense: PracticePage = {
     heading: 'On a flat fee, admin hours come out of the fee.',
     lead: 'Put in your new matters a month and the minutes each one spends on notices, resets, discovery filing and opening the file. The figure is time handed back, not money billed.',
     rate: 219,
+    rateFor: 'criminal matters',
     note: 'Default value of an hour: Clio average lawyer rate for criminal matters, October 2026.',
     example: {
       matters: 20,

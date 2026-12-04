@@ -4,7 +4,8 @@
  * `practiceAreas`; the check at the bottom keeps the two in step.
  */
 import { practiceAreas } from '../site';
-import type { PracticePage, PracticeSlug, SectionId } from './types';
+import { faqs } from '../faq';
+import type { FaqEntry, PracticePage, PracticeSlug, SectionId } from './types';
 import { realEstateLaw } from './real-estate-law';
 import { personalInjury } from './personal-injury';
 import { medicalMalpractice } from './medical-malpractice';
@@ -44,8 +45,8 @@ export function practicePage(slug: string): PracticePage {
 /** Section order when a page sets no `sectionOrder`. `one-day` renders only when `dayInMail` is set. */
 export const defaultSectionOrder: SectionId[] = [
   'where-the-week-goes',
-  'one-day',
   'your-week',
+  'one-day',
   'clerks',
   'proof',
   'calculator',
@@ -68,8 +69,29 @@ export const sectionEyebrows: Record<SectionId, string> = {
   calculator: 'Your numbers',
   software: 'Your software',
   control: 'Control',
-  questions: 'Asked and answered',
+  questions: 'Questions',
 };
+
+/** Ends the clerks section lead on every page (render after `clerks.lead`). */
+export const clerksLeadTail = 'Each clerk is built to order. Where one of our client firms already runs it, we say so.';
+
+/** The bank's cost answer, appended last to every practice FAQ (verbatim from CONTENT.md section 13). */
+const costBank = faqs(['cost'])[0]!;
+export const costFaq: FaqEntry = {
+  question: costBank.q,
+  objection: 'Objection: you have not said what any of this costs.',
+  answer: costBank.a,
+};
+
+/** Practice FAQ plus the cost item, in display order. */
+export function faqItems(page: PracticePage): FaqEntry[] {
+  return [...page.faq, costFaq];
+}
+
+/** Calculator card title (the only question allowed in a heading). */
+export function calculatorTitle(page: PracticePage): string {
+  return page.calculator.mode === 'capacity' ? 'What would your week give back?' : 'What is your inbox hiding?';
+}
 
 /** H2 of the FAQ section (DESIGN-V2 section 6.9). */
 export const faqHeading = 'Asked and answered.';

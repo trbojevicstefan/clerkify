@@ -17,6 +17,19 @@ export const realEstateLaw: PracticePage = {
     lead: 'The Intake Clerk reads the contract in the realtor’s email, opens the matter and stages the key dates letter for your approval. When the closing moves, the clerk stages the new date on the matter and the calendar for you to confirm.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Real estate',
+    title: 'Closing file · 1428 W. Elm St., Unit 3',
+    rows: [
+      { item: 'Contract from the realtor', status: 'Read · matter opened', state: 'done' },
+      { item: 'Attorney review ends', status: 'Dec 14 · staged', state: 'staged' },
+      { item: 'Financing contingency', status: 'Jan 8 · staged', state: 'staged' },
+      { item: 'Title commitment', status: 'Filed', state: 'done' },
+      { item: 'Payoff letter', status: 'Outstanding', state: 'waiting' },
+      { item: 'Key dates letter', status: 'For your approval', state: 'approval' },
+    ],
+    note: 'typed once, from the contract',
+  },
   leaks: {
     heading: 'The same contract, typed into the matter, the letter and the calendar.',
     items: [
@@ -63,7 +76,7 @@ export const realEstateLaw: PracticePage = {
   },
   clerks: {
     heading: 'Four clerks, one closing file.',
-    lead: 'Each is built into the practice management system you run and does one job your office does by hand today. Spencer Law started with intake.',
+    lead: 'Each does one job your office does by hand today, and Spencer Law started with intake.',
     items: [
       {
         clerk: 'intake',
@@ -71,6 +84,18 @@ export const realEstateLaw: PracticePage = {
         arrives: 'The realtor’s email with the signed contract attached.',
         does: 'Reads the parties, property address, PIN, agents, attorney contacts, acceptance and closing dates, earnest money and title company. Opens the matter, fills the fields and generates the key dates letter from your own template.',
         youApprove: 'The matter as filled, and the key dates letter before it goes to anyone.',
+        runningAt: [{ firm: 'spencer-law', for: 'contract intake' }],
+        vignette: {
+          sourceLabel: 'Contract from the realtor’s email',
+          fields: [
+            { label: 'Buyer', value: 'J. and A. Brennan' },
+            { label: 'Seller', value: 'P. Grady' },
+            { label: 'Property', value: '1428 W. Elm St., Unit 3' },
+            { label: 'Closing date', value: 'January 15, 2027' },
+            { label: 'Earnest money', value: '$10,000' },
+          ],
+          resultChip: 'Key dates letter · staged for approval',
+        },
       },
       {
         clerk: 'docket',
@@ -78,6 +103,14 @@ export const realEstateLaw: PracticePage = {
         arrives: 'The contract, then every amendment, extension and email that moves a date.',
         does: 'Keeps attorney review, condo review, the financing contingency and closing as explicit dates on the matter and the calendar. When a document changes one, it stages the new date and lists the other dates on the file beside it.',
         youApprove: 'Each date. The clerk reads dates from the documents; what a change means under the contract is your call.',
+        runningAt: [{ firm: 'spencer-law', for: 'closing dates on the matter and calendar' }],
+        vignette: {
+          noticeTitle: 'Amendment to contract',
+          noticeText: 'The closing date is changed to January 22, 2027. All other terms remain the same.',
+          highlight: 'January 22, 2027',
+          tile: 'JAN 22 · Closing · moved',
+          chip: 'NEEDS YOUR CONFIRMATION',
+        },
       },
       {
         clerk: 'file',
@@ -85,6 +118,12 @@ export const realEstateLaw: PracticePage = {
         arrives: 'The title commitment, survey, payoff letters and association documents, from the lender, the title company and the other side.',
         does: 'Files each document to the matter under your naming and keeps a running list of what each file is still waiting for.',
         youApprove: 'A document it cannot tie to a file. It waits in a short queue instead of being guessed.',
+        runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
+        vignette: {
+          fileName: 'Title_commitment_Brennan.pdf',
+          folderTab: '1428 W. Elm St., Unit 3',
+          path: 'Title / 2026-12-04',
+        },
       },
       {
         clerk: 'records',
@@ -92,6 +131,12 @@ export const realEstateLaw: PracticePage = {
         arrives: 'A parcel to search on a county land record portal.',
         does: 'Runs the search on the portal screen the way your paralegal does, taught from a recording of how your office runs it, and files the results to the matter.',
         youApprove: 'The results. Reading title and curing what is wrong stays with you.',
+        runningAt: [{ firm: 'vanhook-law', for: 'county title searches' }],
+        vignette: {
+          stackLabel: 'County land records · parcel search',
+          resultLabel: 'Search results · filed for review',
+          bars: ['Owner of record', 'Recorded documents', 'Open items'],
+        },
       },
     ],
   },
@@ -108,6 +153,7 @@ export const realEstateLaw: PracticePage = {
     heading: 'Count files per paralegal, not hours billed.',
     lead: 'On a flat fee per closing, the gain is the typing and chasing that no longer lands on your staff. Put in your own closings a month and the minutes each one takes.',
     rate: 399,
+    rateFor: 'real estate',
     note: 'Default value of an hour: Clio average lawyer rate for real estate, October 2026.',
     example: {
       matters: 25,

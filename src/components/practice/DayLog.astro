@@ -1,0 +1,203 @@
+---
+/**
+ * One illustrative day of sent mail and the entries the clerk drafted from it
+ * (civil litigation). A table on wide screens, a list of slips on phones.
+ * Invented names and matters; the caption says so.
+ */
+import type { DayInMail } from '../../data/practice-areas';
+
+interface Props {
+  day: DayInMail;
+  class?: string;
+}
+
+const { day, class: className } = Astro.props;
+---
+
+<figure class:list={['dl', className]}>
+  <div class="dl-sheet">
+    <table class="dl-table">
+      <caption class="sr-only">{day.heading}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Sent</th>
+          <th scope="col">Message</th>
+          <th scope="col">Proposed entry</th>
+          <th scope="col" class="dl-num">Hrs</th>
+          <th scope="col">UTBMS</th>
+        </tr>
+      </thead>
+      <tbody data-reveal-group data-reveal-stagger="90">
+        {
+          day.rows.map((r) => (
+            <tr class:list={['dl-row', r.flag && 'is-flag']} data-reveal>
+              <td class="dl-time">{r.time}</td>
+              <td class="dl-source">{r.source}</td>
+              <td class="dl-entry">
+                <span class="dl-matter">{r.matter}</span>
+                <span class="dl-narr">{r.narrative}</span>
+                {r.flag && <span class="dl-flag">{r.flag}</span>}
+              </td>
+              <td class="dl-num dl-hours">{r.hours}</td>
+              <td class="dl-code">
+                <span>{r.code}</span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <figcaption class="dl-cap">{day.caption}</figcaption>
+</figure>
+
+<style>
+  .dl-sheet {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 0.5rem 1rem;
+  }
+  .dl-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead {
+    display: none;
+  }
+  .dl-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .dl-row:last-child {
+    border-bottom: 0;
+  }
+  .dl-time {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  .dl-source {
+    font-size: 0.875rem;
+    color: var(--color-ink-3);
+  }
+  .dl-hours {
+    grid-row: 1;
+    grid-column: 3;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+  }
+  .dl-entry {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.125rem;
+  }
+  .dl-matter {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-manila-700);
+  }
+  .dl-narr {
+    font-size: 0.96875rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  .dl-flag {
+    justify-self: start;
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    color: var(--color-pad-700);
+    background: var(--color-pad-200);
+    padding: 0.0625rem 0.375rem;
+    border-radius: var(--radius-xs);
+  }
+  .dl-code {
+    grid-column: 1 / -1;
+  }
+  .dl-code span {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-green-800);
+    background: var(--color-green-50);
+    border: 1px solid var(--color-green-200);
+    border-radius: var(--radius-xs);
+    padding: 0 0.375rem;
+    white-space: nowrap;
+  }
+  .dl-cap {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+
+  @media (min-width: 64rem) {
+    .dl-sheet {
+      padding: 0.5rem 1.5rem 0.25rem;
+    }
+    thead {
+      display: table-header-group;
+    }
+    th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-ink-3);
+      padding: 0.875rem 0.75rem 0.75rem;
+      border-bottom: 1px solid var(--color-rule-2);
+    }
+    .dl-row {
+      display: table-row;
+    }
+    td {
+      vertical-align: top;
+      padding: 0.875rem 0.75rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .dl-row:last-child td {
+      border-bottom: 0;
+    }
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
+    }
+    .dl-time {
+      width: 5.5rem;
+      padding-top: 1.0625rem;
+    }
+    .dl-source {
+      width: 26%;
+      padding-top: 1rem;
+    }
+    .dl-num {
+      text-align: right;
+    }
+    .dl-hours {
+      width: 3.5rem;
+      padding-top: 0.75rem;
+    }
+    .dl-code {
+      width: 7.5rem;
+      padding-top: 0.9375rem;
+    }
+  }
+</style>

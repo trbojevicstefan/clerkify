@@ -17,6 +17,18 @@ export const personalInjury: PracticePage = {
     lead: 'The Records Clerk logs every request to every provider, drafts the follow-ups for your approval and files what comes back to the case. Your case managers start from a summary instead of page one of six hundred, and the file is ready for the demand sooner.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Personal injury',
+    title: 'Request log · Alvarez v. Dunmore Freight',
+    rows: [
+      { item: 'Emergency department records', status: 'Received · filed', state: 'done' },
+      { item: 'Orthopedic clinic records', status: 'Follow-up drafted', state: 'approval' },
+      { item: 'Physical therapy bills', status: 'Logged to the case', state: 'done' },
+      { item: 'Imaging center records', status: 'Late · second follow-up', state: 'waiting' },
+      { item: 'Summary and timeline', status: 'Drafted for review', state: 'approval' },
+    ],
+    note: 'every request, every follow-up, one log',
+  },
   leaks: {
     heading: 'You are paid when the case resolves. It waits on records.',
     items: [
@@ -66,7 +78,7 @@ export const personalInjury: PracticePage = {
   },
   clerks: {
     heading: 'Four clerks between sign-up and the demand.',
-    lead: 'Each is built into the case management system you run. None of them values a case, writes a demand or talks to an adjuster.',
+    lead: 'None of them values a case, writes a demand or talks to an adjuster.',
     items: [
       {
         clerk: 'records',
@@ -74,6 +86,12 @@ export const personalInjury: PracticePage = {
         arrives: 'Records and bills from each provider, by fax, portal download or email, against the requests on the case.',
         does: 'Logs every request and what came back, drafts the follow-up when a provider is late, files the records to the case and drafts a summary and treatment timeline from them.',
         youApprove: 'Each follow-up before it goes to a provider, and the summary before anyone relies on it.',
+        runningAt: [{ firm: 'dimmich-litigation', for: 'medical record summaries' }],
+        vignette: {
+          stackLabel: 'Records and bills · 4 providers · 612 pages',
+          resultLabel: 'Summary · 2 pages · for review',
+          bars: ['Treatment timeline', 'Providers', 'Bills logged'],
+        },
       },
       {
         clerk: 'file',
@@ -81,6 +99,12 @@ export const personalInjury: PracticePage = {
         arrives: 'Faxes, client uploads, insurer letters and attachments, all day long.',
         does: 'Works out which case each one belongs to, names it the way your office names files and files it. Medical bills and lien letters are logged to the case as they arrive.',
         youApprove: 'A page it cannot match to a client. It waits in a short queue for a case manager.',
+        runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
+        vignette: {
+          fileName: 'Fax_orthopedic_clinic.pdf',
+          folderTab: 'Alvarez v. Dunmore Freight',
+          path: 'Medical records / Orthopedic clinic',
+        },
       },
       {
         clerk: 'intake',
@@ -88,6 +112,18 @@ export const personalInjury: PracticePage = {
         arrives: 'The signed intake: client, incident, insurers and the providers seen so far.',
         does: 'Opens the case, fills the fields and stages the letters of representation and the first records requests from your own templates.',
         youApprove: 'Each letter and request before it is sent.',
+        runningAt: [{ firm: 'spencer-law', for: 'matter intake, in real estate' }],
+        vignette: {
+          sourceLabel: 'Signed intake form',
+          fields: [
+            { label: 'Client', value: 'R. Alvarez' },
+            { label: 'Incident', value: 'Oct 3, 2026 · rear-end collision' },
+            { label: 'Insurer', value: 'Adverse carrier, claim 44-1187' },
+            { label: 'Providers', value: 'ER, orthopedic clinic, PT' },
+            { label: 'Referred by', value: 'Former client' },
+          ],
+          resultChip: 'Letters of representation · staged for approval',
+        },
       },
       {
         clerk: 'docket',
@@ -95,6 +131,14 @@ export const personalInjury: PracticePage = {
         arrives: 'Activity on every open case, and the dates your attorneys entered on each matter.',
         does: 'Lists the files with no activity in sixty days every Monday, drafts a status update for each of those clients, and reminds on the dates already on the matter, including the limitation date your attorney entered.',
         youApprove: 'Every status update before a person sends it. The clerk does not calculate a limitation date; it reminds on the one you set.',
+        runningAt: [{ firm: 'dimmich-litigation', for: 'deadline reminders' }],
+        vignette: {
+          noticeTitle: 'Stalled files · Monday',
+          noticeText: 'Alvarez v. Dunmore Freight: no activity in 61 days. Last entry: request to the imaging center.',
+          highlight: 'no activity in 61 days',
+          tile: 'MON · Status update · Alvarez',
+          chip: 'DRAFT FOR APPROVAL',
+        },
       },
     ],
   },
@@ -102,7 +146,7 @@ export const personalInjury: PracticePage = {
     heading: 'The same records, from the other side of the case.',
     firmSlugs: ['dimmich-litigation'],
     intro:
-      'Dimmich Litigation is a railroad defense and FELA firm in Indianapolis, not a plaintiff’s firm. Its clerk produces medical record summaries from records already stored in Smokeball, and those summaries replaced the paid outside service the firm used before. They are the same records you request.',
+      'Dimmich Litigation is a railroad defense and FELA firm in Indianapolis, not a plaintiff’s firm. Its clerk produces medical record summaries from records already stored in Smokeball, replacing a paid outside summary service that cost several hundred dollars a month. They are the same records you request.',
     exhibits: [],
     quote: 'dimmich',
   },
@@ -111,6 +155,7 @@ export const personalInjury: PracticePage = {
     heading: 'Your fee is contingent. Your staff’s hours are not.',
     lead: 'Put in your new cases a month and the minutes each one spends on requests, follow-ups, filing and bill logging. The result is time handed back to your team, not money billed.',
     rate: 324,
+    rateFor: 'personal injury',
     note: 'Default value of an hour: Clio average lawyer rate for personal injury, October 2026, used to value time, not as your fee basis.',
     example: {
       matters: 15,

@@ -17,6 +17,19 @@ export const familyLaw: PracticePage = {
     lead: 'Family clients write at all hours and read every line of the bill. The Time Clerk turns each reply into an entry tied to the message it came from, so you approve it the next morning and can explain it six weeks later.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Family law',
+    title: 'Ferris dissolution · this week',
+    rows: [
+      { item: 'Reply to client, Tue 9:14 pm', status: '0.3 · for approval', state: 'approval' },
+      { item: 'Bank statements, 12 months', status: '9 of 12 in', state: 'waiting' },
+      { item: 'Pay stubs', status: 'Filed', state: 'done' },
+      { item: 'Retirement statement', status: 'Reminder drafted', state: 'approval' },
+      { item: 'Temporary orders hearing', status: 'Feb 9 · staged', state: 'staged' },
+      { item: 'Retainer balance', status: 'Low · you decide', state: 'waiting' },
+    ],
+    note: 'answered at 9:14 pm, logged by morning',
+  },
   leaks: {
     heading: 'Answered at night, forgotten by morning, questioned on the invoice.',
     items: [
@@ -60,7 +73,7 @@ export const familyLaw: PracticePage = {
   },
   clerks: {
     heading: 'Four clerks for a caseload that never stops writing.',
-    lead: 'Each is built into Clio, Smokeball or the system you run. Nothing reaches a client, the court or the other side without you.',
+    lead: 'Nothing reaches a client, the court or the other side without you.',
     items: [
       {
         clerk: 'time',
@@ -68,6 +81,12 @@ export const familyLaw: PracticePage = {
         arrives: 'Your sent email, calendar events and the documents you worked on, including replies sent from your phone at night.',
         does: 'Picks the matter, writes a narrative a client can read, sets the tenths and attaches the message the entry came from.',
         youApprove: 'Each entry, the next morning: approve, edit or drop. A courtesy reply you choose not to bill stays off the bill.',
+        runningAt: [{ firm: 'campbell-huber', for: 'time capture' }, { firm: 'vanhook-law', for: 'time capture' }],
+        vignette: {
+          emailLine: 'Yes, the temporary order covers the holiday schedule. Section 4, second paragraph.',
+          highlight: 'the temporary order covers the holiday schedule',
+          tenths: '0.3',
+        },
       },
       {
         clerk: 'file',
@@ -75,6 +94,12 @@ export const familyLaw: PracticePage = {
         arrives: 'Statements, pay stubs, tax returns and whatever else the client sends, in whatever order it comes.',
         does: 'Files each document to the matter under your naming and keeps your disclosure checklist current, so you can see what is still outstanding.',
         youApprove: 'A document it cannot place, and any reminder to the client about what is missing.',
+        runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
+        vignette: {
+          fileName: 'Bank_statement_September.jpg',
+          folderTab: 'Ferris · Dissolution',
+          path: 'Financial disclosure / Bank statements',
+        },
       },
       {
         clerk: 'billing',
@@ -82,6 +107,16 @@ export const familyLaw: PracticePage = {
         arrives: 'Approved time on each matter and the retainer balance your practice management system already shows.',
         does: 'Reports weekly on time still unreviewed and reminds you when a retainer is running low.',
         youApprove: 'Whether and when to ask the client to replenish. The clerk does not move, apply or account for trust money.',
+        runningAt: [{ firm: 'vanhook-law', for: 'the weekly report of unreviewed time' }],
+        vignette: {
+          vendorLines: [
+            { label: 'Retainer', value: '$5,000.00' },
+            { label: 'Applied to date', value: '$4,310.00' },
+            { label: 'Balance', value: '$690.00' },
+          ],
+          stampText: 'LOW BALANCE',
+          exceptionChip: 'REMINDER · FOR YOU TO SEND',
+        },
       },
       {
         clerk: 'docket',
@@ -89,6 +124,14 @@ export const familyLaw: PracticePage = {
         arrives: 'Notices and emails from the court, the mediator and opposing counsel.',
         does: 'Reads the setting, stages it on the matter and the calendar and flags a conflict with another setting.',
         youApprove: 'Every date before it is final. The clerk does not calculate deadlines.',
+        runningAt: [{ firm: 'vanhook-law', for: 'hearing dates from email' }],
+        vignette: {
+          noticeTitle: 'Notice of hearing',
+          noticeText: 'Temporary orders hearing set for February 9 at 1:30 pm, Courtroom 2A.',
+          highlight: 'February 9 at 1:30 pm',
+          tile: 'FEB 9 · 1:30 pm · Hearing',
+          chip: 'NEEDS YOUR CONFIRMATION',
+        },
       },
     ],
   },
@@ -105,6 +148,7 @@ export const familyLaw: PracticePage = {
     heading: 'Count the replies that never reached a timesheet.',
     lead: 'Put in your timekeepers, your rate and the minutes a day of client email that go unlogged. The default rate is Clio’s average for family law.',
     rate: 357,
+    rateFor: 'family law',
     note: 'Default rate: Clio average lawyer rate for family law, October 2026.',
   },
   software: {

@@ -17,6 +17,18 @@ export const immigration: PracticePage = {
     lead: 'The File Clerk matches every upload and attachment to the client and the case, files it and updates the checklist for that case type. It drafts the “we still need” email for your approval and stages the response date on each notice for a person to confirm.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Immigration',
+    title: 'Document checklist · Reyes',
+    rows: [
+      { item: 'Passport, biographic page', status: 'Filed', state: 'done' },
+      { item: 'Birth certificate', status: 'Filed', state: 'done' },
+      { item: 'Marriage certificate', status: 'Missing · reminder drafted', state: 'approval' },
+      { item: 'Tax transcripts', status: 'Filed', state: 'done' },
+      { item: 'Request for evidence', status: 'Response date staged', state: 'staged' },
+    ],
+    note: 'sent as a phone photo at 11 pm',
+  },
   leaks: {
     heading: 'The fee is flat. The documents are not.',
     items: [
@@ -54,7 +66,7 @@ export const immigration: PracticePage = {
   },
   clerks: {
     heading: 'Three clerks for a high-volume, flat-fee practice.',
-    lead: 'Each works alongside the case management system you already use. None of them prepares forms, screens eligibility or touches a government system.',
+    lead: 'None of them prepares forms, screens eligibility or touches a government system.',
     items: [
       {
         clerk: 'file',
@@ -62,6 +74,15 @@ export const immigration: PracticePage = {
         arrives: 'Email attachments and phone photos from clients, petitioners and employers.',
         does: 'Matches each document to the client and the case, names it the way your office names files, files it and ticks it off the checklist for that case type. When a client asks for an update, it drafts a status note from what is in the case.',
         youApprove: 'Any document it cannot match with certainty, and every reminder and status note before it goes to a client.',
+        runningAt: [
+          { firm: 'vanhook-law', for: 'email and attachment filing' },
+          { firm: 'campbell-huber', for: 'filing with an exception queue' },
+        ],
+        vignette: {
+          fileName: 'IMG_4471.jpg',
+          folderTab: 'Reyes · Family petition',
+          path: 'Civil documents / Marriage certificate',
+        },
       },
       {
         clerk: 'intake',
@@ -69,6 +90,18 @@ export const immigration: PracticePage = {
         arrives: 'The signed engagement and the intake form for a new case.',
         does: 'Opens the case, fills the client fields, attaches the checklist for the case type and stages the first letter listing what to send.',
         youApprove: 'The case as opened, and the first letter before it goes out.',
+        runningAt: [{ firm: 'spencer-law', for: 'matter intake, in real estate' }],
+        vignette: {
+          sourceLabel: 'Signed engagement and intake form',
+          fields: [
+            { label: 'Client', value: 'L. Reyes' },
+            { label: 'Case type', value: 'Family petition' },
+            { label: 'Petitioner', value: 'Spouse' },
+            { label: 'Preferred language', value: 'Spanish' },
+            { label: 'Checklist', value: '14 documents' },
+          ],
+          resultChip: 'Checklist attached · first letter staged',
+        },
       },
       {
         clerk: 'docket',
@@ -76,6 +109,14 @@ export const immigration: PracticePage = {
         arrives: 'Receipt notices, requests for evidence and other notices as they are scanned or emailed in.',
         does: 'Files the notice to the case and stages the response date it gives on the case and the calendar.',
         youApprove: 'Every date. The clerk takes the date from the notice; it calculates nothing.',
+        runningAt: [{ firm: 'vanhook-law', for: 'dates read from email' }],
+        vignette: {
+          noticeTitle: 'Request for evidence',
+          noticeText: 'Response due: May 12, 2027. Evidence requested: proof of joint residence.',
+          highlight: 'May 12, 2027',
+          tile: 'MAY 12 · RFE response',
+          chip: 'NEEDS YOUR CONFIRMATION',
+        },
       },
     ],
   },
@@ -92,6 +133,7 @@ export const immigration: PracticePage = {
     heading: 'Count the hours a flat fee does not pay for.',
     lead: 'Put in your new cases a month and the minutes each one spends on matching documents, updating checklists, reminders and notices. On a flat fee, that time is the margin on every case.',
     rate: 377,
+    rateFor: 'immigration',
     note: 'Default value of an hour: Clio average lawyer rate for immigration, October 2026.',
     example: {
       matters: 30,

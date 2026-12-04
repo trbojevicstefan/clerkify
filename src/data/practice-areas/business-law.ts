@@ -17,6 +17,18 @@ export const businessLaw: PracticePage = {
     lead: 'Owner-managed companies send questions by email all day, and each answer takes real thought. The Time Clerk drafts an entry for every one, so a write-off becomes your decision instead of something nobody recorded.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
+  heroFile: {
+    tab: 'Business law',
+    title: 'Brightwater Bakery LLC · Tuesday',
+    rows: [
+      { item: 'Can we end the vendor contract', status: '0.4 · bill', state: 'approval' },
+      { item: 'Does the lease allow a sublet', status: '0.3 · bill', state: 'approval' },
+      { item: 'Where to send the W-9', status: '0.1 · write off', state: 'done' },
+      { item: 'Buyout under the operating agreement', status: '0.6 · bill', state: 'approval' },
+      { item: 'Annual report', status: 'Apr 15 · staged', state: 'staged' },
+    ],
+    note: 'one write-off, chosen on purpose',
+  },
   leaks: {
     heading: 'Outside general counsel, billed in fragments.',
     items: [
@@ -60,7 +72,7 @@ export const businessLaw: PracticePage = {
   },
   clerks: {
     heading: 'Four clerks for a general counsel practice.',
-    lead: 'Each is built into your practice management system and your mailbox. None of them advises a client or negotiates a term.',
+    lead: 'None of them advises a client or negotiates a term.',
     items: [
       {
         clerk: 'time',
@@ -68,6 +80,12 @@ export const businessLaw: PracticePage = {
         arrives: 'Sent email, calendar events and the documents you worked on.',
         does: 'Picks the client and the matter, writes the narrative in your style, sets the tenths and attaches the message.',
         youApprove: 'Each entry: bill it, edit it or drop it. Dropped entries stay in the log, so you can see what the courtesy adds up to.',
+        runningAt: [{ firm: 'campbell-huber', for: 'time capture' }, { firm: 'vanhook-law', for: 'time capture' }],
+        vignette: {
+          emailLine: 'Short answer: yes, the lease lets you sublet with the landlord’s written consent. Section 12.3.',
+          highlight: 'the lease lets you sublet with the landlord’s written consent',
+          tenths: '0.3',
+        },
       },
       {
         clerk: 'docket',
@@ -75,6 +93,14 @@ export const businessLaw: PracticePage = {
         arrives: 'The dates on your existing tracking spreadsheet, and the state notices and reminders that arrive for each entity.',
         does: 'Puts each date on the client’s matter and the calendar and sends reminders across the whole client list.',
         youApprove: 'Each date as it is staged. The clerk works from the dates you and the notices give it; it does not work out filing dates or file anything with a state.',
+        runningAt: [{ firm: 'dimmich-litigation', for: 'deadline reminders' }],
+        vignette: {
+          noticeTitle: 'Annual report reminder',
+          noticeText: 'Brightwater Bakery LLC: annual report due April 15. Notice received by email.',
+          highlight: 'April 15',
+          tile: 'APR 15 · Annual report',
+          chip: 'NEEDS YOUR CONFIRMATION',
+        },
       },
       {
         clerk: 'file',
@@ -82,6 +108,12 @@ export const businessLaw: PracticePage = {
         arrives: 'Drafts and redlines from the client and the other side.',
         does: 'Files each version to the matter with a name that shows the date and which side it came from.',
         youApprove: 'A version it cannot tie to a deal. It waits for a person.',
+        runningAt: [{ firm: 'vanhook-law', for: 'email and attachment filing' }],
+        vignette: {
+          fileName: 'Supply_agreement_v4_counterparty.docx',
+          folderTab: 'Brightwater · Supply agreement',
+          path: 'Contracts / Supply agreement / v4',
+        },
       },
       {
         clerk: 'billing',
@@ -89,6 +121,16 @@ export const businessLaw: PracticePage = {
         arrives: 'The month’s approved entries for each client.',
         does: 'Builds the invoice in your practice management system, drafts your cover note and reports weekly on time still unreviewed.',
         youApprove: 'The invoice and the note, before anything is sent.',
+        runningAt: [{ firm: 'vanhook-law', for: 'invoices built in Clio' }],
+        vignette: {
+          vendorLines: [
+            { label: 'Client', value: 'Brightwater Bakery LLC' },
+            { label: 'Approved time', value: '6.4 hrs' },
+            { label: 'Written off', value: '0.3 hrs' },
+          ],
+          stampText: 'DRAFT · FOR APPROVAL',
+          exceptionChip: 'UNREVIEWED · 1.1 HRS',
+        },
       },
     ],
   },
@@ -105,6 +147,7 @@ export const businessLaw: PracticePage = {
     heading: 'What the short answers add up to.',
     lead: 'Put in your own rate and the minutes a day of email answers that never reach a timesheet. The default is Clio’s average for business formation and compliance work.',
     rate: 400,
+    rateFor: 'business formation and compliance',
     note: 'Default rate: Clio average lawyer rate for business formation and compliance, October 2026.',
   },
   software: {
