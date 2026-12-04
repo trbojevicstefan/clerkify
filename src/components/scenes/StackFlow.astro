@@ -1,0 +1,220 @@
+---
+/**
+ * StackFlow: the small line diagram for the home "Your software" section.
+ * Outlook (icon and name) → Your clerk (the Clerkify mark) → Smokeball and Clio
+ * (their real logos, as <img>), with two connector lines that draw in; under it
+ * one mono line: READS WHAT YOU ALLOW · WRITES ONLY WHAT YOU APPROVE.
+ * In a row from 640 px of available width, stacked with vertical lines below.
+ *
+ *   <StackFlow class="mt-12" />
+ *
+ * Props: caption (the mono line; default as above), class.
+ */
+import '../../styles/scenes.css';
+import { software } from '../../data/software';
+import { fitLogo } from '../../data/logos';
+
+interface Props {
+  caption?: string;
+  class?: string;
+}
+
+const { caption = 'Reads what you allow · writes only what you approve', class: className } = Astro.props;
+
+const outlook = software['outlook']!;
+const outlookIcon = outlook.logo ? { src: outlook.logo.src, ...fitLogo(outlook.logo, { maxWidth: 28, maxHeight: 28, area: 28 * 28 }) } : null;
+const pms = (['smokeball', 'clio'] as const).map((slug) => {
+  const s = software[slug]!;
+  return {
+    name: s.name,
+    logo: s.logo ? { src: s.logo.src, ...fitLogo(s.logo, { maxWidth: 104, maxHeight: 24, area: 1500 }) } : null,
+  };
+});
+---
+
+<figure class:list={['sf', className]}>
+  <div class="sf-diagram" aria-hidden="true" data-reveal-group>
+    <div class="sf-node">
+      {outlookIcon && <img src={outlookIcon.src} width={outlookIcon.width} height={outlookIcon.height} alt="" />}
+      <span class="sf-name">{outlook.label ?? outlook.name}</span>
+    </div>
+
+    <span class="sf-link" aria-hidden="true">
+      <span class="sf-line sf-line-h" data-reveal="wipe" data-reveal-delay="150"></span>
+      <span class="sf-line sf-line-v" data-reveal="wipe-y" data-reveal-delay="150"></span>
+    </span>
+
+    <div class="sf-node sf-clerk">
+      <img src="/brand/clerkify-mark.svg" width="28" height="28" alt="" />
+      <span class="sf-name sf-clerk-name">Your clerk</span>
+    </div>
+
+    <span class="sf-link" aria-hidden="true">
+      <span class="sf-line sf-line-h" data-reveal="wipe" data-reveal-delay="650"></span>
+      <span class="sf-line sf-line-v" data-reveal="wipe-y" data-reveal-delay="650"></span>
+    </span>
+
+    <div class="sf-node sf-pms">
+      {
+        pms.map((p) =>
+          p.logo ? (
+            <img src={p.logo.src} width={p.logo.width} height={p.logo.height} alt={p.name} />
+          ) : (
+            <span class="sf-name">{p.name}</span>
+          ),
+        )
+      }
+    </div>
+  </div>
+  <figcaption class="sf-cap">
+    <span class="sr-only">Your clerk reads Microsoft Outlook and writes to Smokeball or Clio. </span>
+    {caption}
+  </figcaption>
+</figure>
+
+<style>
+  .sf {
+    container: sc / inline-size;
+  }
+  .sf-diagram {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .sf-node {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: min(100%, 17rem);
+    min-height: 4rem;
+    padding: 0.625rem 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+  }
+  .sf-node img {
+    display: block;
+    flex: none;
+  }
+  .sf-name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+  .sf-clerk {
+    border: 1.5px solid var(--color-green-800);
+    box-shadow: var(--shadow-card);
+  }
+  .sf-clerk-name {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+  }
+  .sf-pms {
+    gap: 1.25rem;
+  }
+  .sf-pms img + img {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--color-rule);
+    box-sizing: content-box;
+  }
+
+  /* connectors: a line with an arrowhead, horizontal in a row, vertical in a stack */
+  .sf-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink-3);
+  }
+  .sf-line {
+    position: relative;
+    display: block;
+  }
+  .sf-line-h {
+    display: none;
+    width: 100%;
+    height: 0.75rem;
+  }
+  .sf-line-v {
+    width: 0.75rem;
+    height: 2.5rem;
+  }
+  .sf-line::before {
+    content: '';
+    position: absolute;
+    background: currentColor;
+  }
+  .sf-line-h::before {
+    left: 0;
+    right: 2px;
+    top: 50%;
+    height: 1.5px;
+    margin-top: -0.75px;
+  }
+  .sf-line-v::before {
+    top: 0;
+    bottom: 2px;
+    left: 50%;
+    width: 1.5px;
+    margin-left: -0.75px;
+  }
+  .sf-line::after {
+    content: '';
+    position: absolute;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+  }
+  .sf-line-h::after {
+    right: 1px;
+    top: 50%;
+    margin-top: -0.21875rem;
+    rotate: 45deg;
+  }
+  .sf-line-v::after {
+    bottom: 1px;
+    left: 50%;
+    margin-left: -0.21875rem;
+    rotate: 135deg;
+  }
+
+  .sf-cap {
+    margin-top: 1.25rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    text-align: center;
+  }
+
+  @container sc (min-width: 40rem) {
+    .sf-diagram {
+      grid-template-columns: auto minmax(2.5rem, 1fr) auto minmax(2.5rem, 1fr) auto;
+      align-items: center;
+      justify-items: stretch;
+    }
+    .sf-node {
+      width: auto;
+    }
+    .sf-link {
+      padding-inline: 0.875rem;
+    }
+    .sf-node {
+      padding-inline: 1.5rem;
+    }
+    .sf-line-h {
+      display: block;
+    }
+    .sf-line-v {
+      display: none;
+    }
+    .sf-cap {
+      text-align: left;
+    }
+  }
+</style>

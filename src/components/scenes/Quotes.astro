@@ -1,0 +1,65 @@
+---
+/**
+ * Quotes (DESIGN-V2 6.11): the two client statements on pleading paper, side
+ * by side from 1024 px (7/5), stacked below. Attributions exactly as in
+ * CONTENT.md section 4: Spencer Law's own description of its clerk, and the
+ * Dimmich Litigation lead attorney (never a personal name).
+ *
+ *   <Section tone="paper" id="in-their-words" labelledby="s8-title">
+ *     <SectionHead id="s8-title" mark="§ 8" eyebrow="In their words" />
+ *     <Quotes class="mt-8" />
+ *   </Section>
+ *
+ * Props: items ({ quote, who, context, size }[]; defaults to the two), class.
+ */
+import PleadingPaper from '../marks/PleadingPaper.astro';
+import { firms } from '../../data/firms';
+
+interface Quote {
+  quote: string;
+  who: string;
+  context?: string;
+  size?: 'md' | 'lg';
+}
+
+interface Props {
+  items?: Quote[];
+  class?: string;
+}
+
+const defaults: Quote[] = [
+  {
+    quote:
+      'A personal AI assistant that operates like a well-trained legal clerk: deadline-aware, consistent with matter data, approval-first, and available whenever the practice needs support.',
+    who: firms['spencer-law'].name,
+    context: 'How the firm describes its clerk.',
+    size: 'md',
+  },
+  {
+    quote: 'Almost feels like cheating.',
+    who: `Lead attorney, ${firms['dimmich-litigation'].name}`,
+    context: 'Said during a working session, watching the assistant pull a case history.',
+    size: 'lg',
+  },
+];
+
+const { items = defaults, class: className } = Astro.props;
+---
+
+<div class:list={['qs', items.length === 2 && 'qs-two', className]}>
+  {items.map((q) => <PleadingPaper quote={q.quote} who={q.who} context={q.context} size={q.size ?? 'md'} />)}
+</div>
+
+<style>
+  .qs {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .qs-two {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 3.5rem;
+      align-items: start;
+    }
+  }
+</style>

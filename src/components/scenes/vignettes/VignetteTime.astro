@@ -1,0 +1,237 @@
+---
+/**
+ * Time Clerk vignette: a one-line sent email, the billable phrases highlighted,
+ * becomes a mini time-entry slip (tenths and codes) that gets an APPROVED stamp.
+ * Plays on view and replays (binder tab shown again, back in view, data-replay).
+ * Every text is a prop; the defaults are the DESIGN-V2 example (Hargrove).
+ *
+ *   <VignetteTime />                               standalone, large, with the illustration caption
+ *   <VignetteTime size="md" caption={false} />     inside the ClerkBinder
+ *   <VignetteTime
+ *     emailLine="Spoke with Ms. Reyes about the parenting schedule. Revised proposal attached."
+ *     highlight={['Spoke with Ms. Reyes', 'Revised proposal attached']}
+ *     matter="In re Marriage of Reyes" narrative="Telephone conference with client re parenting schedule; revise proposal."
+ *     tenths="0.5" codes={false} />
+ *
+ * Props: sourceLabel, sentAt, emailLine, highlight (phrase or phrases of emailLine),
+ * clerkLabel, matter, narrative, tenths, codes (string, or false for none; use
+ * real 1997 ABA UTBMS pairs), stampText, alt, size (md | lg), caption,
+ * replayButton, id, class.
+ */
+import VignetteFrame from './VignetteFrame.astro';
+import Arrow from '../parts/Arrow.astro';
+import Stamp from '../../marks/Stamp.astro';
+import { highlightSegments } from './text';
+
+interface Props {
+  sourceLabel?: string;
+  sentAt?: string;
+  emailLine?: string;
+  highlight?: string | string[];
+  clerkLabel?: string;
+  matter?: string;
+  narrative?: string;
+  tenths?: string;
+  codes?: string | false;
+  stampText?: string;
+  alt?: string;
+  size?: 'md' | 'lg';
+  caption?: boolean | string;
+  replayButton?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  sourceLabel = 'Sent mail',
+  sentAt = 'Tue 7:42 pm',
+  emailLine = 'Reviewed the revised disclosure for Dr. Lin. Two changes on page 3, redline attached.',
+  highlight = ['Reviewed the revised disclosure', 'redline attached'],
+  clerkLabel = 'Time Clerk',
+  matter = 'Hargrove v. Mercy Regional',
+  narrative = 'Review revised expert disclosure for Dr. Lin and prepare redline to page 3.',
+  tenths = '0.4',
+  codes = 'L340 · A104',
+  stampText = 'Approved',
+  alt,
+  size = 'lg',
+  caption = true,
+  replayButton = false,
+  id,
+  class: className,
+} = Astro.props;
+
+const phrases = Array.isArray(highlight) ? highlight : [highlight];
+const segments = highlightSegments(emailLine, phrases);
+const altText =
+  alt ??
+  `Illustration: a sent email, “${emailLine}”, becomes a proposed time entry for ${matter}: ${tenths} hours${
+    codes ? `, codes ${codes.replace(' · ', ' and ')}` : ''
+  }. The attorney approves it.`;
+// timing: the highlights, then the connector, the slip, the tenths, the codes, the stamp
+const hlAt = (i: number) => String(380 + i * 320);
+const after = 380 + Math.max(phrases.length - 1, 0) * 320;
+const t = { link: after + 620, label: after + 770, slip: after + 970, count: after + 1170, code: after + 1520, stamp: after + 1970 };
+---
+
+<VignetteFrame
+  kind="time"
+  size={size}
+  caption={caption}
+  replayButton={replayButton}
+  id={id}
+  class={className}
+  alt={altText}
+>
+  <div class="vt">
+    <div class="vt-mail" data-reveal>
+      <p class="vt-meta"><span class="sc-label">{sourceLabel}</span><span class="vt-when">{sentAt}</span></p>
+      <p class="vt-body">
+        {
+          segments.map((s) =>
+            s.hl >= 0 ? (
+              <mark class="sc-hl" data-reveal="sweep" data-reveal-delay={hlAt(s.hl)}>{s.text}</mark>
+            ) : (
+              s.text
+            ),
+          )
+        }
+      </p>
+    </div>
+
+    <div class="vt-link">
+      <Arrow dir="down" delay={t.link} />
+      <span class="vt-link-label" data-reveal data-reveal-delay={String(t.label)}>{clerkLabel}</span>
+    </div>
+
+    <div class="vt-slip" data-reveal data-reveal-delay={String(t.slip)}>
+      <p class="sc-label">Proposed time entry</p>
+      <p class="vt-matter">{matter}</p>
+      <p class="vt-narr">{narrative}</p>
+      <p class="vt-row">
+        <span class="vt-hrs"><span class="vt-num" style={`--n: ${tenths.length}`} data-reveal="count" data-reveal-delay={String(t.count)}>{tenths}</span><span class="vt-unit">hrs</span></span>
+        {
+          codes && (
+            <span class="vt-code" data-reveal="pop" data-reveal-delay={String(t.code)}>
+              {codes}
+            </span>
+          )
+        }
+      </p>
+      <span class="vt-stamp"><Stamp text={stampText} size="sm" rotate={-4} delay={t.stamp} /></span>
+    </div>
+  </div>
+</VignetteFrame>
+
+<style>
+  .vt {
+    display: flex;
+    flex-direction: column;
+  }
+  .vt-mail,
+  .vt-slip {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+  }
+  .vt-mail {
+    width: 90%;
+    padding: 0.875em 1em 0.9375em;
+  }
+  .vt-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1em;
+  }
+  .vt-when {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  .vt-body {
+    margin-top: 0.5em;
+    font-size: 0.9375em;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+  .vt-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625em;
+    height: 3em;
+    margin-left: 2.25em;
+  }
+  .vt-link-label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.84em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-green-700);
+  }
+  .vt-slip {
+    position: relative;
+    width: 90%;
+    margin-left: auto;
+    padding: 0.875em 1em 1em;
+    box-shadow: var(--shadow-lift);
+  }
+  .vt-matter {
+    margin-top: 0.5em;
+    font-weight: 600;
+    font-size: 0.9375em;
+    color: var(--color-ink);
+  }
+  .vt-narr {
+    margin-top: 0.125em;
+    font-size: 0.9375em;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  .vt-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.875em;
+    margin-top: 0.625em;
+  }
+  .vt-hrs {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25em;
+  }
+  /* fixed width: the counting number never changes the line */
+  .vt-num {
+    display: inline-block;
+    width: calc(var(--n, 3) * 0.55em);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.625em;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+  }
+  .vt-unit {
+    font-size: 0.84em;
+    color: var(--color-ink-3);
+  }
+  .vt-code {
+    display: inline-block;
+    padding: 0.1875em 0.5em;
+    border-radius: 4px;
+    background: var(--color-green-50);
+    border: 1px solid var(--color-green-100);
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    color: var(--color-green-800);
+    white-space: nowrap;
+  }
+  /* the stamp lands on the slip's lower edge, clear of the figures */
+  .vt-stamp {
+    position: absolute;
+    right: 0.875em;
+    bottom: -0.9em;
+  }
+</style>

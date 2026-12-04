@@ -1,0 +1,246 @@
+---
+/**
+ * ClosingCta (DESIGN-V2 6.10): the closing call to action as a page to sign.
+ * On the dark band, a white page card: the H2, the sentence, then a signature
+ * row: a small x and a thin rule, the SignHere flag pointing at the primary
+ * button; under the rule in mono 30 MINUTES · NO SLIDE DECK · A STRAIGHT ANSWER;
+ * the email line below. Same props and defaults as CtaBand (home copy). The flag
+ * is the page's one SignHere: do not add another.
+ *
+ *   <ClosingCta id="closing" />
+ *   <ClosingCta title="..." body="..." note="Attorney approval on every entry. ..." />
+ *
+ * Props: title (or slot "title"), body, buttonLabel, href (defaults to booking),
+ * terms (the mono line), note (replaces the email line), flag (default true), id.
+ */
+import '../../styles/scenes.css';
+import Button from '../Button.astro';
+import SignHere from '../marks/SignHere.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  title?: string;
+  body?: string;
+  buttonLabel?: string;
+  href?: string;
+  terms?: string;
+  note?: string;
+  flag?: boolean;
+  id?: string;
+}
+
+const {
+  title,
+  body = 'We ask how work moves through your firm, then tell you whether this is worth doing and where it would start. If it is not, we say that too.',
+  buttonLabel,
+  href,
+  terms = '30 minutes · No slide deck · A straight answer',
+  note,
+  flag = true,
+  id = 'closing',
+} = Astro.props;
+const headingId = `${id}-title`;
+// The default title is three short statements, one per line from 640 px.
+const defaultLines = ['Thirty minutes.', 'Two workflows mapped.', 'A straight answer.'];
+---
+
+<section class="section section-dark cc" id={id} aria-labelledby={headingId}>
+  <div class="wrap">
+    <div class="cc-page">
+      <h2 id={headingId} class="cc-title">
+        {
+          Astro.slots.has('title') ? (
+            <slot name="title" />
+          ) : title ? (
+            title
+          ) : (
+            defaultLines.map((line, i) => (
+              <>
+                {i > 0 && ' '}
+                <span class="cc-line">{line}</span>
+              </>
+            ))
+          )
+        }
+      </h2>
+      <p class="cc-body">{body}</p>
+
+      <div class:list={['cc-sign', !flag && 'cc-noflag']}>
+        {flag && <SignHere class="cc-flag" point="right" rotate={2} delay={250} />}
+        <span class="cc-rule" aria-hidden="true"><span class="cc-x">x</span></span>
+        <span class="cc-action">
+          {
+            href ? (
+              <Button href={href} size="lg">
+                {buttonLabel ?? site.bookingLabel}
+              </Button>
+            ) : (
+              <Button book size="lg">
+                {buttonLabel ?? site.bookingLabel}
+              </Button>
+            )
+          }
+        </span>
+        <p class="cc-terms">{terms}</p>
+      </div>
+
+      <p class="cc-note">
+        {
+          note ?? (
+            <>
+              Or write to <a href={`mailto:${site.email}`}>{site.email}</a>
+            </>
+          )
+        }
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cc-page {
+    max-width: 47.5rem;
+    margin-inline: auto;
+    padding: 2rem 1.25rem 1.75rem;
+    background: var(--color-paper);
+    border-radius: var(--radius-lg);
+    color: var(--color-ink-2);
+  }
+  @media (min-width: 40rem) {
+    .cc-page {
+      padding: 3rem 3rem 2.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .cc-page {
+      padding: 3.5rem 3.75rem 2.75rem;
+    }
+  }
+  .cc .cc-page :focus-visible {
+    outline-color: var(--color-green-600);
+  }
+  .cc .cc-title {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    color: var(--color-ink);
+  }
+  /* a highlight inside the white page keeps its light-background form */
+  .cc .cc-title :global(.hl) {
+    color: inherit;
+    background-image: linear-gradient(var(--color-pad-300), var(--color-pad-300));
+    background-repeat: no-repeat;
+    background-position: 0 86%;
+    background-size: 100% 0.46em;
+  }
+  .cc-body {
+    margin-top: 1.125rem;
+    max-width: 36rem;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    color: var(--color-ink-2);
+  }
+
+  /* the signature row. Phones: the flag points at the signature line, the button
+     sits under it. From 640 px: the line runs from its x to the flag, which
+     points at the button; the line is level with the button's lower edge. */
+  .cc-sign {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'flag rule'
+      'terms terms'
+      'btn btn';
+    align-items: end;
+    column-gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+  .cc-noflag {
+    grid-template-areas:
+      'rule rule'
+      'terms terms'
+      'btn btn';
+  }
+  :global(.cc-flag) {
+    grid-area: flag;
+    align-self: center;
+  }
+  .cc-rule {
+    grid-area: rule;
+    display: flex;
+    align-items: flex-end;
+    height: 2.25rem;
+    border-bottom: 1px solid var(--color-ink-3);
+  }
+  .cc-x {
+    margin: 0 0 0.3125rem 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--color-ink-3);
+  }
+  .cc-terms {
+    grid-area: terms;
+    margin-top: 0.625rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--color-ink-3);
+  }
+  .cc-action {
+    grid-area: btn;
+    margin-top: 1.25rem;
+  }
+  .cc-action :global(.btn) {
+    width: 100%;
+  }
+  @media (min-width: 40rem) {
+    .cc-line {
+      display: block;
+    }
+    .cc-sign {
+      grid-template-columns: minmax(3rem, 1fr) auto auto;
+      grid-template-areas:
+        'rule flag btn'
+        'terms terms terms';
+      column-gap: 0.875rem;
+      margin-top: 2.75rem;
+    }
+    .cc-noflag {
+      grid-template-areas:
+        'rule rule btn'
+        'terms terms terms';
+    }
+    .cc-rule {
+      height: auto;
+      align-self: stretch;
+    }
+    .cc-action {
+      margin: 0;
+    }
+    .cc-action :global(.btn) {
+      width: auto;
+    }
+  }
+  .cc-note {
+    margin-top: 1.5rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .cc-note a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease;
+  }
+  .cc-note a:hover {
+    text-decoration-color: var(--color-green-800);
+  }
+</style>

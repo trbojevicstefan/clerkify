@@ -1,0 +1,123 @@
+---
+/**
+ * The frame every vignette shares: a figure with a bone "desk" stage (the
+ * animated, decorative part: aria-hidden, a data-reveal-group that replays),
+ * the text alternative for screen readers, and the illustration caption.
+ * Not used directly by pages: use the Vignette* components.
+ *
+ * Props: kind (css hook), alt (text alternative, required), size (md: in the
+ * binder, lg: standalone on a page), caption (true = the standard illustration
+ * caption, a string = your own, false = none, e.g. when the parent shows one),
+ * replayButton (a small "Replay" button beside the caption), id, class.
+ *
+ * Replay on demand: any element with data-replay replays a vignette when clicked
+ * (data-replay="#some-id" targets that vignette; an empty data-replay replays the
+ * vignette it sits in). From a script: import { replay } from '@/scripts/scenes'
+ * and call replay('#some-id') or replay(element).
+ */
+import '../../../styles/scenes.css';
+import { standardLines } from '../../../data/site';
+
+interface Props {
+  kind: string;
+  alt: string;
+  size?: 'md' | 'lg';
+  caption?: boolean | string;
+  replayButton?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const { kind, alt, size = 'lg', caption = true, replayButton = false, id, class: className } = Astro.props;
+const captionText = caption === true ? standardLines.illustration : caption || '';
+const showCap = Boolean(captionText) || replayButton;
+---
+
+<figure class:list={['vg', `vg-${size}`, `vg-${kind}`, className]} id={id}>
+  <div class="vg-stage" aria-hidden="true" data-reveal-group data-scene-replay>
+    <slot />
+  </div>
+  <figcaption class:list={['vg-cap', !showCap && 'sr-only']}>
+    <span class="sr-only">{alt}</span>
+    {captionText && <span class="sc-caption vg-cap-text">{captionText}</span>}
+    {
+      replayButton && (
+        <button type="button" class="vg-replay" data-replay>
+          Replay<span class="sr-only"> the illustration</span>
+        </button>
+      )
+    }
+  </figcaption>
+</figure>
+
+<script>
+  import '../../../scripts/scenes';
+</script>
+
+<style>
+  .vg {
+    container: sc / inline-size;
+    min-width: 0;
+  }
+  .vg-md {
+    font-size: 0.9375rem;
+  }
+  .vg-lg {
+    font-size: 1rem;
+  }
+  .vg-stage {
+    position: relative;
+    padding: 1.5em 1.25em;
+    background: var(--color-bone);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    color: var(--color-ink-2);
+    line-height: 1.5;
+  }
+  @container sc (min-width: 32rem) {
+    .vg-stage {
+      padding: 1.75em 1.75em;
+    }
+  }
+  .vg-cap {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .vg-cap:not(.sr-only) {
+    margin-top: 0.875rem;
+  }
+  .vg-cap .vg-cap-text {
+    display: block;
+    margin-top: 0;
+    padding-top: 0.125rem;
+  }
+  .vg-replay {
+    flex: none;
+    min-height: 2.75rem;
+    margin: 0 -0.75rem 0 auto;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+  .vg-replay:hover {
+    color: var(--color-green-800);
+  }
+  /* nothing to replay without JavaScript or with reduced motion */
+  :global(html:not(.js)) .vg-replay {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vg-replay {
+      display: none;
+    }
+  }
+</style>

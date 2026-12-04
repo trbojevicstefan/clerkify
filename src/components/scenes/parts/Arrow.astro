@@ -1,0 +1,90 @@
+---
+/**
+ * A small connector arrow that draws itself (reveal `draw`). Decorative.
+ * dir="auto" points down in a narrow scene and right in a wide one: the switch
+ * is a container query on the nearest `sc` container (scene roots set
+ * `container: sc / inline-size`), at 32rem (`at="sm"`), 40rem (`md`) or 44rem (`lg`).
+ */
+interface Props {
+  dir?: 'auto' | 'right' | 'down';
+  at?: 'sm' | 'md' | 'lg';
+  delay?: number;
+  class?: string;
+}
+
+const { dir = 'auto', at = 'sm', delay, class: className } = Astro.props;
+---
+
+<span
+  class:list={['sc-arrow', `sc-arrow-${dir}`, `sc-arrow-at-${at}`, className]}
+  data-reveal="draw"
+  data-reveal-delay={delay ? String(delay) : undefined}
+  aria-hidden="true"
+>
+  <svg class="sc-arrow-r" viewBox="0 0 44 12" width="44" height="12" focusable="false">
+    <path d="M1.5 6h40" pathLength="1"></path>
+    <path d="M36.5 1.5 42 6l-5.5 4.5" pathLength="1"></path>
+  </svg>
+  <svg class="sc-arrow-d" viewBox="0 0 12 36" width="12" height="36" focusable="false">
+    <path d="M6 1.5v32" pathLength="1"></path>
+    <path d="M1.5 28.5 6 34l4.5-5.5" pathLength="1"></path>
+  </svg>
+</span>
+
+<style>
+  .sc-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink-3);
+  }
+  .sc-arrow svg {
+    display: block;
+    overflow: visible;
+  }
+  .sc-arrow path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .sc-arrow-r {
+    width: 2.75em;
+    height: 0.75em;
+  }
+  .sc-arrow-d {
+    width: 0.75em;
+    height: 2.25em;
+  }
+  .sc-arrow-right .sc-arrow-d,
+  .sc-arrow-down .sc-arrow-r,
+  .sc-arrow-auto .sc-arrow-r {
+    display: none;
+  }
+  @container sc (min-width: 32rem) {
+    .sc-arrow-auto.sc-arrow-at-sm .sc-arrow-r {
+      display: block;
+    }
+    .sc-arrow-auto.sc-arrow-at-sm .sc-arrow-d {
+      display: none;
+    }
+  }
+  @container sc (min-width: 40rem) {
+    .sc-arrow-auto.sc-arrow-at-md .sc-arrow-r {
+      display: block;
+    }
+    .sc-arrow-auto.sc-arrow-at-md .sc-arrow-d {
+      display: none;
+    }
+  }
+  @container sc (min-width: 44rem) {
+    .sc-arrow-auto.sc-arrow-at-lg .sc-arrow-r {
+      display: block;
+    }
+    .sc-arrow-auto.sc-arrow-at-lg .sc-arrow-d {
+      display: none;
+    }
+  }
+</style>

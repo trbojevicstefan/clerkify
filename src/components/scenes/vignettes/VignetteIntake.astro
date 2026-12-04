@@ -1,0 +1,264 @@
+---
+/**
+ * Intake Clerk vignette: a source document with its key fields highlighted
+ * becomes the same fields of a new matter, filled one by one; then the first
+ * letter is staged for approval. Stacked (the source above, the matter set in
+ * below it) up to 44rem of width, side by side above that.
+ * Every text is a prop; the defaults are the DESIGN-V2 example (a residential
+ * purchase contract: Buyer, Seller, Property, Closing date, Earnest money).
+ *
+ *   <VignetteIntake />
+ *   <VignetteIntake size="md" caption={false} />
+ *   <VignetteIntake
+ *     sourceLabel="Intake questionnaire"
+ *     fields={[{ label: 'Client', value: 'A. Moreau' }, { label: 'Spouse', value: 'L. Moreau' }, ...]}
+ *     resultChip="Engagement letter · staged for approval" />
+ *
+ * With `fields` and no `sourceText`, the source is drawn as a filled-in form
+ * (label and highlighted answer per line). With `sourceText`, write the
+ * document's sentence(s) with {0}, {1} ... where each field appears; a field's
+ * `source` is how it reads in the document (defaults to its `value`).
+ *
+ * Props: sourceLabel, sourceText, fields ({ label, value, source? }[]), formLabel
+ * ("New matter"), resultChip, alt, size, caption, replayButton, id, class.
+ */
+import VignetteFrame from './VignetteFrame.astro';
+import Arrow from '../parts/Arrow.astro';
+import { templateSegments } from './text';
+
+interface Field {
+  label: string;
+  value: string;
+  source?: string;
+}
+
+interface Props {
+  sourceLabel?: string;
+  sourceText?: string;
+  fields?: Field[];
+  formLabel?: string;
+  resultChip?: string;
+  alt?: string;
+  size?: 'md' | 'lg';
+  caption?: boolean | string;
+  replayButton?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const defaultFields: Field[] = [
+  { label: 'Buyer', value: 'R. and M. Alvarez' },
+  { label: 'Seller', value: 'T. Brennan' },
+  { label: 'Property', value: '1418 W. Linden Ave.', source: '1418 W. Linden Ave., Oak Park, IL' },
+  { label: 'Closing date', value: '01/15/2027', source: 'January 15, 2027' },
+  { label: 'Earnest money', value: '$5,000.00', source: '$5,000' },
+];
+const defaultText =
+  'This agreement is made between {0} (Buyer) and {1} (Seller) for the property at {2}. Closing shall occur on {3}. Buyer shall deposit earnest money of {4}.';
+
+const {
+  sourceLabel = 'Purchase contract',
+  fields = defaultFields,
+  sourceText = Astro.props.fields ? undefined : defaultText,
+  formLabel = 'New matter',
+  resultChip = 'Key dates letter · staged for approval',
+  alt,
+  size = 'lg',
+  caption = true,
+  replayButton = false,
+  id,
+  class: className,
+} = Astro.props;
+
+const parts = sourceText ? templateSegments(sourceText) : null;
+const hl = (i: number) => String(300 + i * 160);
+const fillStart = 300 + fields.length * 160 + 250;
+const fill = (i: number) => String(fillStart + i * 170);
+const t = { arrow: fillStart - 200, form: fillStart - 150, chip: fillStart + fields.length * 170 + 300 };
+const altText =
+  alt ??
+  `Illustration: ${fields.map((f) => f.label.toLowerCase()).join(', ')} are read from the ${sourceLabel.toLowerCase()} and filled into a ${formLabel.toLowerCase()}. ${resultChip.replace(' · ', ': ')}.`;
+---
+
+<VignetteFrame kind="intake" size={size} caption={caption} replayButton={replayButton} id={id} class={className} alt={altText}>
+  <div class="vi">
+    <div class="vi-doc" data-reveal>
+      <p class="sc-label">{sourceLabel}</p>
+      {
+        parts ? (
+          <p class="vi-text">
+            {parts.map((p) =>
+              typeof p === 'number' && fields[p] ? (
+                <mark class="sc-hl" data-reveal="sweep" data-reveal-delay={hl(p)}>{fields[p]!.source ?? fields[p]!.value}</mark>
+              ) : (
+                p
+              ),
+            )}
+          </p>
+        ) : (
+          <dl class="vi-src">
+            {fields.map((f, i) => (
+              <div class="vi-src-line">
+                <dt>{f.label}:</dt>
+                <dd>
+                  <mark class="sc-hl" data-reveal="sweep" data-reveal-delay={hl(i)}>{f.source ?? f.value}</mark>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+    </div>
+
+    <Arrow class="vi-arrow" at="lg" delay={t.arrow} />
+
+    <div class="vi-form" data-reveal data-reveal-delay={String(t.form)}>
+      <p class="sc-label">{formLabel}</p>
+      <dl class="vi-fields">
+        {
+          fields.map((f, i) => (
+            <div class="vi-field">
+              <dt>{f.label}</dt>
+              <dd>
+                <span data-reveal="wipe" data-reveal-delay={fill(i)}>{f.value}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <p class="vi-chip" data-reveal="pop" data-reveal-delay={String(t.chip)}>
+      <span class="vi-dot"></span>{resultChip}
+    </p>
+  </div>
+</VignetteFrame>
+
+<style>
+  /* Narrow and medium scenes: the contract above, the matter below it, set in
+     like the hero's slip. Very wide scenes: side by side. */
+  .vi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vi-doc,
+  .vi-form {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    padding: 0.875em 1em 1em;
+  }
+  .vi-text {
+    margin-top: 0.5em;
+    font-size: 0.9375em;
+    line-height: 1.7;
+    color: var(--color-ink-2);
+  }
+  :global(.vi-arrow) {
+    justify-self: start;
+    margin-left: 3em;
+    padding-block: 0.5em;
+  }
+  .vi-fields {
+    display: grid;
+    margin-top: 0.375em;
+  }
+  .vi-field {
+    display: grid;
+    grid-template-columns: 6.75em minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75em;
+    padding-block: 0.4375em;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .vi-field:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .vi-field dt {
+    padding-top: 0.15em;
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    color: var(--color-ink-3);
+  }
+  /* the source drawn as a filled-in form */
+  .vi-src {
+    display: grid;
+    gap: 0.375em;
+    margin-top: 0.625em;
+    font-size: 0.9375em;
+  }
+  .vi-src-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5em;
+  }
+  .vi-src-line dt {
+    color: var(--color-ink-3);
+  }
+  .vi-src-line dd {
+    color: var(--color-ink);
+  }
+  .vi-field dd {
+    min-width: 0;
+    font-weight: 500;
+    font-size: 0.9375em;
+    color: var(--color-ink);
+  }
+  .vi-field dd span {
+    display: inline-block;
+  }
+  .vi-chip {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: 1em;
+    padding: 0.375em 0.75em;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: 6px;
+    font-size: 0.875em;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+  .vi-dot {
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--color-pad-400);
+    box-shadow: 0 0 0 1px var(--color-pad-700);
+  }
+
+  @container sc (min-width: 30rem) {
+    .vi-doc {
+      width: 88%;
+    }
+    .vi-form {
+      width: 88%;
+      justify-self: end;
+    }
+  }
+  @container sc (min-width: 44rem) {
+    .vi {
+      grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 0.75em;
+    }
+    .vi-doc,
+    .vi-form {
+      width: auto;
+    }
+    :global(.vi-arrow) {
+      margin: 0;
+      padding: 0;
+    }
+    .vi-chip {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
