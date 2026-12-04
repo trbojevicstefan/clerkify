@@ -68,6 +68,7 @@ const questions = [
     <Fragment slot="title">AI clerks that work <Highlight draw nowrap>inside Smokeball.</Highlight></Fragment>
     <Button book size="lg" />
     <Button href={routes.results} variant="link">Read the cases</Button>
+    <p slot="after" class="independent-hero">Clerkify is an independent builder, not affiliated with or endorsed by Smokeball.</p>
     <VignetteTime slot="figure" id="sb-hero-time" codes={false} stampText="Posted to Smokeball" class="hero-vg" />
   </PageHero>
 
@@ -178,9 +179,6 @@ const questions = [
     <div class="faq-grid">
       <div class="faq-head">
         <SectionHead id="questions-title" eyebrow="Getting connected" title="Asked and answered." />
-        <p class="independent">
-          Clerkify is an independent builder. We are not affiliated with or endorsed by Smokeball.
-        </p>
       </div>
       <AskedAndAnswered items={questions} />
     </div>
@@ -209,9 +207,10 @@ const questions = [
       margin-top: 1rem;
     }
   }
-  .independent {
-    margin-top: 1.25rem;
-    max-width: 26rem;
+  .independent-hero {
+    max-width: 30rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
     font-size: var(--text-small);
     line-height: var(--text-small--line-height);
     color: var(--color-ink-3);

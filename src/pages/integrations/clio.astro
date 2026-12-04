@@ -67,6 +67,7 @@ const questions = [
     <Fragment slot="title">AI clerks that work <Highlight draw nowrap>inside Clio.</Highlight></Fragment>
     <Button book size="lg" />
     <Button href={routes.caseVanHookLaw} variant="link">Read the {vh.name} case</Button>
+    <p slot="after" class="independent-hero">Clerkify is an independent builder, not affiliated with or endorsed by Clio.</p>
     <VignetteFile
       slot="figure"
       id="clio-hero-file"
@@ -168,7 +169,6 @@ const questions = [
     <div class="faq-grid">
       <div class="faq-head">
         <SectionHead id="questions-title" eyebrow="Getting connected" title="Asked and answered." />
-        <p class="independent">Clerkify is an independent builder. We are not affiliated with or endorsed by Clio.</p>
       </div>
       <AskedAndAnswered items={questions} />
     </div>
@@ -188,9 +188,10 @@ const questions = [
       margin-top: 1rem;
     }
   }
-  .independent {
-    margin-top: 1.25rem;
-    max-width: 26rem;
+  .independent-hero {
+    max-width: 30rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
     font-size: var(--text-small);
     line-height: var(--text-small--line-height);
     color: var(--color-ink-3);

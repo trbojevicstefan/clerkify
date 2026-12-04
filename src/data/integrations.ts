@@ -72,7 +72,7 @@ export const connectRows: ConnectRow[] = [
   {
     slug: 'actionstep',
     product: name('actionstep'),
-    forWhom: 'Midsize firms',
+    forWhom: 'Mid-size firms',
     status: 'api',
     access: 'Production access after Actionstep’s API review; not on Actionstep Express.',
   },
