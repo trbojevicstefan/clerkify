@@ -1,0 +1,1136 @@
+---
+/**
+ * HeroLoop (DESIGN-V2 section 6.1): a small desk scene that plays, in three
+ * scenes of about 7 seconds, how a piece of work becomes an approved entry.
+ * Per scene: the source card arrives, the highlighter sweeps the billable
+ * phrases, the connector draws, the slip appears and its narrative types, the
+ * tenths count up, the code chip appears, the approval stamp thumps, and the
+ * tally chip adds the tenths. Hold, cross-fade, next scene.
+ *
+ * The animation is a pure function of (scene, elapsed time), so pausing just
+ * stops time. Whenever the loop is not running (hover, focus inside, hidden tab,
+ * off screen, the pause button, reduced motion) the current scene is shown
+ * complete. Without JavaScript or with reduced motion: scene 1, complete.
+ * All three scenes share one grid cell, so the box always reserves the tallest
+ * scene and nothing shifts.
+ * Below a 560 px container: one column (source, connector, slip), no folder,
+ * no tally, no margin note.
+ */
+import Folder from '../marks/Folder.astro';
+import Stamp from '../marks/Stamp.astro';
+import MarginNote from '../marks/MarginNote.astro';
+
+type Seg = string | { mark: string };
+
+interface Scene {
+  matter: string;
+  label: string;
+  note: string;
+  source:
+    | { kind: 'email'; from: string; to: string; subject: string; when: string; body: Seg[] }
+    | { kind: 'calendar'; when: string; month: string; day: string; title: Seg[]; time: Seg[] }
+    | { kind: 'document'; when: string; file: Seg[]; meta: Seg[] };
+  slip: { date: string; tk: string; narrative: string; hours: string; code: string; source: string };
+  /** Tally after this scene completes. */
+  tally: string;
+}
+
+const scenes: Scene[] = [
+  {
+    matter: 'Hargrove v. Mercy Regional',
+    label: 'Time Clerk reads the sent mail',
+    note: 'sent from a phone at 7:42 pm',
+    source: {
+      kind: 'email',
+      from: 'J. Marsh',
+      to: 'D. Whitfield',
+      subject: 'RE: Hargrove, revised expert disclosure',
+      when: 'Tue 7:42 pm',
+      body: [
+        { mark: 'Reviewed the revised disclosure' },
+        ' for Dr. Lin. Two changes on page 3, ',
+        { mark: 'redline attached' },
+        '. The 14th works for the deposition. Retention letter stays as is.',
+      ],
+    },
+    slip: {
+      date: '12/01/2026',
+      tk: 'JM',
+      narrative: 'Review revised expert disclosure for Dr. Lin and prepare redline to page 3.',
+      hours: '0.4',
+      code: 'L340 · A104',
+      source: 'Sent email, Tue 7:42 pm',
+    },
+    tally: '6.2',
+  },
+  {
+    matter: 'Delgado v. Tri-County Transit',
+    label: 'Time Clerk reads the calendar',
+    note: 'the call you took in the car',
+    source: {
+      kind: 'calendar',
+      when: 'Wed 9:10 am',
+      month: 'Dec',
+      day: '02',
+      title: [{ mark: 'Call: claims adjuster' }, ', Delgado reserve'],
+      time: ['9:10 to 9:28 am · ', { mark: '18 min' }],
+    },
+    slip: {
+      date: '12/02/2026',
+      tk: 'JM',
+      narrative: 'Telephone conference with claims adjuster re reserve and mediation dates.',
+      hours: '0.3',
+      code: 'L160 · A108',
+      source: 'Calendar, Wed 9:10 am',
+    },
+    tally: '6.5',
+  },
+  {
+    matter: 'Okafor v. Lakeshore Builders',
+    label: 'Time Clerk reads the document history',
+    note: 'meant to log it on Friday',
+    source: {
+      kind: 'document',
+      when: 'Thu 4:55 pm',
+      file: ['Okafor_', { mark: 'interrogatory_responses' }, '_v3.docx'],
+      meta: [{ mark: 'Edited 42 min' }, ' · last saved Thu 4:55 pm'],
+    },
+    slip: {
+      date: '12/03/2026',
+      tk: 'JM',
+      narrative: 'Draft and revise responses to plaintiff’s first set of interrogatories.',
+      hours: '0.7',
+      code: 'L310 · A103',
+      source: 'Document, Thu 4:55 pm',
+    },
+    tally: '7.2',
+  },
+];
+
+const startTally = '5.8';
+const kinds = ['sent email', 'calendar event', 'document'];
+---
+
+<figure class="hloop" data-hero-loop data-start-tally={startTally}>
+  <div class="hloop-stage" aria-hidden="true">
+    <div class="tally">
+      <span class="tally-k">Found this week</span>
+      <span class="tally-v"><span class="tally-n" data-tally>{scenes[0]!.tally}</span><span class="tally-u">hrs</span></span>
+    </div>
+
+    {
+      scenes.map((s, i) => (
+        <div class:list={['scene', i === 0 && 'is-active']} data-scene={i}>
+          <Folder tab={s.matter} class="scene-folder">
+            <div class="col">
+              {/* 1. the source */}
+              <div class:list={['src', `src-${s.source.kind}`]} data-step="src">
+                {s.source.kind === 'email' && (
+                  <>
+                    <div class="src-head">
+                      <p class="src-row">
+                        <span class="k">From</span>
+                        <span class="v strong">{s.source.from}</span>
+                        <span class="when">{s.source.when}</span>
+                      </p>
+                      <p class="src-row">
+                        <span class="k">To</span>
+                        <span class="v">{s.source.to}</span>
+                      </p>
+                      <p class="src-subject">{s.source.subject}</p>
+                    </div>
+                    <p class="src-body">
+                      {s.source.body.map((seg, j) =>
+                        typeof seg === 'string' ? seg : <span class="mk" data-step={`mk${j}`}>{seg.mark}</span>,
+                      )}
+                    </p>
+                  </>
+                )}
+                {s.source.kind === 'calendar' && (
+                  <>
+                    <div class="src-head src-bar">
+                      <span class="k">Calendar</span>
+                      <span class="when">{s.source.when}</span>
+                    </div>
+                    <div class="cal">
+                      <span class="cal-tile">
+                        <span class="cal-m">{s.source.month}</span>
+                        <span class="cal-d">{s.source.day}</span>
+                      </span>
+                      <span class="cal-text">
+                        <span class="cal-title">
+                          {s.source.title.map((seg, j) =>
+                            typeof seg === 'string' ? seg : <span class="mk" data-step={`mk${j}`}>{seg.mark}</span>,
+                          )}
+                        </span>
+                        <span class="cal-time">
+                          {s.source.time.map((seg, j) =>
+                            typeof seg === 'string' ? seg : <span class="mk" data-step={`mk${j + 10}`}>{seg.mark}</span>,
+                          )}
+                        </span>
+                      </span>
+                    </div>
+                  </>
+                )}
+                {s.source.kind === 'document' && (
+                  <>
+                    <div class="src-head src-bar">
+                      <span class="k">Document</span>
+                      <span class="when">{s.source.when}</span>
+                    </div>
+                    <div class="doc">
+                      <span class="doc-type">DOCX</span>
+                      <span class="doc-text">
+                        <span class="doc-file">
+                          {s.source.file.map((seg, j) =>
+                            typeof seg === 'string' ? seg : <span class="mk" data-step={`mk${j}`}>{seg.mark}</span>,
+                          )}
+                        </span>
+                        <span class="doc-meta">
+                          {s.source.meta.map((seg, j) =>
+                            typeof seg === 'string' ? seg : <span class="mk" data-step={`mk${j + 10}`}>{seg.mark}</span>,
+                          )}
+                        </span>
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* 3. the connector */}
+              <div class="cx" data-step="cx">
+                <span class="cx-label">{s.label}</span>
+                <span class="cx-line" />
+              </div>
+            </div>
+          </Folder>
+
+          {/* margin note, beside the source's time */}
+          <div class="note" data-step="note">
+            <MarginNote text={s.note} arrow="left" arrowSize="sm" wrap reveal={false} rotate={-2} />
+          </div>
+
+          {/* 4 to 6. the slip and its stamp */}
+          <div class="slip" data-step="slip">
+            <div class="slip-head">
+              <span class="slip-kind">Proposed time entry</span>
+              <span class="slip-status"><span class="slip-dot" />For approval</span>
+            </div>
+            <div class="slip-body">
+              <div class="slip-top">
+                <div class="f">
+                  <span class="k">Matter</span>
+                  <span class="v strong">{s.matter}</span>
+                </div>
+                <div class="f f-time">
+                  <span class="k">Time</span>
+                  <span class="hrs">
+                    <span class="num" data-count={s.slip.hours}>{s.slip.hours}</span>
+                    <span class="u">hrs</span>
+                  </span>
+                </div>
+              </div>
+              <div class="f f-narr">
+                <span class="k">Narrative</span>
+                <span class="v narr" data-type={s.slip.narrative}>
+                  <span class="typed">{s.slip.narrative}</span><span class="caret" /><span class="rest" />
+                </span>
+              </div>
+              <div class="slip-meta">
+                <div class="f">
+                  <span class="k">Date</span>
+                  <span class="v mono">{s.slip.date}</span>
+                </div>
+                <div class="f">
+                  <span class="k">Timekeeper</span>
+                  <span class="v mono">{s.slip.tk}</span>
+                </div>
+                <div class="f">
+                  <span class="k">UTBMS</span>
+                  <span class="chip" data-step="chip">{s.slip.code}</span>
+                </div>
+              </div>
+              <p class="slip-src">
+                <span class="k">Source</span>
+                <span class="v">{s.slip.source}</span>
+              </p>
+            </div>
+            <div class="stamp" data-step="stamp">
+              <Stamp text="Approved" date="Posted to Smokeball" reveal={false} rotate={-4} />
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="hloop-controls">
+    <div class="dots" role="group" aria-label="Examples">
+      {
+        scenes.map((s, i) => (
+          <button
+            type="button"
+            class="dot"
+            data-goto={i}
+            aria-label={`Example ${i + 1} of ${scenes.length}: ${kinds[i]}, ${s.matter}`}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            <span class="dot-mark" />
+          </button>
+        ))
+      }
+    </div>
+    <button
+      type="button"
+      class="pause"
+      data-loop-toggle
+      data-label-pause="Pause the animation"
+      data-label-play="Play the animation"
+      aria-label="Pause the animation"
+      aria-pressed="false"
+    >
+      <svg class="pause-i" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3v10M11 3v10" /></svg>
+      <svg class="play-i" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3l8 5-8 5z" /></svg>
+    </button>
+  </div>
+
+  <p class="sr-only">
+    Illustration in three examples. First, a sent email about a revised expert disclosure becomes a proposed time entry:
+    review revised expert disclosure for Dr. Lin and prepare redline to page 3, 0.4 hours, code L340, A104, approved
+    and posted to Smokeball. Second, an 18-minute call with a claims adjuster on the calendar becomes a 0.3 hour entry.
+    Third, 42 minutes of editing interrogatory responses becomes a 0.7 hour entry.
+  </p>
+  <figcaption class="hloop-cap">Illustration. Names and matters are invented; the mechanism is the one running in production.</figcaption>
+</figure>
+
+<script>
+  import { controlLoop, motionAllowed } from '../../scripts/motion';
+
+  // Timeline (ms) within a scene. Typing length depends on the narrative.
+  const T = { src: 150, mk: [650, 1050], note: 1250, cx: 1650, slip: 2150, type: 2400 };
+  const PER_CHAR = 26;
+  const COUNT_MS = 600;
+  const HOLD_MS = 1600;
+  const FADE_MS = 450;
+
+  function setup(root: HTMLElement) {
+    const scenes = Array.from(root.querySelectorAll<HTMLElement>('.scene'));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-goto]'));
+    const tallyEl = root.querySelector<HTMLElement>('[data-tally]');
+    const startTally = Number(root.dataset.startTally ?? 0);
+    const tallies = scenes.map((s) => Number(s.querySelector<HTMLElement>('[data-count]')?.dataset.count ?? 0));
+    const finals: number[] = [];
+    tallies.reduce((sum, h, i) => ((finals[i] = Math.round((sum + h) * 10) / 10), finals[i]!), startTally);
+
+    let index = 0;
+    let t = 0;
+    let last = 0;
+    let raf = 0;
+    let fading: HTMLElement | null = null;
+
+    const timeline = (scene: HTMLElement) => {
+      const narr = scene.querySelector<HTMLElement>('[data-type]');
+      const chars = narr?.dataset.type?.length ?? 60;
+      const typeEnd = T.type + chars * PER_CHAR;
+      const count = typeEnd + 120;
+      const chip = count + 380;
+      const stamp = count + COUNT_MS + 250;
+      const tally = stamp + 420;
+      const done = tally + 520;
+      return { typeEnd, count, chip, stamp, tally, done, end: done + HOLD_MS };
+    };
+
+    const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
+    const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+
+    function render(scene: HTMLElement, i: number, time: number) {
+      const tl = timeline(scene);
+      const on = (sel: string, at: number) =>
+        scene.querySelectorAll<HTMLElement>(sel).forEach((el) => el.classList.toggle('on', time >= at));
+      on('[data-step="src"]', T.src);
+      const marks = Array.from(scene.querySelectorAll<HTMLElement>('.mk'));
+      marks.forEach((el, j) => el.classList.toggle('on', time >= (T.mk[j] ?? T.mk[T.mk.length - 1]! + 300 * j)));
+      on('[data-step="note"]', T.note);
+      on('[data-step="cx"]', T.cx);
+      on('[data-step="slip"]', T.slip);
+      on('[data-step="chip"]', tl.chip);
+      on('[data-step="stamp"]', tl.stamp);
+
+      // typing
+      const narr = scene.querySelector<HTMLElement>('[data-type]');
+      if (narr) {
+        const text = narr.dataset.type ?? '';
+        const n = Math.max(0, Math.min(text.length, Math.floor((time - T.type) / PER_CHAR)));
+        const typed = narr.querySelector('.typed')!;
+        const rest = narr.querySelector('.rest')!;
+        if (typed.textContent?.length !== n) {
+          typed.textContent = text.slice(0, n);
+          rest.textContent = text.slice(n);
+        }
+        narr.classList.toggle('typing', time >= T.type && time < tl.typeEnd + 300);
+      }
+      // tenths
+      const num = scene.querySelector<HTMLElement>('[data-count]');
+      if (num) {
+        const target = Number(num.dataset.count);
+        const v = time < tl.count ? 0 : target * ease((time - tl.count) / COUNT_MS);
+        const text = fmt(v);
+        if (num.textContent !== text) num.textContent = text;
+      }
+      // tally
+      if (tallyEl) {
+        const before = i === 0 ? startTally : finals[i - 1]!;
+        const after = finals[i]!;
+        const v = time < tl.tally ? before : before + (after - before) * ease((time - tl.tally) / 500);
+        const text = fmt(v);
+        if (tallyEl.textContent !== text) tallyEl.textContent = text;
+        root.classList.toggle('tally-up', time >= tl.tally && time < tl.tally + 900);
+      }
+    }
+
+    function show(i: number, time: number) {
+      const prev = scenes[index]!;
+      index = (i + scenes.length) % scenes.length;
+      const next = scenes[index]!;
+      if (prev !== next) {
+        prev.classList.remove('is-active');
+        fading = prev;
+        window.setTimeout(() => {
+          if (fading === prev && !prev.classList.contains('is-active')) render(prev, scenes.indexOf(prev), -1);
+        }, FADE_MS + 50);
+      }
+      next.classList.add('is-active');
+      dots.forEach((d, j) => d.setAttribute('aria-pressed', String(j === index)));
+      t = time;
+      render(next, index, t);
+    }
+
+    /** Complete the current scene now, without transitions. */
+    function settle() {
+      root.classList.add('settling');
+      const tl = timeline(scenes[index]!);
+      t = Math.max(t, tl.done);
+      render(scenes[index]!, index, t);
+      void root.offsetWidth;
+      requestAnimationFrame(() => root.classList.remove('settling'));
+    }
+
+    function frame(now: number) {
+      const dt = Math.min(64, now - last);
+      last = now;
+      t += dt;
+      const tl = timeline(scenes[index]!);
+      if (t >= tl.end) show(index + 1, 0);
+      else render(scenes[index]!, index, t);
+      raf = requestAnimationFrame(frame);
+    }
+
+    dots.forEach((dot, j) =>
+      dot.addEventListener('click', () => {
+        show(j, 0);
+        if (!loop.running()) settle();
+      }),
+    );
+
+    // Motion allowed: arm the hidden starting states and start from an empty scene 1.
+    if (motionAllowed()) {
+      root.dataset.armed = '';
+      show(0, 0);
+    }
+
+    const loop = controlLoop(root);
+    // Until the loop has run once (it starts when it comes on screen), a stop is not a
+    // pause: keep scene 1 empty so its first build is seen.
+    let started = false;
+    loop.onChange((running) => {
+      cancelAnimationFrame(raf);
+      if (running) {
+        started = true;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      } else if (started || !motionAllowed()) {
+        settle();
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-hero-loop]').forEach(setup);
+</script>
+
+<style>
+  /* ---------- frame ---------- */
+  .hloop {
+    container-type: inline-size;
+    width: 100%;
+  }
+  .hloop-stage {
+    position: relative;
+    display: grid;
+  }
+  .scene {
+    grid-area: 1 / 1;
+    position: relative;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 450ms var(--ease-soft),
+      visibility 0s linear 450ms;
+  }
+  .scene.is-active {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      opacity 450ms var(--ease-soft) 120ms,
+      visibility 0s;
+  }
+  /* without JavaScript only scene 1 shows */
+  :global(html:not(.js)) .scene:not(:first-of-type) {
+    display: none;
+  }
+
+  /* ---------- shared bits ---------- */
+  .k {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .strong {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .when {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  /* the highlighter marker: sweeps left to right */
+  .mk {
+    background-image: linear-gradient(var(--color-pad-200), var(--color-pad-200));
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    border-radius: 2px;
+    padding: 0.05em 0.16em;
+    margin-inline: -0.16em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* ---------- source cards ---------- */
+  .src {
+    position: relative;
+    z-index: 1;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    color: var(--color-ink-2);
+  }
+  .src-head {
+    padding: 0.625rem 0.9375rem 0.5625rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .src-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    background: var(--color-bone);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+  .src-row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.375rem;
+    font-size: 0.84375rem;
+    line-height: 1.5;
+  }
+  .src-subject {
+    margin-top: 0.125rem;
+    font-size: 0.84375rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .src-body {
+    padding: 0.625rem 0.9375rem 0.75rem;
+    font-size: 0.84375rem;
+    line-height: 1.55;
+  }
+  .cal,
+  .doc {
+    display: flex;
+    gap: 0.875rem;
+    align-items: center;
+    padding: 0.875rem 0.9375rem 0.9375rem;
+  }
+  .cal-tile {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    width: 3rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+    background: var(--color-paper);
+  }
+  .cal-m {
+    width: 100%;
+    padding: 0.125rem 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-paper);
+    background: var(--color-redline-600);
+  }
+  .cal-d {
+    padding: 0.0625rem 0 0.1875rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.375rem;
+    line-height: 1.1;
+    color: var(--color-ink);
+  }
+  .cal-text,
+  .doc-text {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .cal-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+  .cal-time,
+  .doc-meta {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--color-ink-2);
+  }
+  .doc-type {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 3.25rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 3px 10px 3px 3px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-inkblue-700);
+    background: var(--color-inkblue-50);
+  }
+  .doc-file {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  /* ---------- connector ---------- */
+  .cx {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding-left: 1.75rem;
+  }
+  .cx-line {
+    position: absolute;
+    left: 1.75rem;
+    top: 0.25rem;
+    bottom: -1.5rem;
+    width: 1px;
+    background: var(--color-green-600);
+    transform-origin: top;
+  }
+  .cx-line::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -2.5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-green-600);
+  }
+  .cx-label {
+    padding-left: 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--color-green-700);
+    white-space: nowrap;
+  }
+
+  /* ---------- slip ---------- */
+  .slip {
+    position: relative;
+    z-index: 2;
+    margin-left: 7%;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+    container-type: inline-size;
+  }
+  .slip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4375rem 0.9375rem;
+    background: var(--color-bone);
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+  .slip-kind {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+  }
+  .slip-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-paper);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+  }
+  .slip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-pad-400);
+    box-shadow: 0 0 0 1px rgb(122 91 0 / 0.35);
+  }
+  .slip-body {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.625rem 0.9375rem 0;
+  }
+  .f {
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    min-width: 0;
+  }
+  .v {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+  .slip-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+  .f-time {
+    justify-items: end;
+  }
+  .hrs {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    line-height: 1;
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-ink);
+  }
+  .u {
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+  .f-narr {
+    padding-top: 0.4375rem;
+    border-top: 1px dashed var(--color-rule-2);
+  }
+  .narr {
+    font-size: 0.90625rem;
+    line-height: 1.5;
+  }
+  .rest {
+    color: transparent;
+  }
+  .caret {
+    display: none;
+    width: 0;
+    height: 1em;
+    margin-right: -1.5px;
+    border-right: 1.5px solid var(--color-ink);
+    vertical-align: -0.14em;
+  }
+  .narr.typing .caret {
+    display: inline-block;
+  }
+  .slip-meta {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+  }
+  .chip {
+    justify-self: start;
+    padding: 0 0.375rem;
+    border: 1px solid var(--color-green-100);
+    border-radius: var(--radius-xs);
+    background: var(--color-green-50);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--color-green-800);
+    white-space: nowrap;
+  }
+  .slip-src {
+    display: flex;
+    gap: 0.625rem;
+    align-items: baseline;
+    padding: 0.4375rem 0 0.5625rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .slip-src .v {
+    color: var(--color-ink-2);
+  }
+  /* narrow: the stamp straddles the slip's bottom edge, clear of the Source line */
+  .stamp {
+    position: absolute;
+    z-index: 3;
+    right: 0.5rem;
+    bottom: -2.875rem;
+  }
+  .scene {
+    padding-bottom: 2.75rem;
+  }
+  @container (max-width: 22rem) {
+    .slip-meta {
+      grid-template-columns: auto auto;
+    }
+    .slip-meta > :last-child {
+      grid-column: 1 / -1;
+    }
+    .slip-status {
+      display: none;
+    }
+  }
+
+  /* ---------- tally chip and margin note (desktop only) ---------- */
+  .tally,
+  .note {
+    display: none;
+  }
+  .tally {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.5rem 0.875rem 0.5625rem;
+    border: 1px solid rgb(122 91 0 / 0.22);
+    border-radius: var(--radius-md);
+    background: var(--color-pad-100);
+    box-shadow: var(--shadow-card);
+    transition: background-color 300ms ease;
+  }
+  :global(.tally-up) .tally {
+    background: var(--color-pad-300);
+  }
+  .tally-k {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-pad-700);
+  }
+  .tally-v {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+  }
+  .tally-n {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-ink);
+  }
+  .tally-u {
+    font-size: 0.8125rem;
+    color: var(--color-pad-700);
+  }
+
+  /* ---------- mobile column (default) ---------- */
+  .scene :global(.scene-folder) {
+    padding-top: 0;
+  }
+  .scene :global(.scene-folder .fld-back),
+  .scene :global(.scene-folder .fld-front) {
+    display: none;
+  }
+  .scene :global(.scene-folder .fld-papers) {
+    padding: 0;
+  }
+  .slip {
+    margin-top: -0.25rem;
+  }
+
+  /* ---------- desk layout (container 560 px and up) ---------- */
+  @container (min-width: 35rem) {
+    .scene {
+      height: 34.25rem;
+      padding-bottom: 0;
+    }
+    .tally,
+    .note {
+      display: flex;
+    }
+    .scene :global(.scene-folder) {
+      position: absolute;
+      top: 1.5rem;
+      left: 0;
+      width: 63%;
+      height: 19.75rem;
+      padding-top: var(--tab-h);
+    }
+    .scene :global(.scene-folder .fld-back) {
+      display: block;
+    }
+    .scene :global(.scene-folder .fld-papers) {
+      height: 100%;
+      padding: 0.875rem 0.875rem 0;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .cx {
+      flex: 1;
+      align-items: flex-start;
+      padding-top: 1rem;
+      padding-left: 0;
+      justify-content: flex-end;
+    }
+    .cx-line {
+      left: auto;
+      right: 1.875rem;
+      top: 0.375rem;
+      bottom: 0;
+    }
+    .cx-label {
+      padding-left: 0;
+      padding-right: 2.75rem;
+    }
+    .note {
+      position: absolute;
+      z-index: 4;
+      top: 4.375rem;
+      left: calc(63% - 0.5rem);
+      right: 0;
+    }
+    .slip {
+      position: absolute;
+      left: 31%;
+      right: 0;
+      top: 16.75rem;
+      margin: 0;
+    }
+    .stamp {
+      right: -0.625rem;
+      bottom: -0.5rem;
+    }
+  }
+
+  /* ---------- controls ---------- */
+  .hloop-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  :global(html:not(.js)) .hloop-controls {
+    display: none;
+  }
+  .dots {
+    display: flex;
+    gap: 0;
+  }
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 2.75rem;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    border-radius: var(--radius-xs);
+  }
+  .dot-mark {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-ink-3);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      width 200ms var(--ease-soft);
+  }
+  .dot[aria-pressed='true'] .dot-mark {
+    width: 20px;
+    border-radius: 4px;
+    border-color: var(--color-green-800);
+    background: var(--color-green-800);
+  }
+  .pause {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: auto;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+    color: var(--color-ink-2);
+    cursor: pointer;
+  }
+  .pause:hover {
+    background: var(--color-bone);
+  }
+  .pause path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pause .play-i path {
+    fill: currentColor;
+    stroke-width: 1;
+  }
+  .play-i {
+    display: none;
+  }
+  .pause[aria-pressed='true'] .pause-i {
+    display: none;
+  }
+  .pause[aria-pressed='true'] .play-i {
+    display: block;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pause {
+      display: none;
+    }
+  }
+  .hloop-cap {
+    flex: 1;
+    order: 0;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+    margin-top: 0.5rem;
+  }
+
+  /* ---------- the build (only when motion is allowed: data-armed) ---------- */
+  [data-armed] .scene [data-step] {
+    transition:
+      opacity 360ms var(--ease-soft),
+      translate 360ms var(--ease-soft),
+      scale 180ms cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+  [data-armed] .scene [data-step='src']:not(.on) {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  [data-armed] .scene .mk {
+    transition: background-size 460ms var(--ease-soft);
+  }
+  [data-armed] .scene .mk:not(.on) {
+    background-size: 0% 100%;
+  }
+  [data-armed] .scene [data-step='cx']:not(.on) .cx-label {
+    opacity: 0;
+  }
+  [data-armed] .scene .cx-label {
+    transition: opacity 300ms var(--ease-soft) 200ms;
+  }
+  [data-armed] .scene .cx-line {
+    transition: scale 420ms var(--ease-soft);
+  }
+  [data-armed] .scene [data-step='cx']:not(.on) .cx-line {
+    scale: 1 0;
+  }
+  [data-armed] .scene [data-step='slip']:not(.on) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  [data-armed] .scene [data-step='chip']:not(.on) {
+    opacity: 0;
+  }
+  [data-armed] .scene [data-step='stamp'] {
+    transition:
+      opacity 110ms linear,
+      scale 180ms cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+  [data-armed] .scene [data-step='stamp']:not(.on) {
+    opacity: 0;
+    scale: 1.35;
+  }
+  [data-armed] .scene [data-step='note'] :global(.mn-arrow path) {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 480ms var(--ease-soft);
+  }
+  [data-armed] .scene [data-step='note']:not(.on) :global(.mn-arrow path) {
+    stroke-dashoffset: 1;
+  }
+  [data-armed] .scene [data-step='note'] :global(.mn-text) {
+    transition: opacity 300ms var(--ease-soft) 380ms;
+  }
+  [data-armed] .scene [data-step='note']:not(.on) :global(.mn-text) {
+    opacity: 0;
+  }
+  /* a settle (pause) shows the finished scene at once */
+  .settling *,
+  .settling *::before,
+  .settling *::after {
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene,
+    .scene.is-active {
+      transition: none;
+    }
+  }
+</style>

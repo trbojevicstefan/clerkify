@@ -1,0 +1,160 @@
+---
+/**
+ * StoryScroll part (step 7): the October invoice excerpt for the matter. Three
+ * earlier lines in grey, the new line highlighted with its arithmetic, and the
+ * subtotal (the stage script ticks it up by the new line's amount).
+ * Example rate: Clio average lawyer rate, October 2026 ($362).
+ */
+interface Props {
+  live?: boolean;
+  class?: string;
+}
+
+const { live = false, class: className } = Astro.props;
+const rate = 362;
+const earlier = [
+  { date: '10/06', text: 'Review deposition notice and calendar hearing dates.', hours: 0.2 },
+  { date: '10/08', text: 'Telephone conference with client re expert retention.', hours: 0.3 },
+  { date: '10/12', text: 'Draft letter to opposing counsel re deposition schedule.', hours: 0.5 },
+];
+const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const before = earlier.reduce((s, l) => s + l.hours * rate, 0);
+const line = 0.4 * rate;
+const total = before + line;
+---
+
+<div class:list={['iv', className]}>
+  <div class="iv-head">
+    <span class="iv-title">Invoice</span>
+    <span class="iv-meta">Hargrove v. Mercy Regional · October 2026</span>
+  </div>
+  <div class="iv-cols" aria-hidden="true"><span>Date</span><span>Description</span><span>Hrs</span><span>Amount</span></div>
+  <ul>
+    {
+      earlier.map((l) => (
+        <li class="iv-row iv-old">
+          <span class="iv-date">{l.date}</span>
+          <span class="iv-text">{l.text}</span>
+          <span class="iv-hrs">{l.hours.toFixed(1)}</span>
+          <span class="iv-amt">{money(l.hours * rate)}</span>
+        </li>
+      ))
+    }
+    <li class="iv-row iv-new">
+      <span class="iv-date">10/13</span>
+      <span class="iv-text">
+        Review revised expert disclosure for Dr. Lin and prepare redline to page 3.
+        <span class="iv-calc">0.4 x ${money(rate)} = ${money(line)}</span>
+      </span>
+      <span class="iv-hrs">0.4</span>
+      <span class="iv-amt">{money(line)}</span>
+    </li>
+  </ul>
+  <p class="iv-sub">
+    <span>Subtotal</span>
+    <span class="iv-sub-v" data-subtotal-from={live ? money(before) : undefined} data-subtotal-to={live ? money(total) : undefined}
+      >${money(total)}</span
+    >
+  </p>
+  <p class="iv-foot">example rate: Clio average, October 2026</p>
+</div>
+
+<style>
+  .iv {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+    color: var(--color-ink-2);
+  }
+  .iv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1rem 1.25rem 0.875rem;
+    border-bottom: 2px solid var(--color-ink);
+  }
+  .iv-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: var(--color-ink);
+  }
+  .iv-meta {
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-3);
+    text-align: right;
+  }
+  .iv-cols,
+  .iv-row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 2.25rem 4.25rem;
+    gap: 0.75rem;
+    padding: 0.5rem 1.25rem;
+  }
+  .iv-cols {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .iv-cols > :nth-child(n + 3),
+  .iv-hrs,
+  .iv-amt {
+    text-align: right;
+  }
+  .iv-row {
+    padding-block: 0.5625rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+  .iv-date,
+  .iv-hrs,
+  .iv-amt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding-top: 0.0625rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .iv-old {
+    color: var(--color-ink-3);
+  }
+  .iv-new {
+    background: var(--color-pad-200);
+    color: var(--color-ink);
+  }
+  .iv-calc {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    color: var(--color-pad-700);
+  }
+  .iv-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.75rem 1.25rem 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .iv-sub-v {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.375rem;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .iv-foot {
+    padding: 0.25rem 1.25rem 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+  }
+</style>

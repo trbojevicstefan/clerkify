@@ -1,4 +1,9 @@
 ---
+/**
+ * Home page, DESIGN-V2 section 7. Sections whose scene is being built on the
+ * `scenes` branch keep their V1 component for now; a comment marks each swap:
+ * <!-- SCENE: Name (scenes branch) -->
+ */
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -6,7 +11,6 @@ import Highlight from '../components/Highlight.astro';
 import Button from '../components/Button.astro';
 import CheckList from '../components/CheckList.astro';
 import FirmsStrip from '../components/FirmsStrip.astro';
-import StaysGoes from '../components/StaysGoes.astro';
 import Ledger from '../components/Ledger.astro';
 import Steps from '../components/Steps.astro';
 import Calculator from '../components/Calculator.astro';
@@ -21,7 +25,9 @@ import PadNote from '../components/PadNote.astro';
 import PracticeAreaList from '../components/PracticeAreaList.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import HeroFlow from '../components/mock/HeroFlow.astro';
+import HeroLoop from '../components/scenes/HeroLoop.astro';
+import RedlineWeek from '../components/scenes/RedlineWeek.astro';
+import StoryScroll from '../components/scenes/StoryScroll.astro';
 
 import { routes, site } from '../data/site';
 import { clerks } from '../data/clerks';
@@ -43,97 +49,85 @@ const website = {
 ---
 
 <Base title={title} description={description} jsonLd={[website]}>
-  <!-- Hero -->
+  <!-- Hero (paper) -->
   <section class="hero section-paper" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">AI clerks for law firms</p>
-        <h1 id="hero-title" class="hero-title text-h1">
-          <span class="hero-line">You already did the work.</span>
-          <span class="hero-line">We make sure <Highlight draw nowrap>it gets billed.</Highlight></span>
-        </h1>
-        <p class="hero-lead text-lead">
-          Clerkify builds AI clerks into Smokeball, Clio and Outlook. They find the billable work that never reached a
-          timesheet, write the entry in your words, and post it once you approve. The data entry, filing and chasing
-          around your matters go with them.
-        </p>
-        <div class="hero-actions">
-          <Button book size="lg" />
-          <Button href="#calculator" variant="link">See what your inbox is hiding</Button>
+    <div class="wrap">
+      <p class="eyebrow">AI clerks for law firms</p>
+      <h1 id="hero-title" class="hero-title text-h1">
+        <span class="hero-line">You already did the work.</span>
+        <span class="hero-line">We make sure <Highlight draw nowrap>it gets billed.</Highlight></span>
+      </h1>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-lead text-lead">
+            Clerkify builds AI clerks into Smokeball, Clio and Outlook. They find the billable work that never reached
+            a timesheet, write the entry in your words, and post it once you approve. The data entry, filing and
+            chasing around your matters go with them.
+          </p>
+          <div class="hero-actions">
+            <Button book size="lg" />
+            <Button href="#calculator" variant="link">See what your inbox is hiding</Button>
+          </div>
+          <CheckList
+            class="hero-checks"
+            items={['Attorney approval on every entry', 'Runs on infrastructure you control', 'Fixed price per phase']}
+          />
         </div>
-        <CheckList
-          class="hero-checks"
-          items={['Attorney approval on every entry', 'Runs on infrastructure you control', 'Fixed price per phase']}
-        />
-      </div>
-      <div class="hero-figure">
-        <HeroFlow />
+        <div class="hero-figure">
+          <HeroLoop />
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Firms strip -->
-  <Section tone="bone" space="slim" class="strip">
+  <!-- Firms strip (bone) -->
+  <Section tone="bone" space="slim">
     <FirmsStrip />
   </Section>
 
-  <!-- § 1 The line we draw -->
+  <!-- § 1 What this is (paper): RedlineWeek -->
   <Section tone="paper" id="what-this-is" labelledby="s1-title">
     <SectionHead
-        id="s1-title"
-        mark="§ 1"
-        eyebrow="What this is"
-        title="We do not touch the law. We take everything else off your desk."
-        lead="There is plenty of AI that wants to write your brief. This is not that. Clerkify does the work around the legal work: the time entries, the filing, the data entry, the dates, the invoices. The judgment, the strategy and the client stay with you."
-      />
-    <StaysGoes
-      class="block-gap"
-      stays={[
-        'Legal advice and strategy',
-        'Anything that goes to a client, a court or opposing counsel',
-        'The decision to bill, edit or drop every entry',
-        'The final word on every date and document',
-      ]}
-      goes={[
-        'Finding the work that never reached a timesheet',
-        'Writing the narrative and setting the tenths',
-        'Typing entries into Smokeball or Clio',
-        'Filing email and attachments to the right matter',
-        'Pulling parties, dates and amounts out of contracts and notices',
-        'Reading vendor invoices and filing them to the matter',
-      ]}
+      id="s1-title"
+      mark="§ 1"
+      eyebrow="What this is"
+      title="We do not touch the law. We take everything else off your desk."
+      lead="There is plenty of AI that wants to write your brief. This is not that. Clerkify does the work around the legal work: the time entries, the filing, the data entry, the dates, the invoices. The judgment, the strategy and the client stay with you."
     />
+    <RedlineWeek class="mt-12" />
   </Section>
 
-  <!-- § 2 Billable time -->
-  <Section tone="bone" id="billable-time" labelledby="s2-title">
+  <!-- § 2 How it works (bone): StoryScroll -->
+  <Section tone="bone" id="how-it-works" labelledby="s2-title">
+    <SectionHead id="s2-title" mark="§ 2" eyebrow="How it works">
+      <Fragment slot="title">Follow one email from <Highlight>7:42 pm to the invoice.</Highlight></Fragment>
+    </SectionHead>
+    <StoryScroll class="mt-12" />
+    <p class="fine mt-14">Illustration. Names and matters are invented; the mechanism is the one running in production.</p>
+  </Section>
+
+  <!-- § 3 Exhibit A (ledger) -->
+  <Section tone="ledger" id="billable-time" labelledby="s3-title">
     <SectionHead
-      id="s2-title"
-      mark="§ 2"
+      id="s3-title"
+      mark="§ 3"
       eyebrow="Billable time"
       title="A two-day test on one firm’s mailbox found 26.5 hours nobody had billed."
       lead="Campbell Huber is a malpractice defense litigation firm in Texas. Its attorneys work out of Outlook, and time was rebuilt at the end of the day or lost. We ran the Time Clerk over two days of real email. Nothing posted until an attorney approved it."
     />
-    <Ledger
-      class="block-gap"
-      exhibit="Exhibit A · Two-day dry run, Campbell Huber, PLLC"
-      items={[
-        { value: '329', label: 'Messages reviewed' },
-        { value: '135', label: 'Billable' },
-        { value: '94', label: 'Entries proposed' },
-        { value: '26.5', label: 'Hours surfaced' },
-        { value: '29', label: 'Flagged for an attorney' },
-      ]}
-    />
-    <Steps
-      class="steps-gap"
-      steps={[
-        { title: 'Reads', body: 'Sent mail, calendar and documents, only where you allow it.' },
-        { title: 'Matches', body: 'Each piece of work to its matter.' },
-        { title: 'Writes', body: 'The narrative in your style, the tenths, the code your firm uses.' },
-        { title: 'Waits', body: 'You approve, edit or drop. Approved entries post to Smokeball or Clio, once.' },
-      ]}
-    />
+    <!-- SCENE: DryRunFunnel (scenes branch) -->
+    <div class="exhibit-paper mt-12">
+      <Ledger
+        exhibit="Exhibit A · Two-day dry run, Campbell Huber, PLLC"
+        items={[
+          { value: '329', label: 'Messages reviewed' },
+          { value: '135', label: 'Billable' },
+          { value: '94', label: 'Entries proposed' },
+          { value: '26.5', label: 'Hours surfaced' },
+          { value: '29', label: 'Flagged for an attorney' },
+        ]}
+      />
+    </div>
     <div class="section-foot">
       <p class="fine">
         The clerk proposes time only for work that happened, with the source attached. It never invents time and never
@@ -143,20 +137,21 @@ const website = {
     </div>
   </Section>
 
-  <!-- § 3 Data entry -->
-  <Section tone="paper" id="data-entry" labelledby="s3-title">
+  <!-- § 4 Exhibit B and your numbers (paper) -->
+  <Section tone="paper" id="data-entry" labelledby="s4-title">
     <Split ratio="8/4" align="end">
       <div>
-        <SectionHead id="s3-title" mark="§ 3" eyebrow="Data entry">
+        <SectionHead id="s4-title" mark="§ 4" eyebrow="Data entry">
           <Fragment slot="title">2,000 entries into Smokeball. <Highlight nowrap>Nobody typed them.</Highlight></Fragment>
         </SectionHead>
-        <p class="s3-body text-lead">
+        <p class="s4-body text-lead">
           At Campbell Huber the clerk has put more than 2,000 entries into Smokeball. Typed by hand, that is 20 to 30
           hours a month. At the average US lawyer rate of $362 an hour, that is $7,240 to $10,860 of attorney time a
           month spent on typing. Use your own rate below.
         </p>
         <p class="footnote">Average rate: Clio, October 2026.</p>
       </div>
+      <!-- SCENE: PostedStream (scenes branch) -->
       <Ledger
         slot="side"
         size="md"
@@ -173,16 +168,17 @@ const website = {
     </div>
   </Section>
 
-  <!-- § 4 The clerks -->
-  <Section tone="bone" id="clerks" labelledby="s4-title">
+  <!-- § 5 What we automate (manila) -->
+  <Section tone="manila" id="clerks" labelledby="s5-title">
     <SectionHead
-      id="s4-title"
-      mark="§ 4"
+      id="s5-title"
+      mark="§ 5"
       eyebrow="What we automate"
       title="One clerk for each job that is not law."
       lead="Each one is built into your own systems and does one job a person at your firm does by hand today. Most firms start with one."
     />
-    <CardGrid as="ul" columns={3} class="block-gap">
+    <!-- SCENE: ClerkBinder (scenes branch) -->
+    <CardGrid as="ul" columns={3} class="mt-12">
       {
         clerks.map((c) => (
           <li>
@@ -196,16 +192,17 @@ const website = {
     </div>
   </Section>
 
-  <!-- § 5 Your software -->
-  <Section tone="paper" id="software" labelledby="s5-title">
+  <!-- § 6 Your software (paper) -->
+  <Section tone="paper" id="software" labelledby="s6-title">
     <SectionHead
-      id="s5-title"
-      mark="§ 5"
+      id="s6-title"
+      mark="§ 6"
       eyebrow="Your software"
       title="Built into the software your firm already pays for."
       lead="You do not switch systems and your team does not learn a new one. The clerk works inside your practice management software and your mailbox."
     />
-    <LogoWall class="block-gap" groups={homeSoftwareGroups} columns={7} />
+    <!-- SCENE: SoftwareFlow diagram, Outlook to clerk to Smokeball / Clio (scenes branch) -->
+    <LogoWall class="mt-12" groups={homeSoftwareGroups} columns={7} />
     <div class="section-foot">
       <p class="fine">
         If it has an API, we connect it properly. If it does not, the clerk works the screen the way your paralegal
@@ -215,24 +212,25 @@ const website = {
     </div>
   </Section>
 
-  <!-- § 6 Results (dark band) -->
-  <Section tone="dark" id="results" labelledby="s6-title">
+  <!-- § 7 In production (dark) -->
+  <Section tone="dark" id="results" labelledby="s7-title">
     <SectionHead
-      id="s6-title"
-      mark="§ 6"
+      id="s7-title"
+      mark="§ 7"
       eyebrow="In production"
       title="Four law firms run this today."
       lead="Each card is a live system: the practice, what we built, and what it moved."
     />
-    <FirmGrid class="block-gap" />
+    <FirmGrid class="mt-12" />
     <div class="section-foot">
       <Button href={routes.results} variant="link-on-dark">Read the cases</Button>
     </div>
   </Section>
 
-  <!-- § 7 In their words -->
-  <Section tone="paper" id="in-their-words" labelledby="s7-title">
-    <SectionHead id="s7-title" mark="§ 7" eyebrow="In their words" />
+  <!-- § 8 In their words (paper) -->
+  <Section tone="paper" id="in-their-words" labelledby="s8-title">
+    <SectionHead id="s8-title" mark="§ 8" eyebrow="In their words" />
+    <!-- SCENE: PleadingPaper quotes (scenes branch) -->
     <div class="quote-grid">
       <QuoteBlock
         quote="A personal AI assistant that operates like a well-trained legal clerk: deadline-aware, consistent with matter data, approval-first, and available whenever the practice needs support."
@@ -250,16 +248,17 @@ const website = {
     </div>
   </Section>
 
-  <!-- § 8 Control -->
-  <Section tone="bone" id="control" labelledby="s8-title">
+  <!-- § 9 Control (bone) -->
+  <Section tone="bone" id="control" labelledby="s9-title">
     <SectionHead
-      id="s8-title"
-      mark="§ 8"
+      id="s9-title"
+      mark="§ 9"
       eyebrow="Control"
       title="The clerk drafts. The attorney decides."
       lead="Legal work fails on trust long before it fails on capability. So the senior person can always see what the clerk did, approve it or refuse it, and the client file never leaves infrastructure the firm controls."
     />
-    <Split ratio="8/4" class="block-gap">
+    <!-- SCENE: ApprovalGate (scenes branch) -->
+    <Split ratio="8/4" class="mt-12">
       <PointGrid
         items={[
           {
@@ -293,11 +292,12 @@ const website = {
     </div>
   </Section>
 
-  <!-- § 9 How it starts -->
-  <Section tone="paper" id="how-it-starts" labelledby="s9-title">
-    <SectionHead id="s9-title" mark="§ 9" eyebrow="How it starts" title="From a call to a clerk in production in weeks." />
+  <!-- § 10 How it starts (paper) -->
+  <Section tone="paper" id="how-it-starts" labelledby="s10-title">
+    <SectionHead id="s10-title" mark="§ 10" eyebrow="How it starts" title="From a call to a clerk in production in weeks." />
+    <!-- SCENE: DocketSteps (scenes branch) -->
     <Steps
-      class="block-gap"
+      class="mt-12"
       steps={[
         {
           title: '30-minute call',
@@ -326,29 +326,33 @@ const website = {
     </div>
   </Section>
 
-  <!-- § 10 Practice areas -->
-  <Section tone="bone" id="practice-areas" labelledby="s10-title">
+  <!-- § 11 Your practice (bone) -->
+  <Section tone="bone" id="practice-areas" labelledby="s11-title">
     <SectionHead
-      id="s10-title"
-      mark="§ 10"
+      id="s11-title"
+      mark="§ 11"
       eyebrow="Your practice"
       title="Built around how your practice actually bills."
       lead="An hourly litigation firm loses time in email. A flat-fee closing practice loses it in data entry. A contingency firm loses it chasing records. The first clerk is different for each."
     />
-    <PracticeAreaList class="block-gap" />
+    <!-- SCENE: practice-area index tabs, Hourly / Flat fee / Contingency (scenes branch) -->
+    <PracticeAreaList class="mt-12" />
     <div class="section-foot">
       <Button href={routes.practiceAreas} variant="link">All practice areas</Button>
     </div>
   </Section>
 
-  <!-- § 11 Questions -->
-  <Section tone="paper" id="questions" labelledby="s11-title">
+  <!-- § 12 Questions (paper) -->
+  <Section tone="paper" id="questions" labelledby="s12-title">
     <div class="faq-grid">
-      <SectionHead id="s11-title" mark="§ 11" eyebrow="Questions" title="What firms ask before the first call." class="faq-head" />
+      <SectionHead id="s12-title" mark="§ 12" eyebrow="Questions" title="Asked and answered." class="faq-head" />
+      <!-- SCENE: AskedAndAnswered (scenes branch) -->
       <Faq items={faqs(homeFaqIds)} />
     </div>
   </Section>
 
+  <!-- Closing (dark) -->
+  <!-- SCENE: closing signature call to action with SignHere (scenes branch) -->
   <CtaBand id="closing">
     <Fragment slot="title"><span class="cta-line">Thirty minutes. Two workflows mapped.</span> <span class="cta-line">A straight answer.</span></Fragment>
   </CtaBand>
@@ -357,29 +361,26 @@ const website = {
 <style>
   /* Hero */
   .hero {
-    padding-top: clamp(2.75rem, 1.5rem + 4.5vw, 5.5rem);
-    padding-bottom: clamp(4.5rem, 3rem + 5vw, 7rem);
-  }
-  .hero-grid {
-    display: grid;
-    gap: 3.5rem;
-  }
-  .hero-copy {
-    max-width: 40rem;
+    padding-top: clamp(2rem, 1rem + 2.5vw, 2.75rem);
+    padding-bottom: clamp(4rem, 3rem + 4vw, 6rem);
   }
   .hero-title {
-    margin-top: 1.25rem;
+    margin-top: 0.75rem;
   }
   .hero-line {
     display: block;
   }
+  .hero-grid {
+    display: grid;
+    gap: 3rem;
+    margin-top: 2rem;
+  }
   .hero-lead {
-    margin-top: 1.5rem;
     max-width: 36rem;
     color: var(--color-ink-2);
   }
   .hero-actions {
-    margin-top: 2.25rem;
+    margin-top: 2rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -391,44 +392,29 @@ const website = {
     border-top: 1px solid var(--color-rule);
   }
   .hero-figure {
-    max-width: 34rem;
+    width: 100%;
+    max-width: 40rem;
   }
-  @media (min-width: 48rem) {
-    .hero-figure {
-      margin-inline: auto;
-      width: 100%;
-    }
-  }
-  @media (min-width: 64rem) {
+  @media (min-width: 80rem) {
     .hero-grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: 1.5rem;
       align-items: start;
+      margin-top: 2rem;
     }
     .hero-copy {
-      grid-column: 1 / span 7;
-      padding-top: 2.5rem;
+      grid-column: 1 / span 5;
+      padding-top: 0.25rem;
     }
     .hero-figure {
-      grid-column: 8 / span 5;
+      grid-column: 6 / span 7;
       max-width: none;
-      margin: 0;
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .cta-line {
-      display: block;
+      /* the tally chip rises beside the H1's second line; the folder tab stays clear of it */
+      margin-top: -2.5rem;
     }
   }
 
   /* Shared rhythm */
-  :global(.block-gap) {
-    margin-top: 3rem;
-  }
-  :global(.steps-gap) {
-    margin-top: 3.5rem;
-  }
   .section-foot {
     margin-top: 2.5rem;
     display: flex;
@@ -444,8 +430,22 @@ const website = {
     color: var(--color-ink-3);
   }
 
-  /* § 3 */
-  .s3-body {
+  /* § 3: the exhibit sits on a white sheet over the green-bar paper */
+  .exhibit-paper {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem 1.25rem 0.25rem;
+  }
+  @media (min-width: 48rem) {
+    .exhibit-paper {
+      padding: 1.75rem 2rem 0.5rem;
+    }
+  }
+
+  /* § 4 */
+  .s4-body {
     margin-top: 1.25rem;
     max-width: 38rem;
   }
@@ -459,9 +459,7 @@ const website = {
     scroll-margin-top: 5.5rem;
   }
 
-
-
-  /* § 7 */
+  /* § 8 */
   .quote-grid {
     margin-top: 2rem;
     display: grid;
@@ -480,8 +478,7 @@ const website = {
     }
   }
 
-
-  /* § 11 */
+  /* § 12 */
   .faq-grid {
     display: grid;
     gap: 2.5rem;
@@ -495,6 +492,11 @@ const website = {
     :global(.faq-head) {
       position: sticky;
       top: 6.5rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .cta-line {
+      display: block;
     }
   }
 </style>

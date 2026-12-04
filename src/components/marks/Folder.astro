@@ -10,7 +10,7 @@
  *
  * Props: tab (matter name, shown uppercase in mono), tabAt (left | center | right),
  * front (draw the front flap over the lower part of the papers), size (sm | md),
- * reveal (fade, default false), class.
+ * reveal (fade, default false), tabReveal ('type': the tab label types itself), class.
  * The folder sizes to its content; give it a width from the parent.
  */
 interface Props {
@@ -19,10 +19,12 @@ interface Props {
   front?: boolean;
   size?: 'sm' | 'md';
   reveal?: boolean;
+  /** Type the tab label when revealed (data-reveal="type" on the label). */
+  tabReveal?: 'type';
   class?: string;
 }
 
-const { tab, tabAt = 'left', front = false, size = 'md', reveal = false, class: className } = Astro.props;
+const { tab, tabAt = 'left', front = false, size = 'md', reveal = false, tabReveal, class: className } = Astro.props;
 ---
 
 <div
@@ -30,7 +32,7 @@ const { tab, tabAt = 'left', front = false, size = 'md', reveal = false, class: 
   data-reveal={reveal ? 'fade' : undefined}
 >
   <div class="fld-back" aria-hidden="true">
-    <span class="fld-tab"><span class="fld-tab-text">{tab}</span></span>
+    <span class="fld-tab"><span class="fld-tab-text" data-reveal={tabReveal}>{tab}</span></span>
   </div>
   <div class="fld-papers"><slot /></div>
   {front && <div class="fld-front" aria-hidden="true"></div>}

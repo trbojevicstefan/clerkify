@@ -31,23 +31,10 @@ const { del, ins, stack = false, reveal = true, delay, class: className } = Astr
   data-reveal={reveal ? 'strike' : undefined}
   data-reveal-delay={reveal && delay ? String(delay) : undefined}
 >
-  {
-    del && (
-      <del>
-        <span class="sr-only">deleted: </span>
-        {del}
-      </del>
-    )
-  }
+  {/* one line each: whitespace inside del/ins would carry the strike or the underline past the text */}
+  {del && <del><span class="sr-only">deleted: </span>{del}</del>}
   {del && ins && ' '}
-  {
-    ins && (
-      <ins>
-        <span class="sr-only">inserted: </span>
-        {ins}
-      </ins>
-    )
-  }
+  {ins && <ins><span class="sr-only">inserted: </span>{ins}</ins>}
   <slot />
 </span>
 
@@ -73,13 +60,9 @@ const { del, ins, stack = false, reveal = true, delay, class: className } = Astr
     text-underline-offset: 4px;
     text-decoration-skip-ink: none;
   }
-  .rl :global(del + ins) {
-    margin-left: 0.3em;
-  }
   .rl-stack :global(ins) {
     display: block;
     width: fit-content;
     margin-top: 0.25rem;
-    margin-left: 0;
   }
 </style>

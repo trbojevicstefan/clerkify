@@ -1,0 +1,245 @@
+---
+/**
+ * RedlineWeek (DESIGN-V2 section 6.2): the reader's week as a marked-up
+ * document. Amended clauses: the old task struck in red, the new one inserted
+ * in blue. Unchanged clauses (the practice of law) stay plain, bracketed to a
+ * margin comment. Clauses strike and insert one after another (140 ms stagger)
+ * when the card scrolls into view; the bracket and the comment come last.
+ *
+ *   <RedlineWeek />                                      the home page clauses
+ *   <RedlineWeek clauses={[{ del: '...', ins: '...' }, ..., { text: '...' }]} comment="..." />
+ *
+ * Props: clauses (amended: { del, ins }; unchanged: { text }; amended first, then
+ * unchanged), comment (the margin comment on the unchanged clauses), title (mono
+ * header), class. Practice pages pass eight clauses: five amended in that
+ * practice's vocabulary, three unchanged.
+ */
+import Redline from '../marks/Redline.astro';
+import CommentBubble from '../marks/CommentBubble.astro';
+
+export type Clause = { del: string; ins: string } | { text: string };
+
+interface Props {
+  clauses?: Clause[];
+  comment?: string;
+  title?: string;
+  class?: string;
+}
+
+const defaults: Clause[] = [
+  { del: 'Rebuild Tuesday’s time from memory on Friday afternoon.', ins: 'Approve finished time entries each morning.' },
+  { del: 'Retype the contract into the matter, the letter and the calendar.', ins: 'Check the matter the clerk opened.' },
+  { del: 'Drag email attachments into matter folders.', ins: 'Find every document already filed to its matter.' },
+  { del: 'Chase the provider for the records. Again.', ins: 'Read the summary.' },
+  { del: 'Match vendor invoices to file numbers by hand.', ins: 'Clear the short list the clerk could not match.' },
+  { text: 'Advise the client.' },
+  { text: 'Decide what goes to the court and to opposing counsel.' },
+  { text: 'Decide what gets billed.' },
+];
+
+const {
+  clauses = defaults,
+  comment = 'No changes proposed. This is the practice of law. It stays with you.',
+  title = 'Your week · As amended',
+  class: className,
+} = Astro.props;
+
+const amended = clauses.filter((c): c is { del: string; ins: string } => 'del' in c);
+const kept = clauses.filter((c): c is { text: string } => 'text' in c);
+const STAGGER = 140;
+const keptDelay = amended.length * STAGGER;
+const lastDelay = (amended.length + kept.length) * STAGGER + 420;
+---
+
+<figure class:list={['rw', className]} data-reveal-group>
+  <figcaption class="rw-head">
+    <span class="rw-title">{title}</span>
+    <span class="rw-legend" aria-hidden="true">
+      <span class="lg lg-del">deleted</span>
+      <span class="lg lg-ins">inserted</span>
+      <span class="lg lg-same">unchanged</span>
+    </span>
+  </figcaption>
+
+  <ol class="rw-list">
+    {
+      amended.map((c, i) => (
+        <li class="rw-clause">
+          <span class="rw-num" aria-hidden="true">
+            {i + 1}.
+          </span>
+          <span class="rw-text">
+            <Redline del={c.del} ins={c.ins} delay={i * STAGGER} />
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+
+  {
+    kept.length > 0 && (
+      <div class="rw-kept">
+        <ol class="rw-list rw-list-kept" start={amended.length + 1}>
+          {kept.map((c, i) => (
+            <li class="rw-clause">
+              <span class="rw-num" aria-hidden="true">
+                {amended.length + i + 1}.
+              </span>
+              <span class="rw-text">
+                <span class="rw-same" data-reveal="fade" data-reveal-delay={String(keptDelay + i * STAGGER)}>
+                  {c.text}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div class="rw-note">
+          <span class="rw-bracket" aria-hidden="true" data-reveal="fade" data-reveal-delay={String(lastDelay - 160)} />
+          <CommentBubble text={comment} delay={lastDelay} connector="left" class="rw-bubble" />
+        </div>
+      </div>
+    )
+  }
+</figure>
+
+<style>
+  .rw {
+    background: var(--color-bone);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    padding: 1.125rem 1.125rem 1.375rem;
+  }
+  .rw-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .rw-title {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .rw-legend {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8125rem;
+  }
+  .lg-del {
+    color: var(--color-redline-700);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-redline-600);
+    text-decoration-thickness: 1.5px;
+  }
+  .lg-ins {
+    color: var(--color-inkblue-700);
+    text-decoration: underline double;
+    text-decoration-color: var(--color-inkblue-600);
+    text-underline-offset: 3px;
+  }
+  .lg-same {
+    color: var(--color-ink);
+  }
+
+  .rw-clause {
+    display: grid;
+    grid-template-columns: 1.875rem minmax(0, 1fr);
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .rw-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    line-height: 1.6rem;
+    color: var(--color-ink-3);
+  }
+  .rw-same {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .rw-list-kept .rw-clause:last-child {
+    border-bottom: 0;
+  }
+  .rw-note {
+    margin: 1.75rem 0 0 1.875rem;
+  }
+  .rw-bracket {
+    display: none;
+  }
+  :global(.rw-bubble) {
+    max-width: 22rem;
+  }
+
+  @media (min-width: 48rem) {
+    .rw {
+      padding: 1.5rem 2rem 1.75rem;
+    }
+    .rw-clause {
+      font-size: 1.0625rem;
+      padding: 0.875rem 0;
+    }
+  }
+
+  /* Wide: the comment sits in the right margin, bracketed to the unchanged clauses */
+  @media (min-width: 56rem) {
+    .rw-kept {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      column-gap: 1rem;
+      align-items: stretch;
+    }
+    .rw-note {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding-left: 3.25rem;
+    }
+    .rw-bracket {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0.625rem;
+      bottom: 0.625rem;
+      width: 0.6875rem;
+      border: 1.5px solid color-mix(in srgb, var(--color-inkblue-600) 60%, transparent);
+      border-left: 0;
+      border-radius: 0 5px 5px 0;
+    }
+    /* the bubble's connector meets the bracket's spine */
+    .rw-note :global(.rw-bubble.cb-left::before) {
+      width: 2.5rem;
+    }
+    .rw-note :global(.rw-bubble.cb-left::after) {
+      display: none;
+    }
+    .rw-note :global(.rw-bubble) {
+      max-width: none;
+    }
+  }
+  @media (max-width: 55.99rem) {
+    /* narrow: bubble under clause 8, pointing up at it */
+    .rw-note :global(.rw-bubble.cb-left::before) {
+      top: auto;
+      bottom: 100%;
+      right: auto;
+      left: 1.25rem;
+      width: 1px;
+      height: 1.25rem;
+    }
+    .rw-note :global(.rw-bubble.cb-left::after) {
+      top: auto;
+      right: auto;
+      bottom: calc(100% + 1.25rem - 2px);
+      left: calc(1.25rem - 2px);
+    }
+  }
+</style>
