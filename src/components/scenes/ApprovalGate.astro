@@ -11,8 +11,9 @@
  * destination). For the Control section (bone) and /security/.
  *
  *   <ApprovalGate class="mt-12" />
- *   <ApprovalGate flag />            adds the SignHere flag at the gate (only on a
- *                                    page whose closing call has no flag: once per page)
+ *   <ApprovalGate flag />            adds the SignHere flag pointing at "An attorney approves"
+ *                                    (768 px and up; only on a page whose closing call has no
+ *                                    flag: the flag is once per page)
  *
  * Props: flag (default false), caption (default true), class.
  * Put the PadNote ("No autonomous filing ...") beside or under it in the page.
@@ -55,15 +56,11 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
   <div class="ag-diagram" aria-hidden="true" data-reveal-group>
     <p class="ag-legend">The clerk proposes · An attorney approves · It lands</p>
     <p class="ag-h ag-h-in">The clerk proposes</p>
-    <p class="ag-h ag-h-gate">An attorney approves</p>
+    <p class="ag-h ag-h-gate">
+      {flag && <SignHere point="right" rotate={2} delay={150} />}
+      <span>An attorney approves</span>
+    </p>
     <p class="ag-h ag-h-out">It lands</p>
-    {
-      flag && (
-        <span class="ag-flag">
-          <SignHere point="right" rotate={2} delay={150} />
-        </span>
-      )
-    }
 
     {
       rows.map((r, i) => (
@@ -145,9 +142,6 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-ink-3);
-  }
-  .ag-flag {
-    display: none;
   }
   .ag-row {
     display: grid;
@@ -318,6 +312,9 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     .ag-h-gate {
       grid-column: 2 / span 3;
       justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
       color: var(--color-ink);
     }
     .ag-h-out {
@@ -404,13 +401,6 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     }
     .ag-logos img {
       display: block;
-    }
-    .ag-flag {
-      display: block;
-      position: absolute;
-      top: -0.5rem;
-      left: 50%;
-      translate: -128% 0;
     }
 
     /* the rejected lane spans the grid's last row */

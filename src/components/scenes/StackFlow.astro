@@ -4,7 +4,7 @@
  * Outlook (icon and name) → Your clerk (the Clerkify mark) → Smokeball and Clio
  * (their real logos, as <img>), with two connector lines that draw in; under it
  * one mono line: READS WHAT YOU ALLOW · WRITES ONLY WHAT YOU APPROVE.
- * In a row from 640 px of available width, stacked with vertical lines below.
+ * In a row from 704 px of available width, stacked with vertical lines below.
  *
  *   <StackFlow class="mt-12" />
  *
@@ -190,11 +190,12 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
     text-transform: uppercase;
     color: var(--color-ink-2);
     text-align: center;
+    text-wrap: balance;
   }
 
-  @container sc (min-width: 40rem) {
+  @container sc (min-width: 44rem) {
     .sf-diagram {
-      grid-template-columns: auto minmax(2.5rem, 1fr) auto minmax(2.5rem, 1fr) auto;
+      grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr) auto;
       align-items: center;
       justify-items: stretch;
     }
@@ -202,10 +203,13 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
       width: auto;
     }
     .sf-link {
-      padding-inline: 0.875rem;
+      padding-inline: 0.5rem;
     }
-    .sf-node {
-      padding-inline: 1.5rem;
+    .sf-pms {
+      gap: 1rem;
+    }
+    .sf-pms img + img {
+      padding-left: 1rem;
     }
     .sf-line-h {
       display: block;
@@ -215,6 +219,20 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
     }
     .sf-cap {
       text-align: left;
+    }
+  }
+  @container sc (min-width: 56rem) {
+    .sf-link {
+      padding-inline: 0.875rem;
+    }
+    .sf-node {
+      padding-inline: 1.5rem;
+    }
+    .sf-pms {
+      gap: 1.25rem;
+    }
+    .sf-pms img + img {
+      padding-left: 1.25rem;
     }
   }
 </style>
