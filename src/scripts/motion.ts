@@ -53,7 +53,15 @@ function format(template: string, numText: string, value: number): string {
   return template.replace(numText, text);
 }
 
+/** A new run id for an element; a running count or typewriter stops when its id is stale. */
+function newRun(el: HTMLElement): string {
+  const run = String(Number(el.dataset.run ?? 0) + 1);
+  el.dataset.run = run;
+  return run;
+}
+
 function runCount(el: HTMLElement) {
+  const run = newRun(el);
   const final = el.dataset.countFinal;
   if (!final) return;
   const numText = final.match(/-?[\d,]*\.?\d+/)?.[0];
@@ -63,6 +71,7 @@ function runCount(el: HTMLElement) {
   const delay = parseDelay(el);
   const start = performance.now() + delay;
   const step = (now: number) => {
+    if (el.dataset.run !== run) return;
     const t = Math.min(1, Math.max(0, (now - start) / duration));
     el.textContent = t >= 1 ? final : format(final, numText, target * easeOut(t));
     if (t < 1) requestAnimationFrame(step);
@@ -73,8 +82,10 @@ function runCount(el: HTMLElement) {
 /* ---------- type ---------- */
 
 function runType(el: HTMLElement) {
+  const run = newRun(el);
   const text = el.textContent ?? '';
   if (!text.trim()) return;
+  el.dataset.typeText = text;
   const perChar = Number(el.dataset.typeSpeed ?? 28);
   const delay = parseDelay(el);
   const typed = document.createElement('span');
@@ -90,12 +101,14 @@ function runType(el: HTMLElement) {
   const start = performance.now() + delay;
   const total = text.length;
   const step = (now: number) => {
+    if (el.dataset.run !== run) return;
     const n = Math.min(total, Math.max(0, Math.floor((now - start) / perChar)));
     typed.textContent = text.slice(0, n);
     rest.textContent = text.slice(n);
     if (n < total) requestAnimationFrame(step);
     else
       window.setTimeout(() => {
+        if (el.dataset.run !== run) return;
         el.textContent = text;
         el.classList.remove('is-typing');
       }, 450);
@@ -126,6 +139,7 @@ function prepare(el: HTMLElement) {
 /** Reveal one element now (adds .is-in and starts JS-driven effects). */
 export function reveal(el: HTMLElement) {
   if (el.classList.contains('is-in')) return;
+  el.classList.remove('is-settled');
   el.classList.add('is-in');
   if (!motionAllowed()) return;
   const type = el.dataset.reveal || 'fade';
@@ -135,11 +149,32 @@ export function reveal(el: HTMLElement) {
 
 /** Reset an element so it can be revealed again (used by loops). */
 export function unreveal(el: HTMLElement) {
-  el.classList.remove('is-in');
+  newRun(el);
+  finishTyping(el);
+  el.classList.remove('is-in', 'is-settled');
   if ((el.dataset.reveal || 'fade') === 'count' && el.dataset.countFinal && motionAllowed()) {
     const numText = el.dataset.countFinal.match(/-?[\d,]*\.?\d+/)?.[0];
     if (numText) el.textContent = format(el.dataset.countFinal, numText, 0);
   }
+}
+
+/** Put back the full text of an interrupted typewriter. */
+function finishTyping(el: HTMLElement) {
+  if (el.classList.contains('is-typing') && el.dataset.typeText) {
+    el.textContent = el.dataset.typeText;
+    el.classList.remove('is-typing');
+  }
+}
+
+/**
+ * Show an element in its final state at once: no transition, no count, no typing
+ * (used when a reader scrolls past several steps of a scene quickly).
+ */
+export function settle(el: HTMLElement) {
+  newRun(el);
+  finishTyping(el);
+  el.classList.add('is-in', 'is-settled');
+  if ((el.dataset.reveal || 'fade') === 'count' && el.dataset.countFinal) el.textContent = el.dataset.countFinal;
 }
 
 function revealGroup(group: HTMLElement) {

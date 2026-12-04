@@ -25,6 +25,13 @@
   }
 }
 
+/* settle(): final state at once, no transition */
+.is-settled,
+.is-settled * {
+  transition: none !important;
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* fade: opacity + 10 px rise, 320 ms */
   html.js [data-reveal=''],

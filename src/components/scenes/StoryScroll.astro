@@ -106,6 +106,10 @@ const steps = [
       <div class="ly ly-phone">
         <StoryPhone />
       </div>
+      <p class="ly ly-status">
+        <span>Sent from a phone · Tue 7:42 pm</span>
+        <span class="ly-status-time">Time logged: <span class="ly-status-none">none</span></span>
+      </p>
       <div class="ly ly-queue">
         <StoryQueue>
           <div class="queue-space"></div>
@@ -135,7 +139,7 @@ const steps = [
 </p>
 
 <script>
-  import { motionAllowed, reveal, unreveal } from '../../scripts/motion';
+  import { motionAllowed, reveal, settle, unreveal } from '../../scripts/motion';
 
   const desktop = window.matchMedia('(min-width: 64rem)');
 
@@ -147,17 +151,19 @@ const steps = [
     const sub = stage.querySelector<HTMLElement>('[data-subtotal-from]');
     let current = 0;
     let tween = 0;
+    let lastChange = 0;
+    let fastTimer = 0;
 
     const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const num = (s: string) => Number(s.replace(/[^0-9.]/g, ''));
 
-    function subtotal(on: boolean) {
+    function subtotal(on: boolean, instant = false) {
       if (!sub) return;
       cancelAnimationFrame(tween);
       const from = num(sub.dataset.subtotalFrom ?? '0');
       const to = num(sub.dataset.subtotalTo ?? '0');
-      if (!on) {
-        sub.textContent = money(from);
+      if (!on || instant) {
+        sub.textContent = money(on ? to : from);
         return;
       }
       const start = performance.now() + 700;
@@ -174,6 +180,15 @@ const steps = [
       if (n === current) return;
       const prev = current;
       current = n;
+      // Scrolling fast (or jumping several steps): earlier steps resolve at once, nothing piles up.
+      const now = performance.now();
+      const fast = now - lastChange < 450 || Math.abs(n - prev) > 1;
+      lastChange = now;
+      if (fast) {
+        stage!.classList.add('st-fast');
+        clearTimeout(fastTimer);
+        fastTimer = window.setTimeout(() => stage!.classList.remove('st-fast'), 700);
+      }
       stage!.dataset.step = String(n);
       for (let k = 1; k <= steps.length; k++) stage!.classList.toggle(`at-${k}`, n >= k);
       steps.forEach((s, i) => s.classList.toggle('is-active', i + 1 === n));
@@ -183,9 +198,13 @@ const steps = [
           ...(el.hasAttribute('data-reveal') ? [el] : []),
           ...Array.from(el.querySelectorAll<HTMLElement>('[data-reveal]')),
         ];
-        targets.forEach((t) => (n >= at ? reveal(t) : unreveal(t)));
+        targets.forEach((t) => {
+          if (n < at) unreveal(t);
+          else if (n > at || fast) settle(t);
+          else reveal(t);
+        });
       }
-      if (n === 7 && prev !== 7) subtotal(true);
+      if (n === 7 && prev !== 7) subtotal(true, fast);
       if (n < 7 && prev >= 7) subtotal(false);
     }
 
@@ -358,6 +377,35 @@ const steps = [
       scale 680ms var(--ease-soft);
   }
 
+  /* fast scrolling: layers move quickly to where they belong */
+  .st-fast .ly {
+    transition-duration: 200ms;
+  }
+
+  /* the phone's status line at 1 and 2: nothing was logged */
+  .ly-status {
+    top: 27.25rem;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  .ly-status-none {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .at-3 .ly-status {
+    opacity: 0;
+    translate: -50% 0.75rem;
+  }
+
   /* folder: rises behind the phone at 3, shrinks with it at 4, leaves at 5 */
   .ly-folder {
     top: 1.625rem;
@@ -382,6 +430,11 @@ const steps = [
     translate: -50% 0;
     transform-origin: 50% -1.625rem;
   }
+  /* at 1 and 2 the phone is the whole picture: a little larger */
+  [data-step='1'] .ly-phone,
+  [data-step='2'] .ly-phone {
+    scale: 1.08;
+  }
   .at-2 :global(.ph-chip) {
     opacity: 1;
     scale: 1;
@@ -389,7 +442,8 @@ const steps = [
       opacity 300ms var(--ease-soft) 600ms,
       scale 300ms var(--ease-soft) 600ms;
   }
-  .at-4 :global(.ph-chip) {
+  /* the chip belongs to step 2; it leaves before the folder tab arrives */
+  .at-3 :global(.ph-chip) {
     opacity: 0;
     transition-delay: 0ms;
   }

@@ -391,11 +391,20 @@ const website = {
     padding-top: 1.25rem;
     border-top: 1px solid var(--color-rule);
   }
+  /* stacked (below 1152): the scene is centred and as wide as its desk layout likes */
   .hero-figure {
     width: 100%;
-    max-width: 40rem;
+    max-width: 46rem;
+    margin-inline: auto;
   }
-  @media (min-width: 80rem) {
+  /* two columns from 1152 px: the 7-column scene still gets its full desk layout */
+  @media (min-width: 72rem) {
+    .hero {
+      padding-top: 1.5rem;
+    }
+    .hero-title {
+      margin-top: 0.5rem;
+    }
     .hero-grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: 1.5rem;
@@ -409,8 +418,9 @@ const website = {
     .hero-figure {
       grid-column: 6 / span 7;
       max-width: none;
+      margin-inline: 0;
       /* the tally chip rises beside the H1's second line; the folder tab stays clear of it */
-      margin-top: -2.5rem;
+      margin-top: -2rem;
     }
   }
 
