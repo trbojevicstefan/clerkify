@@ -1,0 +1,135 @@
+---
+/**
+ * Case: Spencer Law (CONTENT.md section 4; public case study wording on
+ * n8nlab.io, without agent or tool names). Exhibit: the firm's own statement
+ * on pleading paper.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import VignetteIntake from '../../components/scenes/vignettes/VignetteIntake.astro';
+import VignetteDocket from '../../components/scenes/vignettes/VignetteDocket.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import CaseCover from '../../components/company/CaseCover.astro';
+import CaseNav from '../../components/company/CaseNav.astro';
+import CaseStays from '../../components/company/CaseStays.astro';
+import Workflow from '../../components/company/Workflow.astro';
+import WorkflowList from '../../components/company/WorkflowList.astro';
+import CaseIntro from '../../components/company/CaseIntro.astro';
+import StatementExhibit from '../../components/company/StatementExhibit.astro';
+
+import { routes } from '../../data/site';
+import { firms } from '../../data/firms';
+
+const firm = firms['spencer-law'];
+const title = 'Spencer Law: closings intake into Smokeball | Clerkify';
+const description =
+  'A Chicago-area residential closings practice: each realtor’s contract read into a new Smokeball matter, key dates on the calendar, every letter held for approval.';
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Results', href: routes.results },
+      { label: firm.name, href: routes.caseSpencerLaw },
+    ]}
+    eyebrow={`Case · ${firm.practice}`}
+    lead="A residential real estate practice in the Chicago area, on Smokeball and Microsoft 365. The clerk turns a realtor’s email into an open matter with its dates, and prepares the letters the attorney approves."
+  >
+    <Fragment slot="title">42 years of closings. <Highlight draw>One clerk instead of a folder tree.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#built" variant="link">What we built</Button>
+    <CaseCover slot="figure" id="spencer-law" />
+  </PageHero>
+
+  <!-- The firm and the problem (bone) -->
+  <Section tone="bone" id="firm" labelledby="firm-title">
+    <CaseIntro
+      firmTitle="One attorney, 42 years of closings, buyer and seller side."
+      problemTitle="Every closing is a chain of dates, and the same data typed three times."
+    >
+      <p slot="firm">
+          {firm.name} is a residential real estate practice in Oakbrook Terrace, Illinois, serving Chicago and the suburbs.
+          It closes for buyers and for sellers at a flat fee per closing. Matters live in Smokeball; mail, calendar and files
+          in Microsoft 365, SharePoint and OneDrive.
+        </p>
+      <p slot="problem">
+          The closing date drives attorney review, condo review, the financing contingency and title, and those dates have to
+          match on the matter and on the calendar. The same contract data went into the matter, the letters and the calendar
+          for every file, and every letter starts from the firm’s own templates.
+        </p>
+    </CaseIntro>
+  </Section>
+
+  <!-- What we built (paper) -->
+  <Section tone="paper" id="built" labelledby="built-title">
+    <SectionHead id="built-title" eyebrow="What we built" title="From the realtor’s email to the first letter, held for approval." />
+    <WorkflowList>
+      <Workflow n="01" title="Intake from the realtor’s email">
+        <p>
+          When a contract arrives, the clerk reads it and pulls out the parties, property address, PIN, agents, attorney
+          contacts, acceptance and closing dates, earnest money and title company.
+        </p>
+        <p>It opens the matter in Smokeball, as a purchase or a sale, and fills it in for the attorney to check.</p>
+        <VignetteIntake slot="figure" id="sl-intake" formLabel="New matter in Smokeball" resultChip="Key dates email · held for approval" />
+      </Workflow>
+      <Workflow n="02" title="Key dates on the matter and the calendar" flip>
+        <p>
+          Attorney review, condo review, financing contingency and closing are kept as explicit dates on the matter and the
+          calendar. The key dates email is generated from the firm’s own template and held until the attorney approves it.
+        </p>
+        <p>The client is invited to the Smokeball client portal.</p>
+        <VignetteDocket
+          slot="figure"
+          id="sl-docket"
+          noticeTitle="Purchase contract"
+          noticeText="Buyer shall secure a written mortgage commitment on or before December 30, 2026."
+          highlight="December 30, 2026"
+          tile={{ month: 'Dec', day: '30', time: 'Deadline', label: 'Mortgage commitment' }}
+          matter="Alvarez purchase, 1418 W. Linden Ave."
+          place={false}
+        />
+      </Workflow>
+    </WorkflowList>
+  </Section>
+
+  <!-- Exhibit A: their words (manila) -->
+  <Section tone="manila" id="exhibit-a" labelledby="exhibit-a-title">
+    <SectionHead
+      id="exhibit-a-title"
+      eyebrow="Exhibit A · In their words"
+      title="How the firm describes its clerk."
+    />
+    <StatementExhibit
+      class="mt-14"
+      letter="A"
+      quote="A personal AI assistant that operates like a well-trained legal clerk: deadline-aware, consistent with matter data, approval-first, and available whenever the practice needs support."
+      who={firm.name}
+      context="How the firm describes its clerk."
+    />
+  </Section>
+
+  <!-- What stays with the attorney, the stack (bone) -->
+  <Section tone="bone" id="stays" labelledby="stays-title">
+    <CaseStays
+      id="spencer-law"
+      title="The clerk prepares the file. The attorney runs the closing."
+      items={[
+        'Every letter and email to a client, a realtor or a title company, drafted and held until the attorney approves it.',
+        'The final word on every date.',
+        'The review of the contract and every negotiation that follows.',
+        'The advice, at the closing table and before it.',
+      ]}
+    />
+  </Section>
+
+  <Section tone="paper" space="slim">
+    <CaseNav id="spencer-law" />
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+

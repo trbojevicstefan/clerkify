@@ -1,0 +1,87 @@
+---
+/**
+ * The API scopes a vendor approved for one firm, as a plain document: a mono
+ * header, the scope names in two columns with a thin tick, and a footnote.
+ * Facts only (CONTENT.md section 4: Dimmich Litigation's approved Smokeball
+ * scopes). No usage notes are invented for the scopes.
+ *
+ *   <ScopeSheet title="Smokeball API · scopes approved for Dimmich Litigation" scopes={[...]} note="..." />
+ */
+import Icon from '../Icon.astro';
+
+interface Props {
+  title: string;
+  scopes: string[];
+  note?: string;
+  class?: string;
+}
+
+const { title, scopes, note, class: className } = Astro.props;
+---
+
+<figure class:list={['ss', className]}>
+  <figcaption class="ss-head">{title}</figcaption>
+  <ul class="ss-list">
+    {
+      scopes.map((s) => (
+        <li>
+          <Icon name="check" size={16} strokeWidth={1.75} class="ss-tick" />
+          <span>{s}</span>
+        </li>
+      ))
+    }
+  </ul>
+  {note && <p class="ss-note">{note}</p>}
+</figure>
+
+<style>
+  .ss {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem 1.25rem 1.125rem;
+  }
+  @media (min-width: 48rem) {
+    .ss {
+      padding: 1.5rem 1.75rem 1.375rem;
+    }
+  }
+  .ss-head {
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule-2);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.45;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .ss-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .ss-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+  :global(.ss-tick) {
+    flex: none;
+    color: var(--color-green-600);
+  }
+  .ss-note {
+    margin-top: 0.875rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+</style>

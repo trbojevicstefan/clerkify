@@ -1,0 +1,95 @@
+---
+/**
+ * One proof figure on a white sheet with its exhibit sticker on the top-left
+ * corner: the figure (Besley, counts up on view), what it measures, and the
+ * source line in mono. Real numbers from CONTENT.md section 4 only.
+ *
+ *   <ExhibitCard letter="C" figure="$2,500" label="of time already earned and never billed."
+ *                note="Found in discovery, before anything was built." source="VanHook Law Office" />
+ */
+import ExhibitSticker from '../marks/ExhibitSticker.astro';
+
+interface Props {
+  letter: string;
+  figure: string;
+  label: string;
+  note?: string;
+  /** Mono source line, e.g. the firm name. */
+  source: string;
+  /** Count up on view (default true). */
+  count?: boolean;
+  class?: string;
+}
+
+const { letter, figure, label, note, source, count = true, class: className } = Astro.props;
+---
+
+<figure class:list={['xc', className]}>
+  <ExhibitSticker letter={letter} corner size="sm" />
+  <p class="xc-figure">
+    <span data-reveal={count ? 'count' : undefined}>{figure}</span>
+  </p>
+  <p class="xc-label">{label}</p>
+  {note && <p class="xc-note">{note}</p>}
+  <figcaption class="xc-source">
+    <span class="sr-only">Exhibit {letter}. Source: </span>{source}
+  </figcaption>
+</figure>
+
+<style>
+  .xc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 2.25rem 1.5rem 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  @media (min-width: 48rem) {
+    .xc {
+      padding: 2.5rem 2rem 1.5rem;
+    }
+  }
+  .xc-figure {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-figure);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+  }
+  .xc-label {
+    margin-top: 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.1875rem;
+    line-height: 1.35;
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+  .xc-note {
+    margin-top: 0.5rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-2);
+  }
+  .xc-source {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .xc-note + .xc-source,
+  .xc-label + .xc-source {
+    border-top: 0;
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+/**
+ * Case: Campbell Huber, PLLC (CONTENT.md section 4). Public facts only.
+ * Exhibits: A, the two-day dry run (DryRunFunnel); B, 2,000+ entries posted to
+ * Smokeball (PostedStream).
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import VignetteTime from '../../components/scenes/vignettes/VignetteTime.astro';
+import VignetteBilling from '../../components/scenes/vignettes/VignetteBilling.astro';
+import DryRunFunnel from '../../components/scenes/DryRunFunnel.astro';
+import PostedStream from '../../components/scenes/PostedStream.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import CaseCover from '../../components/company/CaseCover.astro';
+import CaseNav from '../../components/company/CaseNav.astro';
+import CaseStays from '../../components/company/CaseStays.astro';
+import Workflow from '../../components/company/Workflow.astro';
+import WorkflowList from '../../components/company/WorkflowList.astro';
+import CaseIntro from '../../components/company/CaseIntro.astro';
+
+import { routes } from '../../data/site';
+import { firms } from '../../data/firms';
+
+const firm = firms['campbell-huber'];
+const title = 'Campbell Huber, PLLC: Outlook to Smokeball time | Clerkify';
+const description =
+  'A Texas malpractice defense firm: 26.5 unbilled hours found in a two-day dry run, then 2,000+ entries put into Smokeball that nobody typed. Every one approved.';
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Results', href: routes.results },
+      { label: firm.name, href: routes.caseCampbellHuber },
+    ]}
+    eyebrow={`Case · ${firm.practice}`}
+    lead="A malpractice defense litigation firm in Addison, Texas, on Smokeball and Outlook. The clerk turns sent mail into time entries and files vendor invoices to the matter. An attorney approves every one."
+  >
+    <Fragment slot="title">26.5 hours found in two days of email. <Highlight draw>2,000 entries nobody typed.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#built" variant="link">What we built</Button>
+    <CaseCover slot="figure" id="campbell-huber" />
+  </PageHero>
+
+  <!-- The firm and the problem (bone) -->
+  <Section tone="bone" id="firm" labelledby="firm-title">
+    <CaseIntro
+      firmTitle="A litigation defense firm that works out of Outlook."
+      problemTitle="The billable work happened in email. Much of it never reached a timesheet."
+    >
+      <p slot="firm">
+          {firm.name} is a litigation defense firm in Addison, Texas. Its own site lists professional malpractice defense,
+          licensing board defense, products liability, EMS defense, personal injury defense and insurance coverage. The
+          attorneys work in Outlook; matters, time and billing live in Smokeball; the team talks in Slack.
+        </p>
+      <p slot="problem">
+          A review, a reply, a redline sent from a phone at night. Time was rebuilt at the end of the day, or lost. And every
+          vendor invoice that reached the invoices mailbox needed a person to read it, find the matter, mark the file number
+          and file it.
+        </p>
+    </CaseIntro>
+  </Section>
+
+  <!-- What we built (paper) -->
+  <Section tone="paper" id="built" labelledby="built-title">
+    <SectionHead id="built-title" eyebrow="What we built" title="Two workflows, both ending at an attorney’s approval." />
+    <WorkflowList>
+      <Workflow n="01" title="Time from Outlook into Smokeball">
+        <p>
+          The clerk reads each sent message, picks the matter, writes the narrative and sets the tenths. The attorney
+          confirms, edits or drops it in a review portal, with a login per attorney and an approval trail.
+        </p>
+        <p>The approved entry posts to Smokeball. One stable source ID per message means nothing posts twice.</p>
+        <VignetteTime slot="figure" id="ch-time" codes={false} stampText="Posted to Smokeball" />
+      </Workflow>
+      <Workflow n="02" title="Vendor invoices, read and filed" flip>
+        <p>
+          The clerk watches the invoices mailbox and reads each PDF for vendor, amount, cause number and parties. It matches
+          the invoice to a matter, stamps the file number on the PDF and files it.
+        </p>
+        <p>Anything it cannot match goes to an exception queue for a person.</p>
+        <VignetteBilling slot="figure" id="ch-billing" />
+      </Workflow>
+    </WorkflowList>
+  </Section>
+
+  <!-- Exhibit A (ledger) -->
+  <Section tone="ledger" id="exhibit-a" labelledby="exhibit-a-title">
+    <SectionHead
+      id="exhibit-a-title"
+      eyebrow="Exhibit A · The dry run"
+      title="Two days of real email. 26.5 hours nobody had recorded."
+      lead="We ran the Time Clerk over two days of the firm’s sent mail. Nothing posted until an attorney approved it. The same test can run on your own mailbox."
+    />
+    <DryRunFunnel class="mt-12" />
+  </Section>
+
+  <!-- Exhibit B (paper) -->
+  <Section tone="paper" id="exhibit-b" labelledby="exhibit-b-title">
+    <SectionHead id="exhibit-b-title" eyebrow="Exhibit B · In production">
+      <Fragment slot="title">2,000 entries into Smokeball. <Highlight nowrap>Nobody typed them.</Highlight></Fragment>
+      <Fragment slot="lead">Typed by hand, that is 20 to 30 hours a month of data entry.</Fragment>
+    </SectionHead>
+    <PostedStream class="mt-14" letter="B" />
+  </Section>
+
+  <!-- What stays with the attorney, the stack (bone) -->
+  <Section tone="bone" id="stays" labelledby="stays-title">
+    <CaseStays
+      id="campbell-huber"
+      title="The clerk proposes. The attorney decides what is billed."
+      items={[
+        'Whether each entry is billed, edited or dropped, under the attorney’s own login.',
+        'Every narrative, before it posts to Smokeball.',
+        'Anything the clerk is unsure of. In the dry run it flagged 29 of 94 entries instead of guessing.',
+        'Invoices that match no matter. They wait in the exception queue for a person.',
+        'Strategy, advice and everything that goes to a client or a court.',
+      ]}
+    />
+  </Section>
+
+  <Section tone="paper" space="slim">
+    <CaseNav id="campbell-huber" />
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+

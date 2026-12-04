@@ -1,0 +1,62 @@
+---
+/**
+ * The firm and the problem, side by side from 1024 px (case pages). The firm
+ * in one paragraph of public facts; the problem in the firm's own terms.
+ *
+ *   <CaseIntro firmTitle="..." problemTitle="...">
+ *     <p slot="firm">...</p>
+ *     <p slot="problem">...</p>
+ *   </CaseIntro>
+ *
+ * The firm heading carries `headingId` (pass it to Section labelledby).
+ */
+interface Props {
+  firmTitle: string;
+  problemTitle: string;
+  headingId?: string;
+  class?: string;
+}
+
+const { firmTitle, problemTitle, headingId = 'firm-title', class: className } = Astro.props;
+---
+
+<div class:list={['ci', className]}>
+  <div>
+    <p class="eyebrow">The firm</p>
+    <h2 id={headingId} class="ci-title">{firmTitle}</h2>
+    <div class="ci-body"><slot name="firm" /></div>
+  </div>
+  <div>
+    <p class="eyebrow">The problem</p>
+    <h2 class="ci-title">{problemTitle}</h2>
+    <div class="ci-body"><slot name="problem" /></div>
+  </div>
+</div>
+
+<style>
+  .ci {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .ci {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 4rem;
+    }
+  }
+  .ci-title {
+    margin-top: 1rem;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    max-width: 28ch;
+    text-wrap: balance;
+  }
+  .ci-body {
+    margin-top: 1rem;
+    max-width: 36rem;
+    color: var(--color-ink-2);
+  }
+  .ci-body :global(p + p) {
+    margin-top: 0.875rem;
+  }
+</style>

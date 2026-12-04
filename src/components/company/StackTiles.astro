@@ -1,0 +1,112 @@
+---
+/**
+ * A firm's stack as a short row of logo tiles (case pages). Same tile rules
+ * as LogoWall (CONTENT.md section 15: lockups as <img>, icon brands with their
+ * name, Microsoft 365 captioned, text tiles where no usable file exists), but
+ * the tiles keep their size and sit left-aligned, so a stack of three looks
+ * as deliberate as a stack of five. Items may include text-only entries for
+ * systems with no logo (e.g. county land record portals).
+ */
+import { fitLogo } from '../../data/logos';
+import type { Software } from '../../data/software';
+
+interface Props {
+  items: Software[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+
+function size(item: Software) {
+  if (!item.logo) return null;
+  if (item.kind === 'icon') return fitLogo(item.logo, { maxWidth: 26, maxHeight: 26, area: 26 * 26 });
+  if (item.kind === 'captioned') return fitLogo(item.logo, { maxWidth: 96, maxHeight: 22, area: 1700 });
+  return fitLogo(item.logo, { maxWidth: Math.min(item.maxWidth ?? 120, 120), maxHeight: 32, area: 2300, optical: item.optical ?? 1 });
+}
+---
+
+<ul class:list={['st', className]}>
+  {
+    items.map((item) => {
+      const s = size(item);
+      return (
+        <li class:list={['st-tile', `st-${item.kind}`]}>
+          {item.kind === 'logo' && item.logo && s && (
+            <img src={item.logo.src} width={s.width} height={s.height} alt={`${item.name} logo`} loading="lazy" decoding="async" />
+          )}
+          {item.kind === 'captioned' && item.logo && s && (
+            <>
+              <img src={item.logo.src} width={s.width} height={s.height} alt="" loading="lazy" decoding="async" />
+              <span class="st-caption">{item.label}</span>
+            </>
+          )}
+          {item.kind === 'icon' && item.logo && s && (
+            <>
+              <img src={item.logo.src} width={s.width} height={s.height} alt="" loading="lazy" decoding="async" />
+              <span class="st-name">{item.label}</span>
+            </>
+          )}
+          {item.kind === 'text' && <span class="st-text">{item.name}</span>}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .st {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr));
+    gap: 0.75rem;
+  }
+  @media (min-width: 64rem) {
+    .st {
+      grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    }
+  }
+  .st-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 5rem;
+    padding: 0.75rem 0.875rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .st-tile img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .st-captioned {
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  .st-caption {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--color-ink-3);
+  }
+  .st-icon {
+    text-align: left;
+  }
+  .st-icon img {
+    flex: none;
+  }
+  .st-name,
+  .st-text {
+    font-size: 0.875rem;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--color-ink-2);
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .st-text {
+    font-size: 0.9375rem;
+  }
+</style>

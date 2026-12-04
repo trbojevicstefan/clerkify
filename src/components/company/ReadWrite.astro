@@ -1,0 +1,244 @@
+---
+/**
+ * What the clerk reads and what it writes in a practice management system,
+ * with the approval gate between them: Reads | An attorney approves | Writes.
+ * Below, one line of what it never does on its own. Used on the Smokeball and
+ * Clio pages. Items use the vendor's own nouns (matters, memos, fees, bills).
+ *
+ *   <ReadWrite system="Smokeball" reads={[{ term, note }]} writes={[...]} never={['...']} />
+ *
+ * Stacked below 1024 px (the gate becomes a horizontal double rule).
+ */
+interface Item {
+  term: string;
+  note?: string;
+}
+
+interface Props {
+  /** Product name for the column headings. */
+  system: string;
+  reads: Item[];
+  writes: Item[];
+  never?: string[];
+  class?: string;
+}
+
+const { system, reads, writes, never = [], class: className } = Astro.props;
+---
+
+<div class:list={['rwg', className]}>
+  <div class="rwg-grid">
+    <section class="rwg-col" aria-labelledby="rwg-reads">
+      <h3 class="rwg-head" id="rwg-reads">
+        <span class="rwg-kicker">Reads</span>
+        <span class="rwg-sub">Only what your firm allows</span>
+      </h3>
+      <ul class="rwg-list">
+        {
+          reads.map((item) => (
+            <li>
+              <span class="rwg-term">{item.term}</span>
+              {item.note && <span class="rwg-note">{item.note}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="rwg-gate" aria-hidden="true">
+      <span class="rwg-gate-label">An attorney approves</span>
+    </div>
+
+    <section class="rwg-col" aria-labelledby="rwg-writes">
+      <h3 class="rwg-head" id="rwg-writes">
+        <span class="rwg-kicker">Writes to {system}</span>
+        <span class="rwg-sub">After an attorney approves</span>
+      </h3>
+      <ul class="rwg-list">
+        {
+          writes.map((item) => (
+            <li>
+              <span class="rwg-term">{item.term}</span>
+              {item.note && <span class="rwg-note">{item.note}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  {
+    never.length > 0 && (
+      <div class="rwg-never">
+        <p class="rwg-never-label">Never on its own</p>
+        <ul class="rwg-never-list">
+          {never.map((n) => <li>{n}</li>)}
+        </ul>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .rwg-grid {
+    display: grid;
+    gap: 0;
+  }
+  .rwg-col {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem 1.25rem 0.5rem;
+  }
+  @media (min-width: 48rem) {
+    .rwg-col {
+      padding: 1.5rem 1.75rem 0.75rem;
+    }
+  }
+  .rwg-head {
+    display: grid;
+    gap: 0.25rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .rwg-kicker {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+  }
+  .rwg-sub {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .rwg-list li {
+    padding: 0.875rem 0 0.9375rem;
+  }
+  .rwg-list li + li {
+    border-top: 1px solid var(--color-rule);
+  }
+  .rwg-term {
+    display: block;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+  .rwg-note {
+    display: block;
+    margin-top: 0.1875rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+
+  /* The gate: a double rule with its label (horizontal when stacked) */
+  .rwg-gate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 4.5rem;
+  }
+  .rwg-gate::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 5px;
+    translate: 0 -50%;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .rwg-gate-label {
+    position: relative;
+    padding: 0.375rem 0.75rem;
+    background: var(--color-green-800);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.78125rem;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-paper);
+    white-space: nowrap;
+  }
+  @media (min-width: 64rem) {
+    .rwg-grid {
+      grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr);
+      align-items: stretch;
+    }
+    .rwg-gate {
+      height: auto;
+    }
+    .rwg-gate::before {
+      left: 50%;
+      right: auto;
+      top: 0;
+      bottom: 0;
+      height: auto;
+      width: 5px;
+      translate: -50% 0;
+      border: 0;
+      border-left: 1px solid var(--color-ink);
+      border-right: 1px solid var(--color-ink);
+    }
+    .rwg-gate-label {
+      white-space: normal;
+      width: 5.75rem;
+      padding: 0.5rem 0.375rem;
+      text-align: center;
+    }
+  }
+
+  .rwg-never {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 0.625rem;
+  }
+  .rwg-never-label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-redline-700);
+  }
+  .rwg-never-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.5rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-2);
+  }
+  .rwg-never-list li {
+    position: relative;
+    padding-left: 1rem;
+  }
+  .rwg-never-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.5rem;
+    height: 1.5px;
+    background: var(--color-ink-3);
+  }
+  @media (min-width: 64rem) {
+    .rwg-never {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>

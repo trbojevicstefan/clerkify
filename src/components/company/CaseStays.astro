@@ -1,0 +1,103 @@
+---
+/**
+ * The close of a case page: "What stays with the attorney" (a short ruled
+ * list) beside the firm's stack as logo tiles and the link to the firm's own
+ * website (only where it is verified; VanHook Law Office has none).
+ */
+import SectionHead from '../SectionHead.astro';
+import Button from '../Button.astro';
+import StackTiles from './StackTiles.astro';
+import { caseFirm, stackOf, type CaseId } from '../../data/cases';
+import type { Software } from '../../data/software';
+
+interface Props {
+  id: CaseId;
+  /** h2 of the section. */
+  title: string;
+  items: string[];
+  /** Text-only systems to add to the stack (no logo exists). */
+  extraStack?: Software[];
+  headingId?: string;
+  class?: string;
+}
+
+const { id, title, items, extraStack = [], headingId = 'stays-title', class: className } = Astro.props;
+const firm = caseFirm(id);
+const stack = [...stackOf(id), ...extraStack];
+const domain = firm.url ? new URL(firm.url).hostname.replace(/^www\./, '') : null;
+---
+
+<div class:list={['cs', className]}>
+  <div class="cs-stays">
+    <SectionHead id={headingId} eyebrow="What stays with the attorney" title={title} />
+    <ul class="cs-list">
+      {items.map((item) => <li>{item}</li>)}
+    </ul>
+  </div>
+  <div class="cs-stack">
+    <h3 class="cs-stack-title">The stack at {firm.shortName}</h3>
+    <StackTiles items={stack} class="cs-tiles" />
+    {
+      firm.url && domain && (
+        <div class="cs-site">
+          <Button href={firm.url} variant="link">
+            Visit {domain}
+          </Button>
+        </div>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .cs {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .cs-list {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .cs-list li {
+    position: relative;
+    padding: 0.9375rem 0 0.9375rem 1.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-ink-2);
+  }
+  /* a short double rule: the gate the item does not pass without an attorney */
+  .cs-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.125rem;
+    top: 1.5em;
+    width: 0.875rem;
+    height: 4px;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .cs-stack-title {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: var(--text-micro--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .cs-site {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .cs {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+      align-items: start;
+    }
+    .cs-stack {
+      padding-top: 0.25rem;
+    }
+  }
+</style>

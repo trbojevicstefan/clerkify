@@ -1,0 +1,131 @@
+---
+/**
+ * Previous / next case links at the foot of a case page (wrapping around the
+ * four cases), with a link back to all results in between.
+ */
+import Icon from '../Icon.astro';
+import { caseNeighbors, type CaseId } from '../../data/cases';
+import { routes } from '../../data/site';
+
+interface Props {
+  id: CaseId;
+  class?: string;
+}
+
+const { id, class: className } = Astro.props;
+const { prev, next } = caseNeighbors(id);
+---
+
+<nav class:list={['cn', className]} aria-label="More cases">
+  <a class="cn-link cn-prev" href={prev.casePath ?? routes.results} rel="prev">
+    <span class="cn-dir">
+      <Icon name="arrow-right" size={16} strokeWidth={1.75} class="cn-icon cn-icon-back" />
+      Previous case
+    </span>
+    <span class="cn-name">{prev.name}</span>
+    <span class="cn-meta">{prev.location} · {prev.practice}</span>
+  </a>
+  <a class="cn-all" href={routes.results}>All four cases</a>
+  <a class="cn-link cn-next" href={next.casePath ?? routes.results} rel="next">
+    <span class="cn-dir">
+      Next case
+      <Icon name="arrow-right" size={16} strokeWidth={1.75} class="cn-icon" />
+    </span>
+    <span class="cn-name">{next.name}</span>
+    <span class="cn-meta">{next.location} · {next.practice}</span>
+  </a>
+</nav>
+
+<style>
+  .cn {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .cn-link {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.125rem 1.25rem 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    color: var(--color-ink-2);
+    text-decoration: none;
+    transition: border-color 150ms ease;
+  }
+  .cn-link:hover {
+    border-color: var(--color-rule-2);
+  }
+  .cn-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .cn-name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+  }
+  .cn-link:hover .cn-name {
+    color: var(--color-green-800);
+  }
+  .cn-meta {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  :global(.cn-icon) {
+    transition: transform 150ms ease;
+  }
+  :global(.cn-icon-back) {
+    transform: scaleX(-1);
+  }
+  .cn-next:hover :global(.cn-icon) {
+    transform: translateX(2px);
+  }
+  .cn-prev:hover :global(.cn-icon-back) {
+    transform: scaleX(-1) translateX(2px);
+  }
+  .cn-all {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    font-size: 0.96875rem;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 5px;
+  }
+  .cn-all:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+  @media (min-width: 48rem) {
+    .cn {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .cn-next {
+      text-align: right;
+    }
+    .cn-next .cn-dir {
+      justify-self: end;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cn-link,
+    :global(.cn-icon) {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,141 @@
+---
+/**
+ * /results/ (CONTENT.md section 11). The four production firms in full
+ * FirmCards, the exhibits (A: the dry run; B: 2,000+ entries; C: the $2,500
+ * finding), the two client statements on pleading paper, and the neutral
+ * "Law firms we work with" strip (the four plus Zimmer & Rens LLC, no claims).
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import FirmGrid from '../../components/FirmGrid.astro';
+import FirmsStrip from '../../components/FirmsStrip.astro';
+import DryRunFunnel from '../../components/scenes/DryRunFunnel.astro';
+import Quotes from '../../components/scenes/Quotes.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import ExhibitIndex from '../../components/company/ExhibitIndex.astro';
+import ExhibitCard from '../../components/company/ExhibitCard.astro';
+
+import { routes } from '../../data/site';
+import { firms } from '../../data/firms';
+
+const title = 'Results: four law firms running AI clerks | Clerkify';
+const description =
+  'Four law firms run Clerkify builds in production. What we built at each, what it moved, and the numbers behind it, with a case page for every firm.';
+
+const ch = firms['campbell-huber'];
+const vh = firms['vanhook-law'];
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    eyebrow="Results"
+    lead="Each of these firms runs a Clerkify build in production. The numbers are the firms’ own, and each case page shows the workflow behind them."
+  >
+    <Fragment slot="title">Four firms. <Highlight draw>What we built and what it moved.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#firms" variant="link">Read the cases</Button>
+    <ExhibitIndex
+      slot="figure"
+      class="hero-index"
+      rows={[
+        { letter: 'A', title: 'Two-day dry run on sent mail', firm: ch.name, figure: '26.5 hrs', href: '#exhibit-a' },
+        { letter: 'B', title: 'Entries posted to Smokeball', firm: ch.name, figure: '2,000+', href: '#exhibits-b-c' },
+        { letter: 'C', title: 'Time found in discovery', firm: vh.name, figure: '$2,500', href: '#exhibits-b-c' },
+      ]}
+      statements={[
+        { title: 'How the firm describes its clerk', firm: firms['spencer-law'].name, href: '#in-their-words' },
+        { title: 'Said during a working session', firm: firms['dimmich-litigation'].name, href: '#in-their-words' },
+      ]}
+    />
+  </PageHero>
+
+  <!-- The four firms (bone) -->
+  <Section tone="bone" id="firms" labelledby="firms-title">
+    <SectionHead
+      id="firms-title"
+      eyebrow="In production"
+      title="Four law firms run this today."
+      lead="Each card is a live system: the practice, what we built, and what it moved. Every firm has a case page with the detail."
+    />
+    <FirmGrid class="mt-12" />
+  </Section>
+
+  <!-- Exhibit A (ledger) -->
+  <Section tone="ledger" id="exhibit-a" labelledby="exhibit-a-title">
+    <SectionHead
+      id="exhibit-a-title"
+      eyebrow="Exhibit A · Billable time"
+      title="A two-day test on one firm’s mailbox found 26.5 hours nobody had billed."
+      lead={`${ch.shortName} is a malpractice defense litigation firm in Texas. We ran the Time Clerk over two days of real email. Nothing posted until an attorney approved it.`}
+    />
+    <DryRunFunnel class="mt-12" />
+  </Section>
+
+  <!-- Exhibits B and C (paper) -->
+  <Section tone="paper" id="exhibits-b-c" labelledby="bc-title">
+    <SectionHead
+      id="bc-title"
+      eyebrow="Exhibits B and C"
+      title="Data entry nobody had to do, and time nobody had billed."
+      lead="One number from a clerk in production, one from discovery before a build."
+    />
+    <ul class="bc mt-14">
+      <li>
+        <ExhibitCard
+          letter="B"
+          figure="2,000+"
+          label="entries put into Smokeball by the clerk. Nobody typed them."
+          note="Typed by hand, that is 20 to 30 hours a month."
+          source={ch.name}
+        />
+      </li>
+      <li>
+        <ExhibitCard
+          letter="C"
+          figure="$2,500"
+          label="of time already earned and never billed."
+          note="Found in discovery, before anything was built."
+          source={vh.name}
+        />
+      </li>
+    </ul>
+  </Section>
+
+  <!-- In their words (manila) -->
+  <Section tone="manila" id="in-their-words" labelledby="words-title">
+    <SectionHead id="words-title" eyebrow="In their words" />
+    <Quotes class="mt-10" />
+  </Section>
+
+  <!-- Law firms we work with (bone, slim) -->
+  <Section tone="bone" space="slim">
+    <FirmsStrip variant="all" class="strip" />
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+
+<style>
+  @media (min-width: 80rem) {
+    :global(.hero-index) {
+      margin-top: 1.25rem;
+      margin-left: auto;
+    }
+  }
+  .bc {
+    display: grid;
+    gap: 2.5rem 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .bc {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  :global(.strip) {
+    padding-block: 1rem;
+  }
+</style>

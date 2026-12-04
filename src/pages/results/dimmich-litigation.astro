@@ -1,0 +1,142 @@
+---
+/**
+ * Case: Dimmich Litigation (CONTENT.md section 4; public case study wording on
+ * n8nlab.io, without agent, framework or tool names, prices or personal names).
+ * The research connection gets one neutral sentence (CONTENT.md section 4).
+ * Exhibit: the lead attorney's words on pleading paper.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import VignetteDocket from '../../components/scenes/vignettes/VignetteDocket.astro';
+import VignetteRecords from '../../components/scenes/vignettes/VignetteRecords.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import CaseCover from '../../components/company/CaseCover.astro';
+import CaseIntro from '../../components/company/CaseIntro.astro';
+import CaseNav from '../../components/company/CaseNav.astro';
+import CaseStays from '../../components/company/CaseStays.astro';
+import Workflow from '../../components/company/Workflow.astro';
+import WorkflowList from '../../components/company/WorkflowList.astro';
+import MockRecall from '../../components/company/MockRecall.astro';
+import StatementExhibit from '../../components/company/StatementExhibit.astro';
+
+import { routes } from '../../data/site';
+import { firms } from '../../data/firms';
+
+const firm = firms['dimmich-litigation'];
+const title = 'Dimmich Litigation: one assistant across Smokeball | Clerkify';
+const description =
+  'An Indianapolis railroad defense firm: one assistant with memory across years of Smokeball matters, medical record summaries, and email held for approval.';
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Results', href: routes.results },
+      { label: firm.name, href: routes.caseDimmichLitigation },
+    ]}
+    eyebrow={`Case · ${firm.practice}`}
+    lead="A railroad defense firm in Indianapolis, on Smokeball and Microsoft 365. One assistant with memory across matters and correspondence, at the desk and on the phone, and nothing sent without the attorney."
+  >
+    <Fragment slot="title">Years of matters in Smokeball. <Highlight draw>One assistant that remembers them.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#built" variant="link">What we built</Button>
+    <CaseCover slot="figure" id="dimmich-litigation" />
+  </PageHero>
+
+  <!-- The firm and the problem (bone) -->
+  <Section tone="bone" id="firm" labelledby="firm-title">
+    <CaseIntro
+      firmTitle="A boutique railroad defense firm in Indianapolis."
+      problemTitle="Nothing carried context from one system to the next."
+    >
+      <p slot="firm">
+        {firm.name} defends railroads in FELA and other cases in Indiana state and federal courts. A lead attorney and an
+        operations partner run it. Matters live in Smokeball; mail and calendar in Microsoft 365.
+      </p>
+      <p slot="problem">
+        Matters, correspondence, medical summaries and research sat in separate places. A chat window started from zero every
+        time, so a matter’s history was explained again and again. And the firm paid an outside service several hundred
+        dollars a month to summarize medical records it already held in Smokeball.
+      </p>
+    </CaseIntro>
+  </Section>
+
+  <!-- What we built (paper) -->
+  <Section tone="paper" id="built" labelledby="built-title">
+    <SectionHead
+      id="built-title"
+      eyebrow="What we built"
+      title="One assistant, three jobs, and an approval before anything leaves the firm."
+      lead="The firm’s Smokeball API access covers matters, contacts, documents, tasks, billing, memos, activity codes and search."
+    />
+    <WorkflowList>
+      <Workflow n="01" title="Memory across every matter">
+        <p>
+          The assistant keeps context across matters and correspondence, on the desk and on the phone. Asked for a document,
+          it searches years of Smokeball history; it found the right template in a matter closed a decade earlier.
+        </p>
+        <MockRecall slot="figure" />
+      </Workflow>
+      <Workflow n="02" title="Email and deadlines" flip>
+        <p>
+          It drafts and routes email through Outlook, and every message waits for the attorney’s approval before it is sent.
+          It tracks deadlines on the calendar and sends reminders across the firm’s matters.
+        </p>
+        <VignetteDocket slot="figure" id="dl-docket" matter="Hollis v. Larkspur & Western Railway" />
+      </Workflow>
+      <Workflow n="03" title="Medical record summaries">
+        <p>
+          Summaries are written from records already stored in Smokeball, for the attorney to review. They replaced the
+          outside summary service.
+        </p>
+        <p>
+          The firm received 30 hours of one-on-one training. The assistant is also connected to the firm’s own research
+          subscription, and the attorney reviews every result.
+        </p>
+        <VignetteRecords slot="figure" id="dl-records" />
+      </Workflow>
+    </WorkflowList>
+  </Section>
+
+  <!-- Exhibit A: their words (manila) -->
+  <Section tone="manila" id="exhibit-a" labelledby="exhibit-a-title">
+    <SectionHead
+      id="exhibit-a-title"
+      eyebrow="Exhibit A · In their words"
+      title="What the lead attorney said, watching it work."
+    />
+    <StatementExhibit
+      class="mt-14"
+      letter="A"
+      size="lg"
+      narrow
+      quote="Almost feels like cheating."
+      who={`Lead attorney, ${firm.name}`}
+      context="Said during a working session, watching the assistant pull a case history."
+    />
+  </Section>
+
+  <!-- What stays with the attorney, the stack (bone) -->
+  <Section tone="bone" id="stays" labelledby="stays-title">
+    <CaseStays
+      id="dimmich-litigation"
+      title="The assistant remembers. The attorney decides."
+      items={[
+        'Every email to a client or opposing counsel, drafted and then approved before it is sent.',
+        'The review of every medical record summary.',
+        'The final word on every deadline.',
+        'Strategy, advice and everything that goes to the court.',
+      ]}
+    />
+  </Section>
+
+  <Section tone="paper" space="slim">
+    <CaseNav id="dimmich-litigation" />
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>

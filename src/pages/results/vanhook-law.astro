@@ -1,0 +1,184 @@
+---
+/**
+ * Case: VanHook Law Office (CONTENT.md section 4). No logo and no website link
+ * (the public domain and logo belong to a different firm): text only.
+ * Exhibit: the $2,500 finding from discovery, presented as a finding.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import Split from '../../components/Split.astro';
+import VignetteTime from '../../components/scenes/vignettes/VignetteTime.astro';
+import VignetteDocket from '../../components/scenes/vignettes/VignetteDocket.astro';
+import VignetteRecords from '../../components/scenes/vignettes/VignetteRecords.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import CaseCover from '../../components/company/CaseCover.astro';
+import CaseIntro from '../../components/company/CaseIntro.astro';
+import CaseNav from '../../components/company/CaseNav.astro';
+import CaseStays from '../../components/company/CaseStays.astro';
+import Workflow from '../../components/company/Workflow.astro';
+import WorkflowList from '../../components/company/WorkflowList.astro';
+import ExhibitCard from '../../components/company/ExhibitCard.astro';
+
+import { routes } from '../../data/site';
+import { firms } from '../../data/firms';
+import type { Software } from '../../data/software';
+
+const firm = firms['vanhook-law'];
+const title = 'VanHook Law Office: email, time and bills in Clio | Clerkify';
+const description =
+  'A real estate, estate planning and litigation practice in Indiana and Kentucky: $2,500 of unbilled time found in discovery, then filing, time and bills in Clio.';
+
+const countyPortals: Software = {
+  slug: 'county-portals',
+  name: 'County land record portals',
+  homepage: null,
+  kind: 'text',
+  logo: null,
+};
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Results', href: routes.results },
+      { label: firm.name, href: routes.caseVanHookLaw },
+    ]}
+    eyebrow={`Case · ${firm.practice}`}
+    lead="Found in discovery, before anything was built. The firm practices in Indiana and Kentucky on Clio Manage; its clerks file the email, propose the time and build the bills, and the attorney approves each."
+  >
+    <Fragment slot="title">$2,500 of time already earned <Highlight draw nowrap>and never billed.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#built" variant="link">What we built</Button>
+    <CaseCover slot="figure" id="vanhook-law" />
+  </PageHero>
+
+  <!-- The firm and the problem (bone) -->
+  <Section tone="bone" id="firm" labelledby="firm-title">
+    <CaseIntro
+      firmTitle="A real estate, estate planning and litigation practice in two states."
+      problemTitle="Work done in email, drafts and calls that never became a time entry."
+    >
+      <p slot="firm">
+        {firm.name} practices real estate, estate planning, litigation and business law in Indiana and Kentucky. Its matters
+        live in Clio Manage and its mail in Microsoft 365. Its title work runs through county land record portals that have no
+        API.
+      </p>
+      <p slot="problem">
+        Hearing dates arrived by email and had to be caught by a person. Attachments had to be filed into the right Clio matter
+        by hand, and every title search meant running a county portal manually. Time spent in email, drafts, searches and calls
+        did not always become a time entry.
+      </p>
+    </CaseIntro>
+  </Section>
+
+  <!-- What we built (paper) -->
+  <Section tone="paper" id="built" labelledby="built-title">
+    <SectionHead
+      id="built-title"
+      eyebrow="What we built"
+      title="Built and being built in phases, on the firm’s real data."
+    />
+    <WorkflowList>
+      <Workflow n="01" title="Time captured as it happens">
+        <p>
+          Email, drafts, searches, calls and calendar events become proposed entries per matter, with the narrative in the
+          attorney’s style. One review screen at the end of the day: bill, edit or drop.
+        </p>
+        <p>
+          Approved entries post to Clio with task and activity code. Bills are built in Clio and go out with the attorney’s
+          note, and a weekly report shows what is still unreviewed.
+        </p>
+        <VignetteTime
+          slot="figure"
+          id="vh-time"
+          emailLine="Reviewed the title commitment for the Linden Street sale. Two requirements to clear before closing."
+          highlight={['Reviewed the title commitment']}
+          matter="Estate of Whitcomb"
+          narrative="Review title commitment for sale of 214 Linden Street."
+          tenths="0.4"
+          codes={false}
+          stampText="Posted to Clio"
+        />
+      </Workflow>
+      <Workflow n="02" title="Filing and hearing dates" flip>
+        <p>
+          The clerk reads incoming email and attachments, works out which Clio matter they belong to, and files them. Anything
+          unclear waits for a person.
+        </p>
+        <p>Every day it checks email for court hearing dates and stages each one for confirmation.</p>
+        <VignetteDocket
+          slot="figure"
+          id="vh-docket"
+          noticeText="The pretrial conference is set for February 4 at 1:30 pm, Circuit Court, Division II."
+          highlight="February 4 at 1:30 pm"
+          tile={{ month: 'Feb', day: '4', time: '1:30 pm', label: 'Pretrial conference' }}
+          matter="Harlan v. Ridgeview Storage"
+          place="Division II"
+        />
+      </Workflow>
+      <Workflow n="03" title="First drafts and county searches">
+        <p>
+          First drafts start from the firm’s own pleadings, contracts and estate documents, for the attorney to review and
+          finish.
+        </p>
+        <p>
+          The county portals have no API. The clerk was taught from a recording of how the attorney runs a title search, and
+          the results go to the matter for review.
+        </p>
+        <VignetteRecords
+          slot="figure"
+          id="vh-records"
+          stackNote="On the county portal"
+          stackLabel="County land records · one parcel"
+          resultLabel="Search results · filed to the matter"
+          bars={['Liens', 'Easements', 'Chain of title']}
+        />
+      </Workflow>
+    </WorkflowList>
+  </Section>
+
+  <!-- Exhibit A: the finding (ledger) -->
+  <Section tone="ledger" id="exhibit-a" labelledby="exhibit-a-title">
+    <Split ratio="7/5" align="center">
+      <SectionHead
+        id="exhibit-a-title"
+        eyebrow="Exhibit A · The finding"
+        title="Time already worked, and never billed."
+        lead="Found during discovery, before anything was built."
+      />
+      <ExhibitCard
+        slot="side"
+        letter="A"
+        figure="$2,500"
+        label="of time already earned and never billed."
+        source={firm.name}
+      />
+    </Split>
+  </Section>
+
+  <!-- What stays with the attorney, the stack (bone) -->
+  <Section tone="bone" id="stays" labelledby="stays-title">
+    <CaseStays
+      id="vanhook-law"
+      title="The clerk captures the day. The attorney bills it."
+      items={[
+        'Every entry: bill, edit or drop, on one review screen at the end of the day.',
+        'Every bill, which goes out with the attorney’s own note.',
+        'Every first draft, reviewed and finished by the attorney.',
+        'Every hearing date, confirmed by a person.',
+        'What a title search means for the deal.',
+      ]}
+      extraStack={[countyPortals]}
+    />
+  </Section>
+
+  <Section tone="paper" space="slim">
+    <CaseNav id="vanhook-law" />
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>

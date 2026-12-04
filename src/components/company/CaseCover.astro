@@ -1,0 +1,158 @@
+---
+/**
+ * The opening figure of a case page (DESIGN-V2 section 8): a manila matter
+ * folder whose tab is the firm name, holding the case's cover sheet: the
+ * firm's logo (or its name, set in the serif, when there is no verified logo),
+ * location, practice, the systems it runs and the clerks we built, with an
+ * IN PRODUCTION stamp (a true status for all four firms).
+ */
+import Folder from '../marks/Folder.astro';
+import Stamp from '../marks/Stamp.astro';
+import { fitLogo } from '../../data/logos';
+import { caseFirm, clerksAt, stackOf, type CaseId } from '../../data/cases';
+import { routes } from '../../data/site';
+
+interface Props {
+  id: CaseId;
+  class?: string;
+}
+
+const { id, class: className } = Astro.props;
+const firm = caseFirm(id);
+const logo = firm.logo
+  ? { src: firm.logo.src, ...fitLogo(firm.logo, { maxWidth: 210, maxHeight: firm.logoMaxHeight ?? 46, area: 6000, optical: firm.logoOptical }) }
+  : null;
+const systems = stackOf(id).map((s) => s.label ?? s.name);
+const built = clerksAt(id);
+---
+
+<div class:list={['cc', className]}>
+  <Folder tab={firm.name} front={false}>
+    <div class="cc-sheet">
+      <div class="cc-top">
+        {
+          logo ? (
+            <img
+              class:list={['cc-logo', `cc-logo-${firm.id}`]}
+              src={logo.src}
+              width={logo.width}
+              height={logo.height}
+              alt={`${firm.name} logo`}
+              decoding="async"
+            />
+          ) : (
+            <p class="cc-word">{firm.name}</p>
+          )
+        }
+        <span class="cc-stamp"><Stamp text="In production" size="sm" rotate={-3} /></span>
+      </div>
+      <dl class="cc-rows">
+        <div>
+          <dt>Location</dt>
+          <dd>{firm.location}</dd>
+        </div>
+        <div>
+          <dt>Practice</dt>
+          <dd>{firm.practice}</dd>
+        </div>
+        <div>
+          <dt>Systems</dt>
+          <dd>{systems.join(', ')}</dd>
+        </div>
+        <div>
+          <dt>Clerks built</dt>
+          <dd>{built.map((c, i) => <><a href={`${routes.whatWeAutomate}#${c.anchor}`}>{c.name}</a>{i < built.length - 1 && ', '}</>)}</dd>
+        </div>
+      </dl>
+    </div>
+  </Folder>
+</div>
+
+<style>
+  .cc {
+    width: 100%;
+    max-width: 34rem;
+  }
+  .cc-sheet {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    box-shadow: var(--shadow-lift);
+    padding: 1.25rem 1.25rem 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    .cc-sheet {
+      padding: 1.5rem 1.625rem 0.625rem;
+    }
+  }
+  .cc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .cc-logo {
+    display: block;
+    max-width: 60%;
+    height: auto;
+  }
+  /* the Dimmich file has empty space on its left: align the ink, not the box */
+  .cc-logo-dimmich-litigation {
+    margin-left: -1.25rem;
+  }
+  .cc-word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.012em;
+    color: var(--color-ink);
+  }
+  .cc-stamp {
+    flex: none;
+  }
+  .cc-rows > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+    padding: 0.75rem 0;
+  }
+  .cc-rows > div + div {
+    border-top: 1px solid var(--color-rule);
+  }
+  @media (min-width: 30rem) {
+    .cc-rows > div {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: baseline;
+    }
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  dd {
+    font-size: 0.96875rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  dd a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease, color 150ms ease;
+  }
+  dd a:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+</style>
