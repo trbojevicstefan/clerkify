@@ -103,16 +103,6 @@ export const redlineComment = 'No changes proposed. This is the practice of law.
 export const recordsDisclaimer =
   'This describes how we build. It is not legal or ethics advice. Check the rules and opinions in your jurisdiction.';
 
-/**
- * The full source line for <Calculator sourceNote>. The page's own `note` names the rate;
- * hourly mode adds the collected-share source, capacity mode says the other inputs are examples.
- */
-export function calculatorSourceNote(page: PracticePage): string {
-  return page.calculator.mode === 'hourly'
-    ? `${page.calculator.note} Default billed-and-collected share: Clio 2026 benchmarks, 90% of billable work invoiced and 92% of invoices collected.`
-    : `${page.calculator.note} Matters and minutes are example values.`;
-}
-
 // Keep this file and site.ts in step: a mismatch fails the build instead of shipping two hooks.
 for (const area of practiceAreas) {
   const page = practicePages.find((p) => p.slug === (area.slug as PracticeSlug));

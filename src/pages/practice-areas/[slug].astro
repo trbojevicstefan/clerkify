@@ -113,7 +113,9 @@ const quotes = {
     size: 'lg',
   },
 } as const;
-const quote = page.proof.quote === 'none' ? null : quotes[page.proof.quote];
+// The Dimmich card already carries its quote as the result line: do not print it twice.
+const quoteOnCard = page.proof.quote === 'dimmich' && page.proof.firmSlugs.includes('dimmich-litigation');
+const quote = page.proof.quote === 'none' || quoteOnCard ? null : quotes[page.proof.quote];
 
 const production = new Set<string>(productionSlugs);
 const softwareGroups: SoftwareGroup[] = [
@@ -351,6 +353,10 @@ const jsonLd = [
 </Base>
 
 <style>
+  /* long practice headlines break into even lines */
+  :global(.pa-hero .page-hero-title) {
+    text-wrap: balance;
+  }
   .pa-foot {
     margin-top: 2.5rem;
   }

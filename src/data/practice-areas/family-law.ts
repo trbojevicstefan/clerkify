@@ -13,7 +13,7 @@ export const familyLaw: PracticePage = {
   },
   hero: {
     eyebrow: 'For family law firms',
-    h1: { before: 'The client wrote at 9 pm. You answered. ', highlight: 'The entry is waiting in the morning.' },
+    h1: { before: 'The client wrote at 9\u00a0pm. You answered. ', highlight: 'The entry is waiting in the morning.' },
     lead: 'Family clients write at all hours and read every line of the bill. The Time Clerk turns each reply into an entry tied to the message it came from, so you approve it the next morning and can explain it six weeks later.',
     secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
   },
