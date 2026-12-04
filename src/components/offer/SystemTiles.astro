@@ -1,0 +1,140 @@
+---
+/**
+ * "For firms on": one linked tile per practice management system, each with
+ * the system's own logo (as an <img>, never recoloured), what the clerk writes
+ * there, the firm that runs it in production, and a link to the integration
+ * page. The whole tile is the link.
+ *
+ *   <SystemTiles items={[{ slug: 'smokeball', href: routes.smokeball, body: '...', firm: 'campbell-huber', link: 'Time capture in Smokeball' }]} />
+ */
+import Icon from '../Icon.astro';
+import { software } from '../../data/software';
+import { firms, type FirmId } from '../../data/firms';
+import { fitLogo } from '../../data/logos';
+
+interface Item {
+  slug: string;
+  href: string;
+  body: string;
+  firm: FirmId;
+  link: string;
+}
+
+interface Props {
+  items: Item[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+const tiles = items.map((item) => {
+  const s = software[item.slug]!;
+  const logo = s.logo ? { src: s.logo.src, ...fitLogo(s.logo, { maxWidth: 150, maxHeight: 32, area: 3000 }) } : null;
+  return { ...item, name: s.name, logo, firmName: firms[item.firm].name };
+});
+---
+
+<ul class:list={['st', className]}>
+  {
+    tiles.map((t) => (
+      <li>
+        <a class="st-tile" href={t.href}>
+          <span class="st-logo">
+            {t.logo ? (
+              <img src={t.logo.src} width={t.logo.width} height={t.logo.height} alt={`${t.name} logo`} loading="lazy" decoding="async" />
+            ) : (
+              <span class="st-name">{t.name}</span>
+            )}
+          </span>
+          <span class="st-body">{t.body}</span>
+          <span class="st-firm">
+            <span class="st-firm-k">In production at</span> {t.firmName}
+          </span>
+          <span class="st-link">
+            {t.link}
+            <Icon name="arrow-right" size={16} class="st-arrow" />
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .st {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .st {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+  .st li {
+    display: flex;
+  }
+  .st-tile {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 1.5rem 1.5rem 1.375rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    color: var(--color-ink-2);
+    text-decoration: none;
+    transition: border-color 150ms ease;
+  }
+  .st-tile:hover {
+    border-color: var(--color-rule-2);
+  }
+  .st-logo {
+    display: flex;
+    align-items: center;
+    height: 2.5rem;
+  }
+  .st-logo img {
+    display: block;
+  }
+  .st-name {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .st-body {
+    margin-top: 1.125rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    flex: 1 1 auto;
+    text-wrap: pretty;
+  }
+  .st-firm {
+    margin-top: 1.125rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .st-firm-k {
+    font-weight: 400;
+    color: var(--color-ink-3);
+  }
+  .st-link {
+    margin-top: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .st-tile:hover .st-link {
+    color: var(--color-green-800);
+  }
+  :global(.st-arrow) {
+    transition: translate 150ms ease;
+  }
+  .st-tile:hover :global(.st-arrow) {
+    translate: 2px 0;
+  }
+</style>

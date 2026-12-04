@@ -1,0 +1,416 @@
+---
+/**
+ * "The pre-bill, before and after" (DESIGN-V2 section 8): one matter's month as
+ * a pre-bill in comparison view. Lines the timekeeper typed stay plain; lines
+ * the Time Clerk found (and the timekeeper approved) are insertions in ink blue
+ * with a double underline, each with its source; the old total is struck and
+ * the new one inserted. A margin comment says where the insertions came from.
+ * Everything here is invented: the figure carries the illustration caption and
+ * the example-rate footnote.
+ *
+ *   <PreBill class="mt-12" />
+ *
+ * Props: title, matter, rate (example hourly rate), rows, comment, class.
+ * rows: { date, narrative, codes, hours, found?: source string }[]. Amounts and
+ * totals are computed from hours x rate, so the arithmetic always holds.
+ */
+import './offer.css';
+import Redline from '../marks/Redline.astro';
+import CommentBubble from '../marks/CommentBubble.astro';
+import { standardLines } from '../../data/site';
+
+interface Row {
+  date: string;
+  narrative: string;
+  codes: string;
+  hours: string;
+  /** Where the clerk found it. Present = an inserted line. */
+  found?: string;
+}
+
+interface Props {
+  title?: string;
+  matter?: string;
+  timekeeper?: string;
+  rate?: number;
+  rows?: Row[];
+  comment?: string;
+  class?: string;
+}
+
+const defaultRows: Row[] = [
+  { date: '11/03', narrative: 'Draft and revise responses to plaintiff’s first set of interrogatories.', codes: 'L310 · A103', hours: '1.2' },
+  {
+    date: '11/05',
+    narrative: 'Email to client re verification of interrogatory responses.',
+    codes: 'L310 · A106',
+    hours: '0.2',
+    found: 'Sent email, Thu 9:12 pm',
+  },
+  {
+    date: '11/11',
+    narrative: 'Telephone conference with opposing counsel re deposition schedule.',
+    codes: 'L330 · A107',
+    hours: '0.3',
+    found: 'Calendar, Wed 8:40 am',
+  },
+  { date: '11/18', narrative: 'Attend deposition of plaintiff’s project manager.', codes: 'L330 · A109', hours: '3.5' },
+  {
+    date: '11/23',
+    narrative: 'Review plaintiff’s supplemental document production.',
+    codes: 'L320 · A104',
+    hours: '0.6',
+    found: 'Document, Mon 4:55 pm',
+  },
+];
+
+const {
+  title = 'Pre-bill · November 2026',
+  matter = 'Okafor v. Lakeshore Builders',
+  timekeeper = 'JM',
+  rate = 362,
+  rows = defaultRows,
+  comment = 'Three entries the clerk found in the sent mail, the calendar and a document. The timekeeper approved each one before it posted.',
+  class: className,
+} = Astro.props;
+
+const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+const tenths = (n: number) => n.toFixed(1);
+const amount = (h: string) => usd(Number(h) * rate);
+const before = rows.filter((r) => !r.found).reduce((s, r) => s + Number(r.hours), 0);
+const after = rows.reduce((s, r) => s + Number(r.hours), 0);
+const STAGGER = 260;
+let found = 0;
+const delays = rows.map((r) => (r.found ? 200 + found++ * STAGGER : 0));
+const totalDelay = 200 + found * STAGGER + 200;
+---
+
+<figure class:list={['pb', className]}>
+  <div class="pb-grid">
+    <div class="pb-sheet of-sheet">
+      <div class="pb-head">
+        <p class="of-doc-label">{title}</p>
+        <p class="pb-legend" aria-hidden="true">
+          <span class="lg-ins">found by the clerk</span>
+          <span class="lg-same">typed at the desk</span>
+        </p>
+      </div>
+      <p class="pb-matter">
+        <span class="pb-matter-name">{matter}</span>
+        <span class="pb-matter-meta">Timekeeper {timekeeper} · Rate {usd(rate)}</span>
+      </p>
+      <table class="pb-table">
+        <thead>
+          <tr>
+            <th scope="col" class="c-date">Date</th>
+            <th scope="col" class="c-narr">Narrative</th>
+            <th scope="col" class="c-hrs">Hrs</th>
+            <th scope="col" class="c-amt">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((r, i) => (
+              <tr class:list={['pb-row', r.found && 'is-found']}>
+                <td class="c-date">{r.date}</td>
+                <td class="c-narr">
+                  {r.found ? <Redline ins={r.narrative} delay={delays[i]} class="pb-ins" /> : <span class="pb-text">{r.narrative}</span>}
+                  <span class="pb-meta">
+                    <span class="pb-code">{r.codes}</span>
+                    {r.found && (
+                      <>
+                        <span class="pb-dot" aria-hidden="true">·</span>
+                        <span class="pb-src">Source: {r.found}</span>
+                      </>
+                    )}
+                  </span>
+                </td>
+                <td class="c-hrs">{r.found ? <Redline ins={r.hours} delay={delays[i]} /> : r.hours}</td>
+                <td class="c-amt">{r.found ? <Redline ins={amount(r.hours)} delay={delays[i]} /> : amount(r.hours)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+        <tfoot>
+          <tr class="pb-total">
+            <th scope="row" class="c-date c-total" colspan="2">Total</th>
+            <td class="c-hrs"><Redline del={tenths(before)} ins={tenths(after)} stack delay={totalDelay} /></td>
+            <td class="c-amt"><Redline del={usd(before * rate)} ins={usd(after * rate)} stack delay={totalDelay} /></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="pb-note">
+      <CommentBubble text={comment} delay={totalDelay + 500} connector="left" class="pb-bubble" />
+    </div>
+  </div>
+  <figcaption class="pb-cap">
+    {standardLines.illustration} Example rate: Clio average lawyer rate, October 2026.
+  </figcaption>
+</figure>
+
+<style>
+  .pb-grid {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .pb-sheet {
+    padding: 1.125rem 1rem 0.5rem;
+  }
+  .pb-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .pb-legend {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8125rem;
+  }
+  .lg-ins {
+    color: var(--color-inkblue-700);
+    text-decoration: underline double;
+    text-decoration-color: var(--color-inkblue-600);
+    text-underline-offset: 3px;
+  }
+  .lg-same {
+    color: var(--color-ink);
+  }
+  .pb-matter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding: 0.875rem 0 0.75rem;
+  }
+  .pb-matter-name {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .pb-matter-meta {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+
+  .pb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .pb-table th {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    text-align: left;
+  }
+  .pb-table thead th {
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .pb-table td {
+    vertical-align: top;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .c-date {
+    width: 3.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+    padding-right: 0.75rem;
+  }
+  td.c-date {
+    padding-top: 0.9375rem;
+  }
+  .c-hrs,
+  .c-amt {
+    text-align: right;
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+  .pb-table th.c-hrs,
+  .pb-table th.c-amt {
+    text-align: right;
+  }
+  .c-hrs {
+    width: 3.75rem;
+    padding-left: 1rem;
+  }
+  .c-amt {
+    width: 6.5rem;
+    padding-left: 1rem;
+  }
+  .pb-text {
+    color: var(--color-ink);
+  }
+  .pb-meta {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+  .pb-dot {
+    margin-inline: 0.375rem;
+  }
+  .is-found .pb-src {
+    color: var(--color-inkblue-700);
+  }
+  .is-found .c-date {
+    color: var(--color-inkblue-700);
+  }
+  /* inserted narratives wrap like text (the shared ins is inline-block) */
+  .c-narr :global(.pb-ins ins) {
+    display: inline;
+  }
+  .pb-total th,
+  .pb-total td {
+    padding: 0.875rem 0 0.625rem;
+    border-top: 2px solid var(--color-ink);
+    border-bottom: 0;
+    vertical-align: top;
+  }
+  .pb-total td {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+  .c-total {
+    color: var(--color-ink);
+  }
+  .pb-total :global(.rl-stack ins) {
+    margin-left: auto;
+  }
+
+  .pb-cap {
+    margin-top: 1rem;
+    max-width: 44rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+  :global(.pb-bubble) {
+    max-width: 22rem;
+  }
+
+  /* narrow: each line is a small block; the head row goes to screen readers only */
+  @media (max-width: 39.99rem) {
+    .pb-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .pb-table tr {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr) auto;
+      grid-template-areas:
+        'date narr narr'
+        '. hrs amt';
+      column-gap: 0.5rem;
+      row-gap: 0.375rem;
+      padding: 0.875rem 0;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .pb-table td {
+      padding: 0;
+      border: 0;
+      width: auto;
+    }
+    td.c-date {
+      grid-area: date;
+      padding-top: 0.125rem;
+    }
+    .c-narr {
+      grid-area: narr;
+    }
+    td.c-hrs {
+      grid-area: hrs;
+      text-align: left;
+      padding-left: 0;
+    }
+    td.c-hrs::after {
+      content: ' hrs';
+      color: var(--color-ink-3);
+      font-size: 0.8125rem;
+    }
+    td.c-amt {
+      grid-area: amt;
+    }
+    .pb-total {
+      grid-template-areas: 'date hrs amt' !important;
+      align-items: start;
+      border-top: 2px solid var(--color-ink);
+      border-bottom: 0 !important;
+    }
+    .pb-total th,
+    .pb-total td {
+      border-top: 0;
+      padding: 0;
+    }
+    .pb-total th {
+      grid-area: date;
+      padding-top: 0.25rem;
+    }
+    .pb-total td.c-hrs {
+      text-align: left;
+    }
+    .pb-total td.c-hrs::after {
+      content: none;
+    }
+    .pb-total td.c-hrs :global(.rl-stack ins) {
+      margin-left: 0;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .pb-sheet {
+      padding: 1.5rem 2rem 0.75rem;
+    }
+  }
+
+  /* wide: the comment sits in the margin beside the found lines */
+  @media (min-width: 64rem) {
+    .pb-grid {
+      grid-template-columns: minmax(0, 1fr) 16rem;
+      column-gap: 1.25rem;
+      align-items: center;
+    }
+    :global(.pb-bubble) {
+      max-width: none;
+    }
+  }
+  @media (max-width: 63.99rem) {
+    /* the bubble sits under the sheet and points up at it */
+    .pb-note :global(.pb-bubble.cb-left::before) {
+      top: auto;
+      bottom: 100%;
+      right: auto;
+      left: 1.25rem;
+      width: 1px;
+      height: 1.25rem;
+    }
+    .pb-note :global(.pb-bubble.cb-left::after) {
+      top: auto;
+      right: auto;
+      bottom: calc(100% + 1.25rem - 2px);
+      left: calc(1.25rem - 2px);
+    }
+    .pb-note {
+      padding-left: 1rem;
+    }
+  }
+</style>

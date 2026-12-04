@@ -1,0 +1,70 @@
+---
+/**
+ * A cleared quotation from an ethics opinion or bar guidance, set on pleading
+ * paper (someone else's words), with the source named under the sheet and
+ * linked. Use only the wordings cleared in CONTENT.md section 16, and at most
+ * one ethics opinion per page.
+ *
+ *   <OpinionQuote intro="Lawyers who bill hourly" quote="must bill for their actual time."
+ *                 who="ABA Formal Opinion 512" context="July 29, 2024" href="https://..." />
+ *
+ * Props: quote (the quoted words, without quotation marks), intro (our words
+ * before the quotation, optional), who, context, href (source), size, class.
+ */
+import PleadingPaper from '../marks/PleadingPaper.astro';
+import './offer.css';
+
+interface Props {
+  quote: string;
+  intro?: string;
+  who: string;
+  context?: string;
+  href?: string;
+  size?: 'md' | 'lg';
+  class?: string;
+}
+
+const { quote, intro, who, context, href, size = 'md', class: className } = Astro.props;
+---
+
+<div class:list={['oq', `oq-${size}`, className]}>
+  <PleadingPaper who={who} context={context}>
+    <blockquote class="oq-quote" cite={href}>
+      <p>{intro && <>{intro} </>}“{quote}”</p>
+    </blockquote>
+  </PleadingPaper>
+  {
+    href && (
+      <p class="oq-src of-source">
+        Source:{' '}
+        <a href={href} target="_blank" rel="noopener">
+          {who}
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .oq-quote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.125rem;
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+  @media (min-width: 48rem) {
+    .oq-quote {
+      font-size: 1.25rem;
+    }
+    .oq-lg .oq-quote {
+      font-size: 1.4375rem;
+    }
+  }
+  .oq-src {
+    margin-top: 0.375rem;
+    padding-left: 2.5rem;
+  }
+</style>

@@ -1,0 +1,515 @@
+---
+/**
+ * /billable-time-capture/: the flagship lander (Time Clerk). Cold outreach about
+ * unbilled time links here, so it carries the whole pitch on its own.
+ * Order and set pieces: CONTENT.md section 11, DESIGN-V2 section 8.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Highlight from '../components/Highlight.astro';
+import Button from '../components/Button.astro';
+import CheckList from '../components/CheckList.astro';
+import PointGrid from '../components/PointGrid.astro';
+import Calculator from '../components/Calculator.astro';
+import MockQueue from '../components/mock/MockQueue.astro';
+import ExhibitSticker from '../components/marks/ExhibitSticker.astro';
+import StoryScroll from '../components/scenes/StoryScroll.astro';
+import DryRunFunnel from '../components/scenes/DryRunFunnel.astro';
+import PostedStream from '../components/scenes/PostedStream.astro';
+import AskedAndAnswered from '../components/scenes/AskedAndAnswered.astro';
+import ClosingCta from '../components/scenes/ClosingCta.astro';
+import HeroSlip from '../components/offer/HeroSlip.astro';
+import LeakCard from '../components/offer/LeakCard.astro';
+import PreBill from '../components/offer/PreBill.astro';
+import OpinionQuote from '../components/offer/OpinionQuote.astro';
+import SystemTiles from '../components/offer/SystemTiles.astro';
+import '../components/offer/offer.css';
+
+import { routes, standardLines } from '../data/site';
+import { firms } from '../data/firms';
+import { faqs } from '../data/faq';
+import { withObjections } from '../components/scenes/objections';
+import { serviceSchema } from '../lib/schema';
+
+const title = 'Billable time capture for Smokeball and Clio | Clerkify';
+const description =
+  'The Time Clerk finds billable work in your sent mail, calendar and documents, writes the entry in your words and posts it to Smokeball or Clio once you approve.';
+
+const campbell = firms['campbell-huber'];
+const vanhook = firms['vanhook-law'];
+const aba512 =
+  'https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf';
+
+const questions = [
+  ...withObjections(faqs(['is-it-padding'])),
+  {
+    q: 'Does it use our activity codes and UTBMS task codes?',
+    a: 'Yes. The clerk adds the activity or task code your firm uses, and UTBMS task and activity codes where a client’s billing guidelines call for them. Each entry is one task, in tenths, written when the work happens. You can change any code before you approve the entry.',
+  },
+  {
+    q: 'Will the narratives read like ours?',
+    objection: 'Our narratives have to read like ours.',
+    a: 'Each narrative is written in the timekeeper’s own style, one task per entry. It stays a draft until you approve it. Change a word or rewrite it: what posts is what you approved.',
+  },
+  {
+    q: 'Who sees what?',
+    a: 'The clerk reads only the mailboxes and people on your firm’s allow-list. Each attorney has a login and reviews the entries proposed for them. Every read, proposal and approval is logged: what was read, what was proposed, who approved it and when. Matter data is not used to train a model.',
+  },
+  {
+    q: 'Can the same work post twice?',
+    a: 'No. A stable source ID ties each entry to the message it came from, so it can never post twice. The audit trail shows who approved each entry and when it posted.',
+  },
+  ...withObjections(faqs(['gets-it-wrong', 'flat-fee-contingency', 'cost'])),
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[serviceSchema({ name: 'Billable time capture (Time Clerk)', description, path: routes.billableTime })]}
+>
+  <!-- Hero (paper): slip, stamp, one margin note -->
+  <PageHero
+    eyebrow="Billable time capture"
+    lead="Attorneys answer email at 9 pm, take the quick call in the car and mean to log it on Friday. The Time Clerk reads the trail that work leaves behind and puts a finished entry in front of you. You approve it. It posts to Smokeball or Clio."
+  >
+    <Fragment slot="title"><span class="btc-h1-a">Every billable hour you worked.</span> <Highlight draw>Found, written up, ready to approve.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#calculator" variant="link">See what your inbox is hiding</Button>
+    <CheckList
+      slot="after"
+      class="btc-checks"
+      items={['Attorney approval on every entry', 'Posts to Smokeball or Clio, once', 'Runs on infrastructure you control']}
+    />
+    <HeroSlip slot="figure" class="btc-hero-fig" />
+  </PageHero>
+
+  <!-- Where the time goes missing (bone) -->
+  <Section tone="bone" id="where-it-goes" labelledby="leaks-title">
+    <SectionHead
+      id="leaks-title"
+      eyebrow="Where the time goes missing"
+      title="The work got done. The time entry did not."
+      lead="The client cannot wait and the timesheet can, so the entry slips. But each piece of work leaves a record behind, and that record is what the Time Clerk reads."
+    />
+    <div class="btc-leaks mt-12">
+      <LeakCard when="Sent mail · Tue 9:12 pm" title="The reply you sent from your phone." record="Sent email, Tue 9:12 pm">
+        <p>
+          A letter from opposing counsel lands after dinner. You read it twice, answer in four careful lines and put the
+          phone down. The work is done. The entry never is.
+        </p>
+      </LeakCard>
+      <LeakCard
+        when="Sent mail · Wed 11:05 am"
+        title="The two-line answer that took twenty minutes."
+        record="Sent email, Wed 11:05 am"
+      >
+        <p>
+          A client asks whether the hearing moved. You pull the order, check the docket and reread your last letter before
+          you answer. The reply is two lines, so it feels too small to bill.
+        </p>
+      </LeakCard>
+      <LeakCard
+        when="Timesheet · Fri 4:30 pm"
+        title="The week rebuilt from memory on Friday."
+        record="Calendar, sent mail, documents"
+        entry="Rebuilt from memory"
+      >
+        <p>
+          You open the timesheet and try to rebuild Tuesday from the calendar and the sent folder. The long tasks come
+          back. The calls and the quick replies mostly do not.
+        </p>
+      </LeakCard>
+    </div>
+  </Section>
+
+  <!-- How the Time Clerk works (paper): StoryScroll -->
+  <Section tone="paper" id="how-it-works" labelledby="story-title">
+    <SectionHead
+      id="story-title"
+      eyebrow="How the Time Clerk works"
+      lead="From a reply sent on a Tuesday night to a line on the October invoice. The clerk does the reading, the matching and the writing. The approval is yours."
+    >
+      <Fragment slot="title">Follow one email from <Highlight>7:42 pm to the invoice.</Highlight></Fragment>
+    </SectionHead>
+    <StoryScroll class="mt-12" />
+    <p class="of-fine mt-14">Illustration. Names and matters are invented; the mechanism is the one running in production.</p>
+  </Section>
+
+  <!-- Exhibit A (ledger): DryRunFunnel -->
+  <Section tone="ledger" id="exhibit-a" labelledby="exa-title">
+    <SectionHead
+      id="exa-title"
+      eyebrow="The dry run"
+      title="A two-day test on one firm’s mailbox found 26.5 hours nobody had billed."
+      lead={`${campbell.shortName} is a malpractice defense litigation firm in Texas. Its attorneys work out of Outlook, and time was rebuilt at the end of the day or lost. We ran the Time Clerk over two days of real email. Nothing posted until an attorney approved it.`}
+    />
+    <DryRunFunnel class="mt-14" />
+    <div class="of-foot">
+      <p class="of-fine">
+        The clerk proposes time only for work that happened, with the source attached. It never invents time and never
+        bills on its own.
+      </p>
+      <Button href={routes.results} variant="link">Read the cases</Button>
+    </div>
+  </Section>
+
+  <!-- What it will not do (bone) -->
+  <Section tone="bone" id="limits" labelledby="limits-title">
+    <SectionHead
+      id="limits-title"
+      eyebrow="What it will not do"
+      title="Four things the Time Clerk never does, and one it always does."
+    />
+    <div class="btc-limits mt-12">
+      <PointGrid
+        class="btc-nevers"
+        items={[
+          {
+            title: 'It never invents time.',
+            body: 'Every entry starts from a record of work that happened: a sent email, a calendar event, a document. The source travels with the entry.',
+          },
+          {
+            title: 'It never rounds up.',
+            body: 'The tenths come from the record, not from a minimum charge. You can change any figure before you approve it.',
+          },
+          {
+            title: 'It never posts on its own.',
+            body: 'Nothing reaches Smokeball or Clio until the timekeeper approves the entry. Each approval is logged with a name and a time.',
+          },
+          {
+            title: 'It never sends an invoice on its own.',
+            body: 'Approved time goes on the invoice. The invoice goes to the client only after an attorney has reviewed it.',
+          },
+        ]}
+      />
+      <div class="btc-always">
+        <h3 class="btc-always-title">When it is not sure, it asks.</h3>
+        <p class="btc-always-body">
+          The clerk does not guess. An entry it is unsure about arrives flagged, with the reason, and waits for the
+          attorney. In the dry run at {campbell.shortName}, 29 of the first 94 entries were flagged.
+        </p>
+        <figure class="btc-queue">
+          <MockQueue
+            meta="JM · Wed 12/02/2026"
+            rows={[
+              {
+                matter: 'Hargrove v. Mercy Regional',
+                narrative: 'Review revised expert disclosure for Dr. Lin and prepare redline to page 3.',
+                code: 'L340 · A104',
+                hours: '0.4',
+              },
+              {
+                matter: 'Delgado v. Tri-County Transit',
+                narrative: 'Telephone conference with claims adjuster re reserve and mediation dates.',
+                code: 'L160 · A108',
+                hours: '0.3',
+              },
+              {
+                matter: 'Calloway',
+                narrative: 'Review opposing counsel letter re mediation dates.',
+                code: 'L160 · A104',
+                hours: '0.2',
+                flag: 'Two matters match this client',
+              },
+            ]}
+          />
+          <figcaption class="of-source btc-queue-cap">{standardLines.illustration}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Exhibit B and your numbers (paper): PostedStream, then the calculator -->
+  <Section tone="paper" id="data-entry" labelledby="exb-title">
+    <SectionHead id="exb-title" eyebrow="Data entry">
+      <Fragment slot="title">2,000 entries into Smokeball. <Highlight nowrap>Nobody typed them.</Highlight></Fragment>
+    </SectionHead>
+    <p class="btc-exb-body text-lead">
+      At {campbell.shortName} the clerk has put more than 2,000 entries into Smokeball. Typed by hand, that is 20 to 30
+      hours a month. At the average US lawyer rate of $362 an hour, that is $7,240 to $10,860 of attorney time a month
+      spent on typing. Use your own rate below.
+    </p>
+    <p class="of-source mt-3">Average rate: Clio, October 2026.</p>
+    <PostedStream class="mt-14" />
+    <div class="btc-calc of-anchor" id="calculator">
+      <Calculator id="btc-calc" mode="hourly" />
+    </div>
+  </Section>
+
+  <!-- The pre-bill, before and after (manila) -->
+  <Section tone="manila" id="pre-bill" labelledby="prebill-title">
+    <SectionHead
+      id="prebill-title"
+      eyebrow="The pre-bill, before and after"
+      title="The same month, with the work that never reached the pre-bill."
+      lead="Two lines were typed at the desk. Three more came from the sent mail, the calendar and a document, and the timekeeper approved each one before it posted."
+    />
+    <PreBill class="mt-12" />
+  </Section>
+
+  <!-- Records you can stand behind (paper) -->
+  <Section tone="paper" id="records" labelledby="records-title">
+    <div class="btc-records">
+      <div>
+        <SectionHead
+          id="records-title"
+          eyebrow="Records you can stand behind"
+          title="Every entry is work that happened, with the record attached."
+        />
+        <p class="of-body mt-6">
+          The Time Clerk records time that was actually worked and would otherwise go unrecorded. It never creates,
+          estimates or pads time. Each entry is proposed as the work happens, carries its source and becomes a time entry
+          only when the timekeeper approves it.
+        </p>
+        <p class="of-body">
+          ABA Formal Opinion 512 puts the rule for hourly billing in one sentence. The Time Clerk is built around it: it writes up work that was done, shows where it came from, and leaves the decision to bill with the
+          timekeeper.
+        </p>
+        <CheckList
+          class="mt-8"
+          size="body"
+          items={[
+            'Proposed as the work happens, not rebuilt months later',
+            'The sent email, calendar event or document attached to every entry',
+            'Billed only when the timekeeper approves it',
+          ]}
+        />
+        <p class="of-source btc-disclaimer">
+          This describes how we build. It is not legal or ethics advice. Check the rules and opinions in your
+          jurisdiction.
+        </p>
+      </div>
+      <OpinionQuote
+        class="btc-opinion"
+        size="lg"
+        intro="Lawyers who bill hourly"
+        quote="must bill for their actual time."
+        who="ABA Formal Opinion 512"
+        context="July 29, 2024"
+        href={aba512}
+      />
+    </div>
+  </Section>
+
+  <!-- A second finding (ledger): Exhibit C -->
+  <Section tone="ledger" id="exhibit-c" labelledby="exc-title">
+    <div class="btc-exc">
+      <div>
+        <SectionHead
+          id="exc-title"
+          eyebrow="A second firm, a second finding"
+          title="$2,500 of time already earned and never billed."
+          lead={`${vanhook.name} practices real estate, estate planning and litigation in Indiana and Kentucky, on Clio. We found the $2,500 in discovery, the mapping we do before anything is built.`}
+        />
+        <p class="btc-exc-k mt-8">What the Time Clerk does there</p>
+        <CheckList
+          class="mt-3"
+          items={[
+            'Captures work as it happens: email, drafts, searches, calls, calendar events',
+            'Proposes entries per matter, with the narrative in the attorney’s style',
+            'One review screen at the end of the day to bill, edit or drop',
+            'Posts approved entries to Clio with task and activity code',
+            'Reports weekly on what was captured and what is still unreviewed',
+          ]}
+        />
+      </div>
+      <figure class="btc-exc-fig of-sheet of-exhibit">
+        <ExhibitSticker letter="C" corner />
+        <p class="btc-exc-figure figure"><span data-reveal="count">$2,500</span></p>
+        <p class="btc-exc-label">of time already earned and never billed.</p>
+        <p class="btc-exc-note">Found in discovery, before anything was built. A finding, not a projection.</p>
+        <figcaption class="btc-exc-cap">Exhibit C · Unbilled time found in discovery, {vanhook.name}</figcaption>
+      </figure>
+    </div>
+  </Section>
+
+  <!-- For firms on Smokeball and Clio (bone) -->
+  <Section tone="bone" id="systems" labelledby="systems-title">
+    <SectionHead
+      id="systems-title"
+      eyebrow="For firms on"
+      title="Built into Smokeball and Clio, where your time entries already live."
+      lead="You keep the system you have. The clerk writes into it, and only after you approve."
+    />
+    <SystemTiles
+      class="mt-12"
+      items={[
+        {
+          slug: 'smokeball',
+          href: routes.smokeball,
+          body: 'Approved entries post to Smokeball as time entries, with the activity code your firm uses. One stable source ID per message, so nothing posts twice.',
+          firm: 'campbell-huber',
+          link: 'Time capture in Smokeball',
+        },
+        {
+          slug: 'clio',
+          href: routes.clio,
+          body: 'Approved entries post to Clio with task and activity code. Invoices are built in Clio from approved time and go out with the attorney’s note.',
+          firm: 'vanhook-law',
+          link: 'Time capture in Clio',
+        },
+      ]}
+    />
+    <div class="of-foot">
+      <p class="of-fine">
+        On another system? If it has an API, we connect it properly. If it does not, the clerk works the screen the way
+        your paralegal does, behind the same approval gate.
+      </p>
+      <Button href={routes.integrations} variant="link">See integrations</Button>
+    </div>
+  </Section>
+
+  <!-- Questions (paper) -->
+  <Section tone="paper" id="questions" labelledby="faq-title">
+    <div class="of-faq">
+      <SectionHead id="faq-title" eyebrow="Questions" title="Asked and answered." class="of-faq-head" />
+      <AskedAndAnswered items={questions} />
+    </div>
+  </Section>
+
+  <!-- Closing (dark): signature row with the page's one SignHere -->
+  <ClosingCta
+    title="Thirty minutes to find out what your sent mail is hiding."
+    body="We ask how time gets recorded at your firm today, then tell you whether a Time Clerk would pay for itself and where it would start. If it would not, we say that too."
+  />
+</Base>
+
+<style>
+  /* the first sentence on its own lines, the highlighted one after it */
+  .btc-h1-a {
+    display: block;
+  }
+  :global(#page-title) {
+    max-width: 21.5ch;
+  }
+  :global(.btc-checks) {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  @media (min-width: 80rem) {
+    :global(.btc-hero-fig) {
+      margin-top: 2.5rem;
+      margin-left: auto;
+    }
+  }
+
+  /* Leaks: stacked, three across from 1024 */
+  .btc-leaks {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 64rem) {
+    .btc-leaks {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  /* Limits: four nevers, then the one always */
+  .btc-limits {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .btc-limits {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+      align-items: start;
+    }
+  }
+  .btc-always-title {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+  }
+  .btc-always-body {
+    margin-top: 0.75rem;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .btc-queue {
+    margin-top: 1.5rem;
+  }
+  .btc-queue-cap {
+    margin-top: 0.625rem;
+  }
+
+  /* Exhibit B */
+  .btc-exb-body {
+    margin-top: 1.25rem;
+    max-width: 40rem;
+    color: var(--color-ink-2);
+  }
+  .btc-calc {
+    margin-top: 4rem;
+  }
+
+  /* Records */
+  .btc-records {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .btc-records {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+      align-items: start;
+    }
+    :global(.btc-opinion) {
+      margin-top: 2.75rem;
+    }
+  }
+  .btc-disclaimer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+    max-width: 40rem;
+  }
+
+  /* Exhibit C */
+  .btc-exc {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .btc-exc {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+      align-items: center;
+    }
+  }
+  .btc-exc-k {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .btc-exc-figure {
+    color: var(--color-ink);
+  }
+  .btc-exc-label {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+  .btc-exc-note {
+    margin-top: 0.75rem;
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .btc-exc-cap {
+    margin-top: 1.5rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+</style>

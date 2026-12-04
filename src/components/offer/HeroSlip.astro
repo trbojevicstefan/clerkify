@@ -1,0 +1,299 @@
+---
+/**
+ * The hero figure of /billable-time-capture/: one proposed time entry from a
+ * calendar event, approved and posted, with one margin note. A small scene:
+ * the slip rises, its narrative types, the tenths count up, the stamp thumps
+ * onto the corner and the note draws itself. With reduced motion or without
+ * JavaScript it is shown complete. Invented names: carries the illustration caption.
+ *
+ *   <HeroSlip slot="figure" />
+ *
+ * Every text is a prop; the defaults are the DESIGN-V2 hero scene 2 (the call
+ * taken in the car). Codes must be a real 1997 ABA UTBMS pair.
+ */
+import './offer.css';
+import Stamp from '../marks/Stamp.astro';
+import MarginNote from '../marks/MarginNote.astro';
+import { standardLines } from '../../data/site';
+
+interface Props {
+  matter?: string;
+  narrative?: string;
+  hours?: string;
+  date?: string;
+  timekeeper?: string;
+  codes?: string;
+  source?: string;
+  stamp?: string;
+  note?: string;
+  class?: string;
+}
+
+const {
+  matter = 'Delgado v. Tri-County Transit',
+  narrative = 'Telephone conference with claims adjuster re reserve and mediation dates.',
+  hours = '0.3',
+  date = '12/02/2026',
+  timekeeper = 'JM',
+  codes = 'L160 · A108',
+  source = 'Calendar, Wed 9:10 am · 18 min',
+  stamp = 'Approved · Posted to Smokeball',
+  note = 'the call you took in the car',
+  class: className,
+} = Astro.props;
+
+const alt = `Illustration: a proposed time entry for ${matter}, “${narrative}”, ${hours} hours, codes ${codes.replace(' · ', ' and ')}, taken from a calendar event. The attorney approved it and it posted to Smokeball.`;
+---
+
+<figure class:list={['hs', className]}>
+  <div class="hs-stage" aria-hidden="true">
+    <div class="hs-slip" data-reveal>
+      <div class="hs-head">
+        <span class="hs-kind">Proposed time entry</span>
+        <span class="hs-by">Time Clerk</span>
+      </div>
+      <p class="hs-src"><span class="k">Source</span><span class="v">{source}</span></p>
+      <div class="hs-body">
+        <div class="hs-top">
+          <div class="f">
+            <span class="k">Matter</span>
+            <span class="v strong">{matter}</span>
+          </div>
+          <div class="f f-time">
+            <span class="k">Time</span>
+            <span class="hrs"><span class="num" data-reveal="count" data-reveal-delay="1500">{hours}</span><span class="u">hrs</span></span>
+          </div>
+        </div>
+        <div class="f f-narr">
+          <span class="k">Narrative</span>
+          <span class="v narr" data-reveal="type" data-reveal-delay="350">{narrative}</span>
+        </div>
+        <div class="hs-meta">
+          <div class="f">
+            <span class="k">Date</span>
+            <span class="v mono">{date}</span>
+          </div>
+          <div class="f">
+            <span class="k">Timekeeper</span>
+            <span class="v mono">{timekeeper}</span>
+          </div>
+          <div class="f">
+            <span class="k">UTBMS</span>
+            <span class="chip">{codes}</span>
+          </div>
+        </div>
+      </div>
+      <div class="hs-actions">
+        <span class="b b-approve">Approve</span>
+        <span class="b b-edit">Edit</span>
+        <span class="b b-skip">Skip</span>
+      </div>
+      <span class="hs-stamp">
+        <Stamp text={stamp} rotate={-3} size="sm" delay={2800} />
+      </span>
+    </div>
+    <MarginNote text={note} arrow="down" arrowSize="sm" rotate={-2} delay={3200} class="hs-note" />
+  </div>
+  <p class="sr-only">{alt}</p>
+  <figcaption class="hs-cap">{standardLines.illustration}</figcaption>
+</figure>
+
+<style>
+  .hs {
+    container-type: inline-size;
+    max-width: 30rem;
+  }
+  .hs-stage {
+    position: relative;
+    padding: 4.875rem 0.75rem 1.25rem 0;
+  }
+  .hs-slip {
+    position: relative;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+    color: var(--color-ink-2);
+  }
+  .hs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.5625rem 1.125rem;
+    background: var(--color-bone);
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+  .hs-kind,
+  .hs-by {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .hs-kind {
+    font-weight: 500;
+    color: var(--color-ink-2);
+  }
+  .hs-by {
+    color: var(--color-ink-3);
+  }
+  .hs-body {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.875rem 1.125rem 0;
+  }
+  .k {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .f {
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    min-width: 0;
+  }
+  .v {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .hs-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+  .f-time {
+    justify-items: end;
+  }
+  .hrs {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 2rem;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-ink);
+  }
+  .u {
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+  .f-narr {
+    padding-top: 0.6875rem;
+    border-top: 1px dashed var(--color-rule-2);
+  }
+  .narr {
+    font-size: 0.96875rem;
+    line-height: 1.5;
+  }
+  .hs-meta {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.5rem 1.5rem;
+  }
+  .chip {
+    justify-self: start;
+    padding: 0 0.375rem;
+    border: 1px solid var(--color-green-100);
+    border-radius: var(--radius-xs);
+    background: var(--color-green-50);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--color-green-800);
+    white-space: nowrap;
+  }
+.hs-src {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.625rem;
+    align-items: baseline;
+    padding: 0.625rem 1.125rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .hs-src .v {
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+  .hs-body {
+    padding-bottom: 0.875rem;
+  }
+  .hs-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    padding: 0.6875rem 1.125rem 0.75rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .b {
+    display: inline-flex;
+    align-items: center;
+    height: 1.75rem;
+    padding-inline: 0.6875rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .b-approve {
+    background: var(--color-green-800);
+    color: var(--color-paper);
+  }
+  .b-edit {
+    border: 1px solid var(--color-rule-2);
+    color: var(--color-ink);
+  }
+  .b-skip {
+    color: var(--color-ink-3);
+    padding-inline: 0.375rem;
+  }
+  /* the stamp lands over the slip's lower right corner */
+  .hs-stamp {
+    position: absolute;
+    right: -0.75rem;
+    bottom: -1rem;
+  }
+  /* the note sits above the slip and points down at the source line */
+  :global(.hs-note) {
+    position: absolute;
+    left: 3.25rem;
+    top: 0;
+  }
+  .hs-cap {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+    max-width: 26rem;
+  }
+
+  @container (max-width: 25rem) {
+    .hs-meta {
+      grid-template-columns: auto auto;
+    }
+    .hs-meta > :last-child {
+      grid-column: 1 / -1;
+    }
+    .hs-stamp {
+      right: -0.25rem;
+    }
+  }
+</style>

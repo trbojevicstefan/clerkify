@@ -1,0 +1,126 @@
+---
+/**
+ * One way billable time goes missing, told from the attorney's side: when it
+ * happened (mono), a heading, two or three sentences, and a footer with the
+ * record the work left behind next to the time entry that was never written
+ * (a blank line, or a short note such as "Rebuilt from memory").
+ *
+ *   <LeakCard when="Sent mail · Tue 9:12 pm" title="The reply you sent from your phone."
+ *             record="Sent email, Tue 9:12 pm">…body…</LeakCard>
+ *
+ * Props: when, title, record, entry (omit for a blank line), level (heading level), class.
+ */
+import Icon from '../Icon.astro';
+
+interface Props {
+  when: string;
+  title: string;
+  record: string;
+  /** What the time entry says. Omitted: a blank line, read out as "none". */
+  entry?: string;
+  level?: 3 | 4;
+  class?: string;
+}
+
+const { when, title, record, entry, level = 3, class: className } = Astro.props;
+const Tag = `h${level}` as 'h3' | 'h4';
+---
+
+<article class:list={['lk', className]}>
+  <p class="lk-when">{when}</p>
+  <Tag class="lk-title">{title}</Tag>
+  <div class="lk-body"><slot /></div>
+  <dl class="lk-foot">
+    <div class="lk-cell">
+      <dt>Record left</dt>
+      <dd class="lk-record"><Icon name="check" size={16} class="lk-tick" />{record}</dd>
+    </div>
+    <div class="lk-cell">
+      <dt>Time entry</dt>
+      <dd class:list={['lk-entry', !entry && 'is-blank']}>
+        {entry ?? <span class="sr-only">None</span>}
+      </dd>
+    </div>
+  </dl>
+</article>
+
+<style>
+  .lk {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 1.375rem 1.375rem 0;
+  }
+  .lk-when {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .lk-title {
+    margin-top: 0.875rem;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .lk-body {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+    flex: 1 1 auto;
+  }
+  .lk-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    margin: 1.375rem -1.375rem 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .lk-cell {
+    padding: 0.75rem 1.375rem 0.875rem;
+    min-width: 0;
+  }
+  .lk-cell + .lk-cell {
+    border-left: 1px solid var(--color-rule);
+  }
+  .lk-foot dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .lk-foot dd {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .lk-record {
+    display: flex;
+    gap: 0.375rem;
+    align-items: baseline;
+    color: var(--color-ink);
+  }
+  :global(.lk-tick) {
+    flex: none;
+    translate: 0 0.1875rem;
+    color: var(--color-green-600);
+  }
+  .lk-entry {
+    color: var(--color-ink-3);
+    font-style: italic;
+  }
+  /* the blank: the line a time entry would have been written on */
+  .lk-entry.is-blank {
+    height: 1.25rem;
+    border-bottom: 1px solid var(--color-ink-4);
+    max-width: 7rem;
+  }
+</style>
