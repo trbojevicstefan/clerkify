@@ -28,7 +28,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const outDir = join(root, '.shots');
-const PORT = 4319;
+const PORT = Number(process.env.SHOTS_PORT || 4319);
 const ORIGIN = `http://localhost:${PORT}`;
 
 const args = process.argv.slice(2);
