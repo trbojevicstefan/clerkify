@@ -40,10 +40,7 @@ const { quote, intro, who, context, href, sourceLabel, size = 'md', class: class
     href && (
       <p class="oq-src of-source">
         Source:{' '}
-        <a href={href} target="_blank" rel="noopener">
-          {sourceLabel ?? who}
-          <span class="sr-only"> (opens in a new tab)</span>
-        </a>
+        <a href={href} target="_blank" rel="noopener">{sourceLabel ?? who}<span class="sr-only"> (opens in a new tab)</span></a>
       </p>
     )
   }
