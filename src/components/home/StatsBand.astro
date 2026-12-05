@@ -1,0 +1,107 @@
+---
+/**
+ * The proof band under the hero: two exhibit figures in gold on deep green,
+ * with the column mark as a quiet watermark and the gold sweep at the edge.
+ * Figures come from the proof bank (CONTENT.md section 4) only.
+ */
+import Swoosh from './Swoosh.astro';
+---
+
+<section class="band" aria-label="Results in production">
+  <img class="band-mark" src="/brand/clerkify-mark-160.png" width="178" height="160" alt="" aria-hidden="true" />
+  <div class="wrap band-grid">
+    <div class="band-item">
+      <p class="band-fig">26.5<span class="band-unit">hrs</span></p>
+      <p class="band-text">Billable time nobody had recorded, found in a two-day test on one firm’s sent mail.</p>
+    </div>
+    <div class="band-item">
+      <p class="band-fig" data-reveal="count">2,000+</p>
+      <p class="band-text">Time entries posted to Smokeball at one firm. Nobody typed them.</p>
+    </div>
+    <div class="band-item">
+      <p class="band-fig">4</p>
+      <p class="band-text">Law firms running Clerkify builds in production today.</p>
+    </div>
+  </div>
+  <p class="wrap band-src">Campbell Huber, PLLC: two-day dry run and entries posted. Every entry approved by an attorney.</p>
+  <Swoosh class="band-swoosh" />
+</section>
+
+<style>
+  .band {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-green-900);
+    color: var(--color-green-200);
+    padding-block: clamp(2.75rem, 2rem + 3vw, 4rem) clamp(3rem, 2.25rem + 3vw, 4.5rem);
+    isolation: isolate;
+  }
+  .band-mark {
+    position: absolute;
+    left: max(-1.5rem, calc(50% - 44rem));
+    top: 50%;
+    width: clamp(9rem, 6rem + 10vw, 15rem);
+    height: auto;
+    transform: translateY(-50%);
+    opacity: 0.07;
+    filter: brightness(0) invert(1);
+    z-index: -1;
+  }
+  .band-grid {
+    display: grid;
+    gap: 2rem;
+  }
+  .band-item {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .band-fig {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(3rem, 2.2rem + 3.4vw, 4.75rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--color-gold-400);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .band-unit {
+    font-size: 0.55em;
+    margin-left: 0.18em;
+    letter-spacing: 0;
+  }
+  .band-text {
+    max-width: 22rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: #e9e2d2;
+  }
+  .band-src {
+    margin-top: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: rgb(207 229 219 / 0.7);
+  }
+  :global(.band-swoosh) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(70rem, 100%);
+    height: 5.5rem;
+    z-index: -1;
+  }
+  @media (min-width: 48rem) {
+    .band-grid {
+      grid-template-columns: 1.15fr 1.15fr 0.9fr;
+      gap: 0;
+    }
+    .band-item {
+      padding-inline: 2rem;
+      border-left: 1px solid rgb(255 255 255 / 0.14);
+    }
+    .band-item:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+</style>

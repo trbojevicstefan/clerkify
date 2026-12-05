@@ -1,0 +1,26 @@
+---
+/**
+ * Decorative sweep of green and gold curves (from the concept board).
+ * Purely ornamental: aria-hidden, absolutely positioned by the parent.
+ */
+interface Props {
+  class?: string;
+  tone?: 'on-dark' | 'on-light';
+}
+const { class: className, tone = 'on-dark' } = Astro.props;
+const g1 = tone === 'on-dark' ? 'rgb(255 255 255 / 0.05)' : '#0f3d2c';
+const g2 = tone === 'on-dark' ? 'rgb(255 255 255 / 0.035)' : '#15503e';
+---
+
+<svg class:list={['swoosh', className]} viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path d="M0 220 C 260 120 520 70 820 96 C 990 110 1110 150 1200 190 L1200 220 Z" fill={g2}></path>
+  <path d="M0 220 C 300 150 600 118 880 140 C 1020 151 1120 172 1200 200 L1200 220 Z" fill={g1}></path>
+  <path d="M-10 214 C 300 136 620 106 900 128 C 1030 138 1130 160 1210 188" fill="none" stroke="#c4963e" stroke-width="5" stroke-linecap="round"></path>
+</svg>
+
+<style>
+  .swoosh {
+    display: block;
+    pointer-events: none;
+  }
+</style>

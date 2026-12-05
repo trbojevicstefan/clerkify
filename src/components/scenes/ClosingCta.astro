@@ -42,6 +42,7 @@ const {
 const headingId = `${id}-title`;
 // The default title is three short statements, one per line from 640 px.
 const defaultLines = ['Thirty minutes.', 'Two workflows mapped.', 'A straight answer.'];
+import Swoosh from '../home/Swoosh.astro';
 ---
 
 <section class="section section-dark cc" id={id} aria-labelledby={headingId}>
@@ -95,9 +96,36 @@ const defaultLines = ['Thirty minutes.', 'Two workflows mapped.', 'A straight an
       </p>
     </div>
   </div>
+  <img class="cc-cols" src="/brand/clerkify-mark-160.png" width="178" height="160" alt="" aria-hidden="true" />
+  <Swoosh class="cc-swoosh" />
 </section>
 
 <style>
+  .cc {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding-bottom: clamp(6rem, 4rem + 6vw, 9rem);
+  }
+  .cc-cols {
+    position: absolute;
+    right: max(-2rem, calc(50% - 46rem));
+    top: 2.5rem;
+    width: clamp(10rem, 6rem + 12vw, 18rem);
+    height: auto;
+    opacity: 0.06;
+    filter: brightness(0) invert(1);
+    z-index: -1;
+  }
+  :global(.cc-swoosh) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: clamp(4rem, 3rem + 4vw, 7rem);
+    z-index: -1;
+  }
   .cc-page {
     max-width: 47.5rem;
     margin-inline: auto;

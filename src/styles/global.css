@@ -30,21 +30,32 @@
   --color-*: initial;
 
   --color-white: #ffffff;
-  --color-paper: #ffffff;
-  --color-bone: #f8f7f3;
-  --color-bone-2: #f1efe9;
+  /* Cards and documents: warm white. Page backgrounds: cream (the logo concept board). */
+  --color-paper: #fffdf8;
+  --color-cream: #f6f1e7;
+  --color-cream-2: #efe8da;
+  --color-bone: #efe8da;
+  --color-bone-2: #e9e1d0;
 
-  --color-ink: #0f1419;
-  --color-ink-2: #2b323b;
-  --color-ink-3: #5c6570;
-  --color-ink-4: #8b939d;
+  /* Gold: the second bar of the column mark */
+  --color-gold-700: #8a6424;
+  --color-gold-600: #a97c30;
+  --color-gold-500: #c4963e;
+  --color-gold-400: #d8b46c;
+  --color-gold-200: #efdfb9;
+  --color-gold-100: #f6edd8;
 
-  --color-rule: #e6e3db;
-  --color-rule-2: #d6d2c7;
+  --color-ink: #17211c;
+  --color-ink-2: #323b36;
+  --color-ink-3: #5f6862;
+  --color-ink-4: #8d948e;
 
-  --color-green-950: #08201a;
-  --color-green-900: #0c2b22;
-  --color-green-800: #103b2e;
+  --color-rule: #e3dacb;
+  --color-rule-2: #d3c7b2;
+
+  --color-green-950: #06231a;
+  --color-green-900: #0b3326;
+  --color-green-800: #0f3d2c;
   --color-green-700: #15503e;
   --color-green-600: #1d6a52;
   --color-green-500: #2a8a6b;
@@ -52,11 +63,11 @@
   --color-green-100: #e4f1eb;
   --color-green-50: #f2f8f5;
 
-  --color-pad-700: #7a5b00;
-  --color-pad-400: #ffd84a;
-  --color-pad-300: #ffe680;
-  --color-pad-200: #fff0b3;
-  --color-pad-100: #fff8db;
+  --color-pad-700: #7a5a1e;
+  --color-pad-400: #e3bd68;
+  --color-pad-300: #efd79c;
+  --color-pad-200: #f5e6bf;
+  --color-pad-100: #fbf4e3;
 
   /* Redline, ink blue and manila (DESIGN-V2 section 2). Red and blue are marks only:
      redlines, stamps, handwriting, the flag, the comment bubble. Never buttons or large fills. */
@@ -94,11 +105,11 @@
 
   --text-h1: clamp(2.25rem, 1.5rem + 2.9vw, 3.25rem);
   --text-h1--line-height: 1.08;
-  --text-h1--letter-spacing: -0.012em;
+  --text-h1--letter-spacing: -0.022em;
 
   --text-h2: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
   --text-h2--line-height: 1.14;
-  --text-h2--letter-spacing: -0.012em;
+  --text-h2--letter-spacing: -0.018em;
 
   --text-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.625rem);
   --text-h3--line-height: 1.22;
@@ -162,7 +173,7 @@
   }
 
   body {
-    background: var(--color-paper);
+    background: var(--color-cream);
     color: var(--color-ink-2);
     font-family: var(--font-sans);
     font-size: var(--text-body);
@@ -177,7 +188,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-ink);
     text-wrap: balance;
   }
@@ -238,26 +249,26 @@
     padding-block: clamp(4.5rem, 3rem + 6vw, 7rem);
   }
   .section-paper {
-    background: var(--color-paper);
+    background: var(--color-cream);
   }
   .section-bone {
-    background: var(--color-bone);
+    background: var(--color-cream-2);
   }
   /* V2 tones: manila, green-bar ledger, legal pad (also usable as .bg-* on any block) */
   .section-manila,
   .bg-manila {
-    background: var(--color-manila-100);
+    background: #f1e8d4;
   }
   /* Green-bar ledger paper: 28 px bands alternating paper and green-50 */
   .section-ledger,
   .bg-ledger {
-    background-color: var(--color-paper);
+    background-color: var(--color-cream);
     background-image: repeating-linear-gradient(
       to bottom,
-      var(--color-paper) 0,
-      var(--color-paper) 28px,
-      var(--color-green-50) 28px,
-      var(--color-green-50) 56px
+      transparent 0,
+      transparent 28px,
+      rgb(15 61 44 / 0.045) 28px,
+      rgb(15 61 44 / 0.045) 56px
     );
   }
   /* Legal pad: pad-100 ruled every 28 px, red margin line */
@@ -346,9 +357,19 @@
     letter-spacing: var(--text-micro--letter-spacing);
     font-weight: 600;
     text-transform: uppercase;
-    color: var(--color-green-700);
+    letter-spacing: 0.16em;
+    color: var(--color-green-800);
+  }
+  /* a short gold rule after the label, as on the concept board */
+  .eyebrow::after {
+    content: '';
+    align-self: center;
+    width: 2.75rem;
+    height: 1.5px;
+    background: var(--color-gold-500);
   }
   .eyebrow .mark {
+    display: none;
     font-family: var(--font-mono);
     font-weight: 500;
     letter-spacing: 0;
@@ -356,7 +377,7 @@
     color: var(--color-ink-3);
   }
   .section-dark .eyebrow {
-    color: var(--color-pad-300);
+    color: var(--color-gold-400);
   }
   .section-dark .eyebrow .mark {
     color: var(--color-green-200);
@@ -376,19 +397,21 @@
 
   /* The highlighter. One phrase per heading. Lower band on light backgrounds. */
   .hl {
-    background-image: linear-gradient(var(--color-pad-300), var(--color-pad-300));
+    color: var(--color-green-800);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 10.5C46 4.5 118 2.6 197 5.2' fill='none' stroke='%23c4963e' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: 0 86%;
-    background-size: 100% 0.46em;
-    padding-inline: 0.06em;
-    margin-inline: -0.06em;
+    background-position: 0 100%;
+    background-size: 100% 0.3em;
+    padding-bottom: 0.14em;
+    padding-inline: 0.02em;
+    margin-inline: -0.02em;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
   /* On the dark band the phrase is set in legal-pad yellow instead of being underlaid */
   .section-dark .hl {
     background: none;
-    color: var(--color-pad-300);
+    color: var(--color-gold-400);
     padding: 0;
     margin: 0;
   }
@@ -404,8 +427,8 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .hl[data-draw] {
-      background-size: 0% 0.46em;
-      animation: hl-draw 600ms var(--ease-soft) 380ms forwards;
+      background-size: 0% 0.3em;
+      animation: hl-draw 700ms var(--ease-soft) 380ms forwards;
     }
     .rise {
       opacity: 0;
@@ -510,7 +533,7 @@
 
 @keyframes hl-draw {
   to {
-    background-size: 100% 0.46em;
+    background-size: 100% 0.3em;
   }
 }
 

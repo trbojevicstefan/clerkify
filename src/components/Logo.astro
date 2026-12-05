@@ -1,58 +1,33 @@
 ---
 /**
- * The Clerkify lockup: the mark plus the live-text wordmark in Besley 600.
- * tone="light" for paper backgrounds, tone="dark" for the footer.
+ * The Clerkify lockup: the owner's logo file (column mark + wordmark), used as delivered.
+ * tone="light" for cream/paper backgrounds, tone="dark" for the green footer (wordmark in cream, gold kept).
  */
 interface Props {
   tone?: 'light' | 'dark';
-  /** Mark size in px. The wordmark scales with it. */
+  /** Rendered height in px. */
   size?: number;
   class?: string;
 }
 
-const { tone = 'light', size = 28, class: className } = Astro.props;
-const square = tone === 'light' ? '#103B2E' : '#FFFFFF';
-const letter = tone === 'light' ? '#FFFFFF' : '#103B2E';
-const tick = tone === 'light' ? '#FFE680' : '#1D6A52';
+const { tone = 'light', size = 34, class: className } = Astro.props;
+const src = tone === 'light' ? '/brand/clerkify-logo-560.png' : '/brand/clerkify-logo-light-560.png';
+const width = Math.round((size * 1664) / 439);
 ---
 
-<span class:list={['lockup', `lockup-${tone}`, className]}>
-  <svg
-    class="lockup-mark"
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 32 32"
-    width={size}
-    height={size}
-    aria-hidden="true"
-    focusable="false"
-  >
-    <rect width="32" height="32" rx="7.5" fill={square}></rect>
-    <path d="M22.4 10.3a8.2 8.2 0 1 0 0 11.4" fill="none" stroke={letter} stroke-width="2.6" stroke-linecap="round"></path>
-    <path d="M12.6 16.3l2.5 2.5 5-5.4" fill="none" stroke={tick} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
-  </svg>
-  <span class="lockup-word">Clerkify</span>
+<span class:list={['lockup', className]}>
+  <img class="lockup-img" src={src} width={width} height={size} alt="Clerkify" decoding="async" />
 </span>
 
 <style>
   .lockup {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    line-height: 1;
+    line-height: 0;
   }
-  .lockup-mark {
+  .lockup-img {
     display: block;
-  }
-  .lockup-word {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.3125rem;
-    letter-spacing: -0.01em;
-    color: var(--color-ink);
-    /* optical alignment with the mark: serif cap height sits slightly high */
-    transform: translateY(-0.04em);
-  }
-  .lockup-dark .lockup-word {
-    color: var(--color-paper);
+    height: auto;
+    max-width: 100%;
   }
 </style>
