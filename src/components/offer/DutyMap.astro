@@ -1,0 +1,140 @@
+---
+/**
+ * The professional-responsibility mapping on /security/: each duty an attorney
+ * already has, beside the part of the build that answers to it. A two-column
+ * table set like a ledger (mono heads, hairline rows). Duty names only; no
+ * rule numbers or citations beyond CONTENT.md section 16.
+ *
+ *   <DutyMap rows={[{ duty: 'Confidentiality', build: '...', cite?: '...' }]} />
+ */
+interface Row {
+  duty: string;
+  build: string;
+  /** Optional cleared citation line under the build text. */
+  cite?: string;
+}
+
+interface Props {
+  rows: Row[];
+  dutyHead?: string;
+  buildHead?: string;
+  class?: string;
+}
+
+const { rows, dutyHead = 'The duty you already have', buildHead = 'Where it shows up in the build', class: className } = Astro.props;
+---
+
+<div class:list={['dm', className]}>
+  <table class="dm-table">
+    <thead>
+      <tr>
+        <th scope="col" class="dm-duty">{dutyHead}</th>
+        <th scope="col">{buildHead}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            <th scope="row" class="dm-duty">
+              {r.duty}
+            </th>
+            <td>
+              <p>{r.build}</p>
+              {r.cite && <p class="dm-cite">{r.cite}</p>}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .dm {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 0.5rem 1.25rem 0.75rem;
+  }
+  .dm-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .dm-table thead th {
+    padding: 0.875rem 0 0.75rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-ink-3);
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .dm-table tbody th,
+  .dm-table tbody td {
+    padding: 1.125rem 0 1.25rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .dm-table tbody tr:last-child th,
+  .dm-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .dm-table tbody th {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+  .dm-duty {
+    width: 34%;
+    padding-right: 2rem !important;
+  }
+  .dm-table td p {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .dm-cite {
+    margin-top: 0.625rem;
+    padding-left: 0.875rem;
+    border-left: 2px solid var(--color-rule-2);
+    font-size: var(--text-small) !important;
+    color: var(--color-ink-3) !important;
+  }
+  @media (min-width: 48rem) {
+    .dm {
+      padding: 0.5rem 2rem 0.75rem;
+    }
+  }
+  /* phones: duty above its text */
+  @media (max-width: 39.99rem) {
+    .dm-table thead {
+      display: none;
+    }
+    .dm-table tbody tr {
+      display: block;
+      padding: 1rem 0 1.125rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .dm-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .dm-table tbody th,
+    .dm-table tbody td {
+      display: block;
+      width: auto;
+      padding: 0 !important;
+      border: 0;
+    }
+    .dm-table tbody td {
+      margin-top: 0.5rem;
+    }
+  }
+</style>

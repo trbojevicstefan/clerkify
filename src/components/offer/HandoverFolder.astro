@@ -1,0 +1,88 @@
+---
+/**
+ * What the firm holds at handover, drawn as a manila folder with the papers in
+ * it, each title showing. Decorative (the same list is
+ * in the page text); the papers are the handover items from CONTENT.md
+ * section 7.
+ *
+ *   <HandoverFolder />
+ */
+import Folder from '../marks/Folder.astro';
+
+interface Props {
+  tab?: string;
+  papers?: string[];
+  class?: string;
+}
+
+const {
+  tab = 'Handover · Your firm',
+  papers = ['Procedures · for a new hire', 'Training · for your team', 'Documentation · for your review', 'Keys · our access removed'],
+  class: className,
+} = Astro.props;
+---
+
+<div class:list={['hf', className]} aria-hidden="true">
+  <Folder tab={tab}>
+    <ol class="hf-papers">
+      {
+        papers.map((p, i) => (
+          <li class="hf-paper" style={`--i: ${i}`} data-reveal data-reveal-delay={String(i * 140)}>
+            <span class="hf-title">{p}</span>
+            <span class="hf-lines">
+              <span />
+              <span />
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </Folder>
+</div>
+
+<style>
+  .hf {
+    max-width: 26rem;
+  }
+  .hf-papers {
+    display: grid;
+    padding: 0.25rem 0.5rem 0.75rem;
+  }
+  .hf-paper {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    margin-top: -0.375rem;
+    margin-inline: calc((3 - var(--i)) * 0.25rem);
+    padding: 0.75rem 1rem 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
+    box-shadow: 0 -1px 2px rgb(15 20 25 / 0.04);
+  }
+  .hf-paper:first-child {
+    margin-top: 0;
+  }
+  .hf-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hf-lines {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .hf-lines span {
+    display: block;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--color-bone-2);
+  }
+  .hf-lines span:last-child {
+    width: 62%;
+  }
+</style>

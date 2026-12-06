@@ -1,0 +1,174 @@
+---
+/**
+ * The booking card for /book/: a white page with the signature row (a small
+ * x and a rule, the SignHere flag pointing at the booking button), the mono
+ * terms line, the email address and a line on where booking happens. The
+ * button opens TidyCal in a new tab; nothing third-party is embedded. The flag
+ * is the page's one SignHere.
+ *
+ *   <BookCard slot="figure" />
+ */
+import Button from '../Button.astro';
+import SignHere from '../marks/SignHere.astro';
+import { routes, site } from '../../data/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['bk', className]}>
+  <div class="bk-page">
+    <p class="bk-k">Booking · 30 minutes</p>
+    <h2 class="bk-title">Pick a time that suits you.</h2>
+    <p class="bk-body">
+      The button opens our booking page on TidyCal in a new tab. The call is with the people who would build your clerk.
+    </p>
+
+    <div class="bk-sign">
+      <SignHere class="bk-flag" point="right" rotate={2} delay={300} />
+      <span class="bk-rule" aria-hidden="true"><span class="bk-x">x</span></span>
+      <span class="bk-action"><Button book size="lg" /></span>
+      <p class="bk-terms">30 minutes · No slide deck · A straight answer</p>
+    </div>
+
+    <p class="bk-note">Or write to us: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <p class="bk-fine">
+      Booking happens on TidyCal, a third-party service with its own privacy policy. This site sets no cookies.
+      <a href={routes.privacy}>Our privacy notice</a>
+    </p>
+  </div>
+</div>
+
+<style>
+  .bk {
+    container-type: inline-size;
+    max-width: 34rem;
+  }
+  .bk-page {
+    padding: 1.75rem 1.25rem 1.5rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+    color: var(--color-ink-2);
+  }
+  .bk-k {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .bk-title {
+    margin-top: 0.75rem;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+  }
+  .bk-body {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* the signature row: narrow, the flag points at the line and the button sits under it;
+     wide, the line runs from its x to the flag, which points at the button */
+  .bk-sign {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'flag rule'
+      'terms terms'
+      'btn btn';
+    align-items: end;
+    column-gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  :global(.bk-flag) {
+    grid-area: flag;
+    align-self: center;
+  }
+  .bk-rule {
+    grid-area: rule;
+    display: flex;
+    align-items: flex-end;
+    height: 2.25rem;
+    border-bottom: 1px solid var(--color-ink-3);
+  }
+  .bk-x {
+    margin: 0 0 0.3125rem 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--color-ink-3);
+  }
+  .bk-terms {
+    grid-area: terms;
+    margin-top: 0.625rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .bk-action {
+    grid-area: btn;
+    margin-top: 1.25rem;
+  }
+  .bk-action :global(.btn) {
+    width: 100%;
+  }
+  @container (min-width: 31rem) {
+    .bk-page {
+      padding: 2.25rem 2.25rem 1.75rem;
+    }
+    .bk-sign {
+      grid-template-columns: minmax(2.5rem, 1fr) auto auto;
+      grid-template-areas:
+        'rule flag btn'
+        'terms terms terms';
+      column-gap: 0.75rem;
+    }
+    .bk-rule {
+      height: auto;
+      align-self: stretch;
+    }
+    .bk-action {
+      margin: 0;
+    }
+    .bk-action :global(.btn) {
+      width: auto;
+    }
+  }
+  .bk-note {
+    margin-top: 1.5rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .bk-note a,
+  .bk-fine a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 4px;
+  }
+  .bk-note a:hover,
+  .bk-fine a:hover {
+    text-decoration-color: var(--color-green-800);
+  }
+  .bk-fine {
+    margin-top: 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+</style>

@@ -1,0 +1,185 @@
+---
+/**
+ * An audit trail excerpt for one entry: what was read, what was proposed, who
+ * approved it and when it posted, one mono row per event. The rows follow the
+ * StoryScroll email (Tue 7:42 pm to Wed 8:15 am). Invented: the figure carries
+ * the illustration caption. Rows reveal in order.
+ *
+ *   <AuditLog />
+ */
+import { standardLines } from '../../data/site';
+
+interface Row {
+  at: string;
+  who: string;
+  what: string;
+  detail: string;
+}
+
+interface Props {
+  title?: string;
+  meta?: string;
+  rows?: Row[];
+  class?: string;
+}
+
+const defaultRows: Row[] = [
+  { at: 'Tue 7:42 pm', who: 'clerk', what: 'read', detail: 'Sent email msg-7f3a91, allow-listed mailbox' },
+  { at: 'Tue 7:43 pm', who: 'clerk', what: 'matched', detail: 'Hargrove v. Mercy Regional' },
+  { at: 'Tue 7:43 pm', who: 'clerk', what: 'proposed', detail: 'Time entry 0.4 · L340 · A104' },
+  { at: 'Wed 8:15 am', who: 'JM', what: 'approved', detail: 'Time entry 0.4, narrative unchanged' },
+  { at: 'Wed 8:15 am', who: 'clerk', what: 'posted', detail: 'Smokeball · source msg-7f3a91' },
+];
+
+const { title = 'Audit trail · Time Clerk', meta = 'Hargrove v. Mercy Regional', rows = defaultRows, class: className } = Astro.props;
+---
+
+<figure class:list={['al', className]}>
+  <div class="al-sheet">
+    <div class="al-head">
+      <span class="al-title">{title}</span>
+      <span class="al-meta">{meta}</span>
+    </div>
+    <table class="al-table">
+      <caption class="sr-only">Illustration: an audit trail for one time entry, from the read to the post.</caption>
+      <thead>
+        <tr>
+          <th scope="col">When</th>
+          <th scope="col">Who</th>
+          <th scope="col">Event</th>
+          <th scope="col">Detail</th>
+        </tr>
+      </thead>
+      <tbody data-reveal-group data-reveal-stagger="180">
+        {
+          rows.map((r) => (
+            <tr data-reveal class:list={[r.who !== 'clerk' && 'is-person']}>
+              <td class="c-at">{r.at}</td>
+              <td class="c-who">{r.who}</td>
+              <td class="c-what">{r.what}</td>
+              <td class="c-detail">{r.detail}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <figcaption class="al-cap">{standardLines.illustration}</figcaption>
+</figure>
+
+<style>
+  .al-sheet {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+    overflow: hidden;
+  }
+  .al-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.6875rem 1.125rem;
+    background: var(--color-bone);
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .al-title {
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .al-meta {
+    color: var(--color-ink-3);
+  }
+  .al-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .al-table thead th {
+    padding: 0.5rem 0.5rem 0.4375rem;
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-ink-3);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .al-table td {
+    padding: 0.625rem 0.5rem;
+    vertical-align: top;
+    color: var(--color-ink-2);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .al-table th:first-child,
+  .al-table td:first-child {
+    padding-left: 1.125rem;
+  }
+  .al-table th:last-child,
+  .al-table td:last-child {
+    padding-right: 1.125rem;
+  }
+  .al-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .c-at {
+    white-space: nowrap;
+    color: var(--color-ink-3);
+  }
+  .c-who {
+    white-space: nowrap;
+  }
+  .c-what {
+    white-space: nowrap;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  /* a person's action stands out from the clerk's */
+  .is-person td {
+    background: var(--color-green-50);
+  }
+  .is-person .c-who,
+  .is-person .c-what {
+    color: var(--color-green-800);
+    font-weight: 600;
+  }
+  .al-cap {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+  /* narrow: the detail drops under the event */
+  @media (max-width: 29.99rem) {
+    .al-table thead {
+      display: none;
+    }
+    .al-table tr {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr);
+      column-gap: 0.625rem;
+      padding: 0.625rem 1rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .al-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .al-table td,
+    .al-table td:first-child,
+    .al-table td:last-child {
+      padding: 0;
+      border: 0;
+    }
+    .c-detail {
+      grid-column: 1 / -1;
+      margin-top: 0.25rem;
+    }
+  }
+</style>

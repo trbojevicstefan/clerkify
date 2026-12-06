@@ -1,0 +1,114 @@
+/*
+  Small composition helpers shared by the offer pages (billable-time-capture,
+  what-we-automate, how-it-works, security, calculator, book). Tokens only.
+  Imported by the offer components and pages; the class names carry an `of-`
+  prefix so they never collide with shared or scene classes.
+*/
+
+/* A row under a section's content: a fine-print line and a link, spread apart */
+.of-foot {
+  margin-top: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+}
+
+/* Fine print (honesty lines, captions under scenes) */
+.of-fine {
+  max-width: 40rem;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-3);
+  text-wrap: pretty;
+}
+
+/* Source and footnote lines */
+.of-source {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-ink-3);
+  text-wrap: pretty;
+}
+.of-source a {
+  color: var(--color-ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-2);
+  text-underline-offset: 3px;
+}
+.of-source a:hover {
+  color: var(--color-green-800);
+  text-decoration-color: var(--color-green-800);
+}
+
+/* Body copy at reading measure inside a section */
+.of-body {
+  max-width: var(--container-measure);
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+.of-body + .of-body {
+  margin-top: 1rem;
+}
+.of-body a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-2);
+  text-underline-offset: 4px;
+}
+.of-body a:hover {
+  color: var(--color-green-800);
+  text-decoration-color: var(--color-green-800);
+}
+
+/* A white sheet laid over a ledger, manila or pad section */
+.of-sheet {
+  position: relative;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Mono label in the voice of a document header */
+.of-doc-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+/* Questions: the head on the left (sticky from 1024 px), the list on the right */
+.of-faq {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 64rem) {
+  .of-faq {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .of-faq-head {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+/* A figure on a white sheet with an exhibit sticker on its corner */
+.of-exhibit {
+  padding: 3rem 1.25rem 1.375rem;
+}
+@media (min-width: 48rem) {
+  .of-exhibit {
+    padding: 2.5rem 2rem 1.75rem;
+  }
+}
+
+/* Anchor targets clear the sticky header */
+.of-anchor {
+  scroll-margin-top: 5.5rem;
+}

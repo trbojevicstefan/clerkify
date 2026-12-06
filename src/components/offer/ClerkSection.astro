@@ -1,0 +1,160 @@
+---
+/**
+ * One clerk, in full, for /what-we-automate/: its binder tab, a heading that
+ * names the job, four facts (what arrives, what the clerk does, what you
+ * approve, where it lands), the firms that run it, an optional proof line and
+ * link, and the clerk's vignette (the default slot) at large size beside it.
+ * `flip` puts the vignette on the left from 1024 px, so consecutive sections
+ * alternate. The section's id is the clerk's anchor.
+ *
+ *   <ClerkSection clerk={clerk('time')} tone="manila" title="..." facts={{ arrives, does, approve, lands }}>
+ *     <VignetteTime />
+ *   </ClerkSection>
+ */
+import Section from '../Section.astro';
+import Button from '../Button.astro';
+import TabChip from './TabChip.astro';
+import { firms } from '../../data/firms';
+import type { Clerk } from '../../data/clerks';
+import './offer.css';
+
+type Tone = 'pad' | 'manila' | 'blue' | 'red' | 'green' | 'bone';
+
+interface Props {
+  clerk: Clerk;
+  /** Section background. */
+  tone: 'paper' | 'bone' | 'manila';
+  /** Binder tab colour (the binder order: pad, manila, blue, red, green, bone). */
+  tab: Tone;
+  title: string;
+  facts: { arrives: string; does: string; approve: string; lands: string };
+  proof?: string;
+  link?: { href: string; label: string };
+  flip?: boolean;
+}
+
+const { clerk, tone, tab, title, facts, proof, link, flip = false } = Astro.props;
+const headingId = `${clerk.anchor}-title`;
+const running = clerk.runningAt.map((f) => firms[f].name);
+const rows = [
+  { k: 'What arrives', v: facts.arrives },
+  { k: 'What the clerk does', v: facts.does },
+  { k: 'What you approve', v: facts.approve },
+  { k: 'Where it lands', v: facts.lands },
+];
+---
+
+<Section tone={tone} id={clerk.anchor} labelledby={headingId} class="cs-section of-anchor">
+  <div class:list={['cs', flip && 'cs-flip']}>
+    <div class="cs-text">
+      <TabChip label={clerk.name} index={clerk.index} tone={tab} />
+      <h2 id={headingId} class="cs-title text-h2">{title}</h2>
+      <dl class="cs-facts">
+        {
+          rows.map((r) => (
+            <div class="cs-row">
+              <dt>{r.k}</dt>
+              <dd>{r.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="cs-running">
+        <span class="cs-running-k">Running at</span>
+        <span class="cs-running-v">{running.join(' · ')}</span>
+      </p>
+      {proof && <p class="cs-proof">{proof}</p>}
+      {link && <Button href={link.href} variant="link" class="cs-link">{link.label}</Button>}
+    </div>
+    <div class="cs-figure">
+      <slot />
+    </div>
+  </div>
+</Section>
+
+<style>
+  .cs {
+    display: grid;
+    gap: 3rem;
+  }
+  .cs-title {
+    margin-top: 1.5rem;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+  .cs-facts {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .cs-row {
+    padding: 0.875rem 0 0.9375rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .cs-row dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .cs-row dd {
+    margin-top: 0.25rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .cs-running {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    font-size: var(--text-small);
+  }
+  .cs-running-k {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .cs-running-v {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .cs-proof {
+    margin-top: 0.75rem;
+    max-width: 34rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-2);
+  }
+  :global(.cs-link) {
+    margin-top: 1.5rem;
+  }
+  .cs-figure {
+    min-width: 0;
+  }
+  /* tablets: the four facts as two by two, so lines stay at a reading length */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .cs-facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .cs {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 4rem;
+      align-items: center;
+    }
+    .cs-flip .cs-text {
+      order: 2;
+    }
+    .cs-flip {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+</style>

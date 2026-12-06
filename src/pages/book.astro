@@ -1,0 +1,172 @@
+---
+/**
+ * /book/: what we will ask, what you leave with, the booking button (TidyCal,
+ * new tab, no embed, no third-party script) with the signature row and the
+ * page's one SignHere, and the email address. CONTENT.md sections 9 and 11.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Highlight from '../components/Highlight.astro';
+import CheckList from '../components/CheckList.astro';
+import AskedAndAnswered from '../components/scenes/AskedAndAnswered.astro';
+import BookCard from '../components/offer/BookCard.astro';
+import '../components/offer/offer.css';
+
+import { faqs } from '../data/faq';
+import { withObjections } from '../components/scenes/objections';
+
+const title = 'Book a 30-minute call | Clerkify';
+const description =
+  'Thirty minutes on how work moves through your firm, then a straight answer on whether a clerk is worth building and where it would start. No slide deck.';
+
+const asks = [
+  'How does your firm bill: hourly, flat fee, contingency, or a mix?',
+  'Which practice management system and which mailbox do you run?',
+  'What arrives every day: email, notices, contracts, invoices, records?',
+  'Who touches each of those first, and where does it end up?',
+  'Where is time entered, by whom, and when?',
+  'Where do hours disappear: the reply after hours, the call in the car, the Friday rebuild?',
+  'Which client billing guidelines and codes do you work under?',
+  'Who at the firm would approve what a clerk proposes?',
+];
+
+const questions = [
+  {
+    q: 'Do we need to prepare anything?',
+    a: 'No. If you want to, think about one recent week: where time went unrecorded and what got typed twice. That is what we will ask about.',
+  },
+  {
+    q: 'Who should be on the call?',
+    a: 'The person who decides and, if you can, the person who does the admin today, often the office manager or a paralegal. They know where the hours go.',
+  },
+  ...withObjections(faqs(['cost', 'other-systems', 'who-is-behind'])),
+];
+---
+
+<Base title={title} description={description}>
+  <!-- Hero (paper), with the booking card -->
+  <PageHero
+    eyebrow="Book a call"
+    lead="We ask how work moves through your firm, then tell you whether this is worth doing and where it would start. If it is not, we say that too."
+  >
+    <Fragment slot="title">Book a <Highlight draw nowrap>30-minute call.</Highlight></Fragment>
+    <BookCard slot="figure" class="bk-figure" />
+  </PageHero>
+
+  <!-- What we will ask, what you leave with (bone) -->
+  <Section tone="bone" id="on-the-call" labelledby="ask-title">
+    <div class="bk-grid">
+      <div>
+        <SectionHead
+          id="ask-title"
+          eyebrow="What we will ask"
+          title="Eight questions about how work moves through your firm."
+          lead="No preparation needed. These are the questions; your answers decide where a clerk would start."
+        />
+        <ol class="bk-asks mt-10">
+          {
+            asks.map((a, i) => (
+              <li>
+                <span class="bk-ask-n" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span>{a}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <aside class="bk-leave of-sheet" aria-labelledby="leave-title">
+        <p class="bk-leave-k">What you leave with</p>
+        <h2 id="leave-title" class="bk-leave-title">Two or three workflows, and a straight answer.</h2>
+        <CheckList
+          class="mt-6"
+          size="body"
+          items={[
+            'The two or three workflows at your firm that would pay for themselves fastest',
+            'A straight answer on whether this is worth doing. If it is not, we say so',
+            'If it is: what phase one would be, and the next step, a one-page blueprint with a fixed price',
+          ]}
+        />
+      </aside>
+    </div>
+  </Section>
+
+  <!-- Questions (paper) -->
+  <Section tone="paper" id="questions" labelledby="faq-title">
+    <div class="of-faq">
+      <SectionHead id="faq-title" eyebrow="Before you book" title="Asked and answered." class="of-faq-head" />
+      <AskedAndAnswered items={questions} />
+    </div>
+  </Section>
+</Base>
+
+<style>
+  :global(.bk-figure) {
+    margin-top: 0.5rem;
+  }
+  @media (min-width: 80rem) {
+    :global(.bk-figure) {
+      margin-left: auto;
+      margin-top: 1.5rem;
+    }
+  }
+
+  .bk-grid {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .bk-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+      align-items: start;
+    }
+  }
+  .bk-asks {
+    border-top: 1px solid var(--color-rule-2);
+    max-width: 44rem;
+  }
+  .bk-asks li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    padding: 0.8125rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+  .bk-ask-n {
+    font-family: var(--font-mono);
+    font-size: var(--text-data);
+    line-height: 1.65rem;
+    color: var(--color-ink-3);
+  }
+  .bk-leave {
+    padding: 1.75rem 1.5rem 1.75rem;
+  }
+  @media (min-width: 64rem) {
+    .bk-leave {
+      position: sticky;
+      top: 6.5rem;
+      margin-top: 2.5rem;
+    }
+  }
+  .bk-leave-k {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .bk-leave-title {
+    margin-top: 0.75rem;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+</style>

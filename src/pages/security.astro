@@ -1,0 +1,345 @@
+---
+/**
+ * /security/: "The clerk drafts. The attorney decides." ApprovalGate large,
+ * what the clerk may do (as drafted by the firm), where data lives, least
+ * access, audit trail, backup, handover, what we do not claim, the
+ * professional-responsibility mapping (CONTENT.md section 16 only) and the
+ * questions an IT vendor or malpractice carrier will ask. CONTENT.md section 8.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Highlight from '../components/Highlight.astro';
+import Button from '../components/Button.astro';
+import CheckList from '../components/CheckList.astro';
+import PointGrid from '../components/PointGrid.astro';
+import PadNote from '../components/PadNote.astro';
+import ApprovalGate from '../components/scenes/ApprovalGate.astro';
+import RedlineWeek from '../components/scenes/RedlineWeek.astro';
+import AskedAndAnswered from '../components/scenes/AskedAndAnswered.astro';
+import ClosingCta from '../components/scenes/ClosingCta.astro';
+import AuditLog from '../components/offer/AuditLog.astro';
+import DutyMap from '../components/offer/DutyMap.astro';
+import OpinionQuote from '../components/offer/OpinionQuote.astro';
+import '../components/offer/offer.css';
+
+import { routes } from '../data/site';
+import { firms } from '../data/firms';
+import { faqs } from '../data/faq';
+import { withObjections } from '../components/scenes/objections';
+import { serviceSchema } from '../lib/schema';
+
+const title = 'Security and approval: the attorney decides | Clerkify';
+const description =
+  'Nothing reaches a matter, a client or an invoice until a person approves it. Firm-controlled infrastructure, least access, audit trail, no model training.';
+
+const calbarGuidance = 'https://www.calbar.ca.gov/Portals/0/documents/ethics/Generative-AI-Practical-Guidance.pdf';
+
+const questions = [
+  {
+    q: 'Where is client data stored and processed?',
+    a: 'On infrastructure your firm controls: your own server, a VPS or your cloud tenant. Matter data is retrieved for the task at hand and is not used to train a model. Hosting and AI usage are paid by your firm directly to the providers.',
+  },
+  {
+    q: 'Is client data used to train a model?',
+    objection: 'Our client data will end up training someone’s model.',
+    a: 'No. Matter data is retrieved for the task at hand. It is not used to train a model.',
+  },
+  {
+    q: 'What can the clerk see?',
+    a: `Only the mailboxes, matters and folders your firm puts on its allow-list. API scopes are requested from the vendor in your firm’s name. At ${firms['dimmich-litigation'].name}, for example, the Smokeball scopes approved were matters, contacts, documents, tasks, billing, memos, activity codes and search.`,
+  },
+  ...withObjections(faqs(['without-review'])),
+  {
+    q: 'What is logged?',
+    a: 'Every action. What was read, what was proposed, who approved it and when, with a login per person. Each time entry also carries a stable source ID back to the message it came from.',
+  },
+  {
+    q: 'Who has access during the build, and after it?',
+    a: 'During the build, the people building your clerk, through access your firm grants. At handover your firm holds the keys and we remove our access.',
+  },
+  {
+    q: 'What happens when something goes wrong?',
+    a: 'Nothing reaches a matter, a client or an invoice without approval, so a mistake stops at review. The clerk’s working memory and procedures are backed up continuously and can be rolled back, and every action can be traced to its source.',
+  },
+  {
+    q: 'Do you hold SOC 2, HIPAA or ISO certification?',
+    a: 'No. We do not hold those certificates and we do not claim them. We provide documentation of the architecture, the access, the approval points and the logs for your firm’s own review.',
+  },
+  {
+    q: 'Are you affiliated with Smokeball or Clio?',
+    a: 'No. Clerkify is an independent builder and is not affiliated with or endorsed by Smokeball, Clio or any other vendor. API access is requested from the vendor in your firm’s name.',
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[serviceSchema({ name: 'Approval-first AI clerks for law firms', description, path: routes.security })]}
+>
+  <!-- Hero (paper), with the approval gate as its figure -->
+  <PageHero
+    class="sec-hero"
+    eyebrow="Security and approval"
+    lead="Nothing reaches a matter, a client or an invoice until a person at your firm approves it. The clerk runs on infrastructure your firm controls, sees only what you allow and logs everything it does."
+  >
+    <Fragment slot="title">The clerk drafts. <Highlight draw>The attorney decides.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#questions" variant="link">Questions your IT vendor will ask</Button>
+    <CheckList
+      slot="after"
+      class="sec-checks"
+      layout="inline"
+      items={['Approval on every write', 'Infrastructure you control', 'No training on client data']}
+    />
+  </PageHero>
+
+  <!-- Approval on every write (paper, continues the hero): ApprovalGate and the pad note -->
+  <Section tone="paper" space="flush" id="approval" class="sec-gate" labelledby="gate-title">
+    <h2 id="gate-title" class="sr-only">Approval on every write</h2>
+    <div class="sec-gate-grid">
+      <ApprovalGate />
+      <div class="sec-gate-side">
+        <PadNote>
+          <p>
+            <span class="pad-line">No autonomous filing.</span>
+            <span class="pad-line">No autonomous client email.</span>
+            <span class="pad-line">No silent time entries.</span>
+          </p>
+        </PadNote>
+        <p class="of-fine sec-gate-fine">
+          Nothing is written to a matter, sent outside the firm or turned into a time entry until a person approves it.
+          Your firm can relax that later, workflow by workflow. We do not relax it for client-facing communication.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- What the clerk may do (manila): the permissions, as drafted by the firm -->
+  <Section tone="manila" id="permissions" labelledby="perm-title">
+    <SectionHead
+      id="perm-title"
+      eyebrow="What the clerk may do"
+      title="Your firm decides what the clerk may do, line by line."
+      lead="Every build starts from the strict version below, written into the blueprint before anything runs. Your firm decides what changes after that."
+    />
+    <RedlineWeek
+      class="mt-12"
+      title="What the clerk may do · As drafted by your firm"
+      clauses={[
+        { del: 'Read every mailbox in the firm.', ins: 'Read the mailboxes on the allow-list, and nothing else.' },
+        { del: 'Post time entries to Smokeball and Clio.', ins: 'Propose time entries. Post only what the timekeeper approves.' },
+        { del: 'Email the client when a document arrives.', ins: 'Draft the email. It goes out only after an attorney approves it.' },
+        { del: 'Calculate deadlines under the court rules.', ins: 'Stage dates for a person to confirm.' },
+        { del: 'Keep matter data to improve the model.', ins: 'Retrieve matter data for the task at hand. Train nothing on it.' },
+        { text: 'Log every read, every proposal and every approval.' },
+        { text: 'Run only on infrastructure the firm controls.' },
+        { text: 'Wait for a person when it is not sure.' },
+      ]}
+      comment="Kept as drafted, in every build. These lines do not change."
+    />
+  </Section>
+
+  <!-- Where data lives (paper): infrastructure, least access, audit trail, backup, handover -->
+  <Section tone="paper" id="data" labelledby="data-title">
+    <SectionHead
+      id="data-title"
+      eyebrow="Where data lives"
+      title="Your server, your tenant, your keys."
+      lead="The clerk runs on infrastructure your firm controls: your own server, a VPS or your cloud tenant. Matter data is retrieved for the task at hand. It is not used to train a model."
+    />
+    <div class="sec-data mt-12">
+      <PointGrid
+        items={[
+          {
+            title: 'Least access.',
+            body: 'The clerk sees only the mailboxes, matters and folders your firm puts on its allow-list. API scopes are requested from the vendor in your firm’s name.',
+          },
+          {
+            title: 'An audit trail.',
+            body: 'A login per person. For every action: what was read, what was proposed, who approved it and when.',
+          },
+          {
+            title: 'Backup and rollback.',
+            body: 'The clerk’s working memory and procedures are backed up continuously and can be rolled back.',
+          },
+          {
+            title: 'Handover.',
+            body: 'At the end of the build your firm holds the keys, and we remove our access.',
+          },
+        ]}
+      />
+      <AuditLog class="sec-log" />
+    </div>
+  </Section>
+
+  <!-- What we do not claim (bone) -->
+  <Section tone="bone" id="not-claimed" labelledby="claim-title">
+    <SectionHead
+      id="claim-title"
+      eyebrow="What we do not claim"
+      title="No certificate we do not hold. No promise of compliance."
+      lead="Said plainly, because your IT vendor and your malpractice carrier will ask."
+    />
+    <PointGrid
+      class="mt-12"
+      columns={3}
+      items={[
+        {
+          title: 'No SOC 2, HIPAA or ISO certificate.',
+          body: 'We do not hold one, and nothing on this site should be read as saying we do.',
+        },
+        {
+          title: 'No “bar compliant” software.',
+          body: 'No software makes a firm compliant with its professional obligations. The attorney’s judgment and the firm’s own policies do that work.',
+        },
+        {
+          title: 'Documentation for your own review.',
+          body: 'We document the architecture, the access, the approval points and the logs, so your firm can review them, with your IT vendor and your carrier if you choose.',
+        },
+      ]}
+    />
+  </Section>
+
+  <!-- Professional responsibility (paper): cleared facts only (CONTENT.md section 16) -->
+  <Section tone="paper" id="professional-responsibility" labelledby="pr-title">
+    <SectionHead
+      id="pr-title"
+      eyebrow="Professional responsibility"
+      title="How the design maps to duties you already have."
+      lead="Three duties an attorney carries with or without a clerk, and the part of every build that answers to each."
+    />
+    <DutyMap
+      class="mt-12"
+      rows={[
+        {
+          duty: 'Supervising nonlawyer assistance',
+          build: 'The clerk proposes and a person approves. The firm decides what the clerk may do, and every approval is logged with a name and a time.',
+        },
+        {
+          duty: 'Confidentiality',
+          build: 'The clerk runs on infrastructure the firm controls and sees only what is on its allow-list. Matter data is retrieved for the task at hand and is not used to train a model.',
+        },
+        {
+          duty: 'Fees',
+          build: 'Entries reflect work actually performed, with the source attached. The timekeeper decides what is billed. The clerk never creates, estimates or pads time.',
+          cite: 'ABA Formal Opinion 512 (July 29, 2024): lawyers who bill hourly “must bill for their actual time.”',
+        },
+      ]}
+    />
+    <div class="sec-guidance">
+      <OpinionQuote
+        quote="An attorney must not deploy an agentic AI system in a manner that permits autonomous external transmission of client information, including automated communications, filings, or data transfers, without appropriate safeguards and human review."
+        who="State Bar of California"
+        context="Practical Guidance for the Use of Generative AI in the Practice of Law, 2026 revision"
+        href={calbarGuidance}
+        sourceLabel="calbar.ca.gov (PDF)"
+      />
+      <div class="sec-guidance-side">
+        <p class="sec-guidance-line">That is the default every Clerkify build starts from.</p>
+        <p class="of-source sec-disclaimer">
+          This describes how we build. It is not legal or ethics advice. Check the rules and opinions in your
+          jurisdiction.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Questions your IT vendor or malpractice carrier will ask (bone) -->
+  <Section tone="bone" id="questions" labelledby="faq-title">
+    <div class="of-faq">
+      <SectionHead
+        id="faq-title"
+        eyebrow="Questions"
+        title="Questions your IT vendor or malpractice carrier will ask."
+        class="of-faq-head"
+      >
+        <Button href={routes.howItWorks} variant="link">How an engagement works</Button>
+      </SectionHead>
+      <AskedAndAnswered items={questions} />
+    </div>
+  </Section>
+
+  <!-- Closing (dark) -->
+  <ClosingCta
+    title="Bring your IT vendor to the call."
+    body="We walk through where the clerk runs, what it can see and what it logs, then tell you whether a build is worth doing for your firm. If it is not, we say that too."
+  />
+</Base>
+
+<style>
+  :global(.sec-checks) {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  /* The hero and the gate read as one band */
+  :global(.page-hero.sec-hero.sec-hero) {
+    padding-bottom: clamp(3rem, 2.5rem + 2vw, 4rem);
+  }
+  :global(.sec-gate) {
+    padding-bottom: clamp(4.5rem, 3rem + 6vw, 7rem);
+  }
+  .sec-gate-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .sec-gate-side {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .sec-gate-side :global(.pad-note) {
+    max-width: 26rem;
+  }
+  .sec-gate-fine {
+    max-width: 30rem;
+  }
+  @media (min-width: 48rem) {
+    .sec-gate-side {
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+  }
+
+  /* Where data lives */
+  .sec-data {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .sec-data {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      column-gap: 4rem;
+      align-items: center;
+    }
+  }
+
+  /* Professional responsibility */
+  .sec-guidance {
+    margin-top: 3.5rem;
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .sec-guidance {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+      align-items: center;
+    }
+  }
+  .sec-guidance-line {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: 1.3;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .sec-disclaimer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+</style>

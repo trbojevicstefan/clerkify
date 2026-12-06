@@ -1,0 +1,335 @@
+---
+/**
+ * /how-it-works/: the engagement and the commercial model, without prices.
+ * DocketSteps large, what we need from the firm, what is included, the
+ * "what we never charge for" redline with the risk-reversal line, what
+ * happens after handover, commercial questions. CONTENT.md sections 7 and 11.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Highlight from '../components/Highlight.astro';
+import Button from '../components/Button.astro';
+import CheckList from '../components/CheckList.astro';
+import PointGrid from '../components/PointGrid.astro';
+import DocketSteps from '../components/scenes/DocketSteps.astro';
+import AskedAndAnswered from '../components/scenes/AskedAndAnswered.astro';
+import ClosingCta from '../components/scenes/ClosingCta.astro';
+import RedlineSheet from '../components/offer/RedlineSheet.astro';
+import HandoverFolder from '../components/offer/HandoverFolder.astro';
+import '../components/offer/offer.css';
+
+import { routes } from '../data/site';
+import { faqs } from '../data/faq';
+import { withObjections } from '../components/scenes/objections';
+import { serviceSchema } from '../lib/schema';
+
+const title = 'How it works: one fixed price per phase | Clerkify';
+const description =
+  'A 30-minute call, a one-page blueprint, a build on your real data and a handover with the keys. One fixed price per phase, agreed before any work starts.';
+
+const questions = [
+  ...withObjections(faqs(['cost'])),
+  {
+    q: 'When do we see a price?',
+    a: 'After the call, before any work starts. You get one fixed price for the phase in the blueprint, and the build starts only once you have agreed to it.',
+  },
+  {
+    q: 'Do we pay for hosting and AI usage?',
+    a: 'Yes, directly to the providers, at cost, with no markup from us. The clerk runs on your firm’s own server, VPS or cloud tenant, so those costs sit with your firm’s own accounts.',
+  },
+  {
+    q: 'Is there a monthly fee to Clerkify?',
+    a: 'No. There is no monthly retainer to us and no per-seat license. Each phase has one fixed price, agreed before it starts.',
+  },
+  {
+    q: 'What if phase one does not work out for us?',
+    objection: 'We could pay for a build that does not work.',
+    a: 'Phase one reaches production on your real data before you pay for phase two. It is the single workflow that pays for itself fastest, so you judge the next step on a working clerk, not on a promise.',
+  },
+  ...withObjections(faqs(['how-long'])),
+  {
+    q: 'What do you need from us during the build?',
+    a: 'One decision-maker, access to the systems the clerk will use, and an hour a week for the working session. We request vendor API access in your firm’s name.',
+  },
+  ...withObjections(faqs(['who-is-behind'])),
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[serviceSchema({ name: 'Clerk build: blueprint, build and handover', description, path: routes.howItWorks })]}
+>
+  <!-- Hero (paper), with the docket as its figure -->
+  <PageHero
+    class="hiw-hero"
+    eyebrow="How it works"
+    lead="Four steps, from a 30-minute call to a clerk running on your firm’s real data. You know the price of each phase before it starts, and at the end you hold the keys."
+  >
+    <Fragment slot="title">A fixed scope, a fixed price, and a clerk <Highlight draw>in production in weeks.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href={routes.results} variant="link">Read the cases</Button>
+    <CheckList
+      slot="after"
+      class="hiw-checks"
+      layout="inline"
+      items={['Fixed price per phase', 'No per-seat license', 'No monthly retainer to us']}
+    />
+  </PageHero>
+
+  <!-- The engagement (paper, continues the hero): DocketSteps -->
+  <Section tone="paper" space="flush" id="engagement" class="hiw-docket" labelledby="docket-title">
+    <h2 id="docket-title" class="sr-only">The engagement, step by step</h2>
+    <DocketSteps
+      class="hiw-docket-sheet"
+      rows={[
+        {
+          when: 'Day 1',
+          title: '30-minute call.',
+          body: 'We ask how work moves through the firm: what arrives, who touches it, where time is entered, where hours disappear. No slide deck. We say on the call whether this is worth doing, and if it is not, we say that too.',
+        },
+        {
+          when: 'Week 1',
+          title: 'Blueprint.',
+          body: 'One page per workflow: the trigger, the systems, the approval point, the number it should move. The fixed price for the phase comes with it, before any work starts.',
+        },
+        {
+          when: 'Weeks 2 to 4',
+          title: 'Build.',
+          body: 'On your real data, on infrastructure your firm controls, with a weekly working session. Your team learns no new tool: the clerk lives in Outlook, Slack and your practice management system.',
+        },
+        {
+          when: 'Handover',
+          title: 'The keys.',
+          body: 'Written procedures a new hire can follow, training for the people who use the clerk, and the keys. We remove our access.',
+        },
+      ]}
+    />
+  </Section>
+
+  <!-- Your side, and what is included (bone) -->
+  <Section tone="bone" id="your-side" labelledby="side-title">
+    <SectionHead
+      id="side-title"
+      eyebrow="What you need from your side"
+      title="One decision-maker, access to your systems and an hour a week."
+    />
+    <PointGrid
+      class="mt-12"
+      columns={3}
+      items={[
+        {
+          title: 'One decision-maker.',
+          body: 'A partner or the office manager who can approve the blueprint and answer questions as the build goes.',
+        },
+        {
+          title: 'Access to the systems.',
+          body: 'The mailbox, the practice management system and the server or cloud tenant the clerk will run on. We request vendor API access in your firm’s name.',
+        },
+        {
+          title: 'An hour a week.',
+          body: 'For the working session during the build, with the people who will use the clerk every day.',
+        },
+      ]}
+    />
+    <div class="hiw-included">
+      <h3 class="hiw-included-title">Included in every phase</h3>
+      <CheckList
+        class="hiw-included-list"
+        size="body"
+        items={[
+          'The requirements session',
+          'The build, against your real data',
+          'Vendor API access requests, made in your firm’s name',
+          'Deployment on your firm’s own infrastructure',
+          'Written procedures a new hire can follow',
+          'Training for the people who use the clerk',
+          'A support window during the build',
+          'A direct channel to the people building it',
+        ]}
+      />
+    </div>
+  </Section>
+
+  <!-- What we never charge for (ledger): the redline and the risk-reversal line -->
+  <Section tone="ledger" id="fees" labelledby="fees-title">
+    <SectionHead
+      id="fees-title"
+      eyebrow="The commercial model"
+      title="What we never charge for."
+      lead="We do not bill by the hour, by the seat or by the run. Each phase has one price, and you agree to it before the build starts."
+    />
+    <div class="hiw-fees mt-12">
+      <RedlineSheet
+        title="Fee schedule · As amended"
+        clauses={[
+          { del: 'A per-seat license for every attorney and paralegal.' },
+          { del: 'A fee each time the clerk runs.' },
+          { del: 'A monthly retainer to us.' },
+          { del: 'A fee for the first call.' },
+          { del: 'A markup on hosting and AI usage.' },
+          { ins: 'One fixed price per phase, agreed before the build starts.', note: true },
+        ]}
+        comment="Hosting and AI usage are paid by your firm directly to the providers, at cost."
+      />
+      <div class="hiw-reversal of-sheet">
+        <p class="hiw-reversal-k">Where the risk sits</p>
+        <p class="hiw-reversal-line">
+          Phase one reaches production on your real data <Highlight>before you pay for phase two.</Highlight>
+        </p>
+        <p class="hiw-reversal-body">
+          Phase one is the single workflow that pays for itself fastest. Whether there is a phase two is your decision,
+          made with phase one already running.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- After handover (paper) -->
+  <Section tone="paper" id="after-handover" labelledby="after-title">
+    <div class="hiw-after">
+      <div>
+        <SectionHead
+          id="after-title"
+          eyebrow="What happens after handover"
+          title="The clerk keeps running on your infrastructure, under your keys."
+        />
+        <PointGrid
+          class="mt-10"
+          items={[
+            {
+              title: 'It runs where you put it.',
+              body: 'On your server, VPS or cloud tenant. Your firm pays hosting and AI usage directly to the providers, at cost.',
+            },
+            {
+              title: 'The keys are yours.',
+              body: 'Credentials, procedures and documentation are handed over, and we remove our access.',
+            },
+            {
+              title: 'It can be rolled back.',
+              body: 'The clerk’s working memory and procedures are backed up continuously and can be rolled back.',
+            },
+            {
+              title: 'The next phase is your call.',
+              body: 'A second workflow is a new phase, with its own fixed price, agreed before it starts.',
+            },
+          ]}
+        />
+      </div>
+      <HandoverFolder class="hiw-folder" />
+    </div>
+  </Section>
+
+  <!-- Commercial questions (bone) -->
+  <Section tone="bone" id="questions" labelledby="faq-title">
+    <div class="of-faq">
+      <SectionHead
+        id="faq-title"
+        eyebrow="Commercial questions"
+        title="Asked and answered."
+        lead="No prices on this site. You get the figure for your firm after the call, before any work starts."
+        class="of-faq-head"
+      />
+      <AskedAndAnswered items={questions} />
+    </div>
+  </Section>
+
+  <!-- Closing (dark) -->
+  <ClosingCta />
+</Base>
+
+<style>
+  /* The hero and the docket read as one band */
+  :global(.page-hero.hiw-hero.hiw-hero) {
+    padding-bottom: clamp(3rem, 2.5rem + 2vw, 4rem);
+  }
+  :global(.hiw-docket) {
+    padding-bottom: clamp(4.5rem, 3rem + 6vw, 7rem);
+  }
+  :global(.hiw-docket-sheet) {
+    max-width: 56rem;
+  }
+  :global(.hiw-checks) {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* Included */
+  .hiw-included {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .hiw-included-title {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+  }
+  :global(.hiw-included-list) {
+    margin-top: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    :global(.hiw-included-list) {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+
+  /* Fees */
+  .hiw-fees {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .hiw-fees {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      column-gap: 2rem;
+      align-items: end;
+    }
+  }
+  .hiw-reversal {
+    padding: 1.5rem 1.5rem 1.625rem;
+  }
+  .hiw-reversal-k {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .hiw-reversal-line {
+    margin-top: 0.875rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: 1.3;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .hiw-reversal-body {
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+
+  /* After handover */
+  .hiw-after {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .hiw-after {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 4rem;
+      align-items: center;
+    }
+    :global(.hiw-folder) {
+      justify-self: end;
+      width: 100%;
+    }
+  }
+</style>

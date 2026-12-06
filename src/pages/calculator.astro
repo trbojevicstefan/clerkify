@@ -1,0 +1,361 @@
+---
+/**
+ * /calculator/: the standalone calculator with the billing switch ("We bill
+ * hourly" / "We bill flat fee or contingency"), every assumption written out
+ * with its source, and Exhibits A and B as the basis. CONTENT.md sections 11
+ * and 16.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Highlight from '../components/Highlight.astro';
+import Button from '../components/Button.astro';
+import Calculator from '../components/Calculator.astro';
+import DryRunFunnel from '../components/scenes/DryRunFunnel.astro';
+import PostedStream from '../components/scenes/PostedStream.astro';
+import ClosingCta from '../components/scenes/ClosingCta.astro';
+import '../components/offer/offer.css';
+
+import { routes } from '../data/site';
+import { firms } from '../data/firms';
+
+const title = 'Calculator: what is your inbox hiding? | Clerkify';
+const description =
+  'Your own numbers: billable time found for hourly firms, hours returned for flat-fee and contingency firms. Every assumption written out, with its source.';
+
+const campbell = firms['campbell-huber'];
+const rateUrl = 'https://www.clio.com/resources/legal-trends/compare-lawyer-rates/';
+const benchUrl = 'https://www.clio.com/resources/legal-trends/benchmarks/';
+
+interface Assumption {
+  input: string;
+  value: string;
+  basis: string;
+  link?: { href: string; label: string };
+  exhibit?: string;
+}
+
+const hourlyRows: Assumption[] = [
+  { input: 'Timekeepers', value: '4', basis: 'An example. Count everyone at the firm who records time.' },
+  {
+    input: 'Hourly rate',
+    value: '$362',
+    basis: 'The average US lawyer rate. Set your own.',
+    link: { href: rateUrl, label: 'Clio, October 2026' },
+  },
+  {
+    input: 'Unlogged billable time per timekeeper, per day',
+    value: '0.4 hours',
+    basis: 'An example, not a benchmark. We know of no reliable published figure for it. A dry run on your own mailbox measures it.',
+    exhibit: 'Exhibit A',
+  },
+  {
+    input: 'Hours a month spent typing time entries',
+    value: '20 hours',
+    basis: `The low end of the 20 to 30 hours a month that typing the entries took at ${campbell.name}.`,
+    exhibit: 'Exhibit B',
+  },
+  { input: 'Working days a month', value: '21', basis: 'An example.' },
+  {
+    input: 'Share of found time billed and collected',
+    value: '83%',
+    basis: '90% of billable work invoiced, times 92% of invoices collected.',
+    link: { href: benchUrl, label: 'Clio 2026 benchmarks' },
+  },
+];
+
+const capacityRows: Assumption[] = [
+  { input: 'New matters a month', value: '25', basis: 'An example. Change it.' },
+  { input: 'Admin minutes per matter you would hand to a clerk', value: '90 minutes', basis: 'An example. Change it.' },
+  {
+    input: 'Value of an hour of your time',
+    value: '$362',
+    basis: 'The average US lawyer rate, used here to value an hour, not as your fee.',
+    link: { href: rateUrl, label: 'Clio, October 2026' },
+  },
+];
+
+const tables = [
+  {
+    id: 'hourly',
+    title: 'We bill hourly',
+    rows: hourlyRows,
+    formulas: [
+      'Found hours a month = timekeepers × unlogged hours a day × working days',
+      'Found dollars a month = found hours × hourly rate × share billed and collected',
+      'Per year = per month × 12',
+      'Typing returned = hours a month spent typing × hourly rate, if an attorney is doing the typing',
+    ],
+  },
+  {
+    id: 'capacity',
+    title: 'We bill flat fee or contingency',
+    rows: capacityRows,
+    formulas: [
+      'Hours returned a month = new matters × admin minutes per matter ÷ 60',
+      'Value a month = hours returned × value of an hour',
+      'Per year = per month × 12',
+    ],
+  },
+];
+---
+
+<Base title={title} description={description}>
+  <!-- Hero (paper), with the calculator as its figure -->
+  <PageHero
+    class="calc-hero"
+    eyebrow="Calculator"
+    lead="Choose how your firm bills, then put in your own numbers. The arithmetic is simple and it is yours, and every assumption is written out below it."
+  >
+    <Fragment slot="title">What is your <Highlight draw nowrap>inbox hiding?</Highlight></Fragment>
+    <Button href="#assumptions" variant="link">Read the assumptions</Button>
+  </PageHero>
+
+  <Section tone="paper" space="flush" class="calc-band" labelledby="calc-title">
+    <h2 id="calc-title" class="sr-only">The calculator</h2>
+    <div class="of-anchor" id="calculator">
+      <Calculator id="calc" mode="both" title="" intro="" />
+    </div>
+  </Section>
+
+  <!-- The assumptions, written out (bone) -->
+  <Section tone="bone" id="assumptions" labelledby="assumptions-head">
+    <SectionHead
+      id="assumptions-head"
+      eyebrow="The assumptions, written out"
+      title="Every default, and where it comes from."
+      lead="Where a default is a published figure, it is sourced. Where it is an example, it says so. Change any of them above."
+    />
+    <div class="calc-tables mt-12">
+      {
+        tables.map((t) => (
+          <div class="calc-sheet of-sheet">
+            <h3 class="calc-sheet-title">{t.title}</h3>
+            <table class="calc-table">
+              <thead>
+                <tr>
+                  <th scope="col">Input</th>
+                  <th scope="col" class="c-val">Default</th>
+                  <th scope="col">Where it comes from</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.input}</th>
+                    <td class="c-val">{r.value}</td>
+                    <td>
+                      {r.basis}
+                      {r.link && (
+                        <>
+                          {' '}
+                          Source:{' '}
+                          <a href={r.link.href} target="_blank" rel="noopener">{r.link.label}<span class="sr-only"> (opens in a new tab)</span></a>.
+                        </>
+                      )}
+                      {r.exhibit && (
+                        <>
+                          {' '}
+                          <a href={r.exhibit === 'Exhibit A' ? '#exhibit-a' : '#exhibit-b'} class="calc-ex">{r.exhibit}</a>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="calc-formula-k">The arithmetic</p>
+            <ul class="calc-formulas">
+              {t.formulas.map((f) => (
+                <li>{f}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <p class="of-fine mt-8">
+      This is arithmetic on your inputs, not a promise. The real figure comes from a dry run on your own mailbox, the way
+      we ran it at {campbell.shortName}. The two exhibits below are what that looked like.
+    </p>
+  </Section>
+
+  <!-- The basis: Exhibit A (ledger) -->
+  <Section tone="ledger" id="exhibit-a" labelledby="exa-title">
+    <SectionHead
+      id="exa-title"
+      eyebrow="The basis · Exhibit A"
+      title="A two-day test on one firm’s mailbox found 26.5 hours nobody had billed."
+      lead={`${campbell.shortName} is a malpractice defense litigation firm in Texas. Its attorneys work out of Outlook, and time was rebuilt at the end of the day or lost. We ran the Time Clerk over two days of real email. Nothing posted until an attorney approved it.`}
+    />
+    <DryRunFunnel class="mt-14" />
+    <div class="of-foot">
+      <p class="of-fine">
+        The clerk proposes time only for work that happened, with the source attached. It never invents time and never
+        bills on its own.
+      </p>
+      <Button href={routes.billableTime} variant="link">See how time capture works</Button>
+    </div>
+  </Section>
+
+  <!-- The basis: Exhibit B (paper) -->
+  <Section tone="paper" id="exhibit-b" labelledby="exb-title">
+    <SectionHead id="exb-title" eyebrow="The basis · Exhibit B">
+      <Fragment slot="title">2,000 entries into Smokeball. <Highlight nowrap>Nobody typed them.</Highlight></Fragment>
+    </SectionHead>
+    <p class="calc-exb-body text-lead">
+      At {campbell.shortName} the clerk has put more than 2,000 entries into Smokeball. Typed by hand, that is 20 to 30
+      hours a month. At the average US lawyer rate of $362 an hour, that is $7,240 to $10,860 of attorney time a month
+      spent on typing.
+    </p>
+    <p class="of-source mt-3">Average rate: Clio, October 2026.</p>
+    <PostedStream class="mt-14" />
+  </Section>
+
+  <!-- Closing (dark) -->
+  <ClosingCta
+    title="Replace the example figures with your own."
+    body="We ask how time gets recorded at your firm today, then tell you whether a clerk would pay for itself and where it would start. If it would not, we say that too."
+  />
+</Base>
+
+<style>
+  :global(.page-hero.calc-hero.calc-hero) {
+    padding-bottom: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+  :global(.calc-band) {
+    padding-bottom: clamp(4.5rem, 3rem + 6vw, 7rem);
+  }
+
+  /* Assumptions */
+  .calc-tables {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .calc-sheet {
+    padding: 1.5rem 1.25rem 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .calc-sheet {
+      padding: 1.75rem 2rem 1.875rem;
+    }
+  }
+  .calc-sheet-title {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+  }
+  .calc-table {
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+  }
+  .calc-table thead th {
+    padding: 0.5rem 0;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-ink-3);
+    border-bottom: 1px solid var(--color-ink);
+  }
+  .calc-table tbody th,
+  .calc-table tbody td {
+    padding: 0.875rem 0;
+    vertical-align: top;
+    text-align: left;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.96875rem;
+    line-height: 1.55;
+  }
+  .calc-table tbody th {
+    width: 34%;
+    padding-right: 1.5rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .calc-table .c-val {
+    width: 7.5rem;
+    padding-right: 1.5rem;
+    white-space: nowrap;
+  }
+  .calc-table td.c-val {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    color: var(--color-ink);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .calc-table td {
+    color: var(--color-ink-2);
+  }
+  .calc-table td a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 3px;
+  }
+  .calc-table td a:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+  .calc-table .calc-ex {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .calc-formula-k {
+    margin-top: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .calc-formulas {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.375rem;
+    padding: 0.875rem 1rem;
+    background: var(--color-bone);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+  }
+  /* phones: each input a small block */
+  @media (max-width: 39.99rem) {
+    .calc-table thead {
+      display: none;
+    }
+    .calc-table tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1rem;
+      padding: 0.875rem 0;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .calc-table tbody th,
+    .calc-table tbody td {
+      width: auto !important;
+      padding: 0 !important;
+      border: 0;
+    }
+    .calc-table tbody td:last-child {
+      grid-column: 1 / -1;
+      margin-top: 0.375rem;
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Exhibit B */
+  .calc-exb-body {
+    margin-top: 1.25rem;
+    max-width: 40rem;
+    color: var(--color-ink-2);
+  }
+</style>
