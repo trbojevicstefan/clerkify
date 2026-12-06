@@ -1,23 +1,53 @@
 ---
 /**
  * The Clerkify lockup: the owner's logo file (column mark + wordmark), used as delivered.
- * tone="light" for cream/paper backgrounds, tone="dark" for the green footer (wordmark in cream, gold kept).
+ * tone="light": the logo cut into its own layers (two bars, three pillars, the wordmark),
+ * stacked exactly on top of each other. On the first page view of a visit the pillars
+ * rise one by one, the bars slide in and the wordmark settles. Reduced motion or no JS:
+ * the finished logo, still. tone="dark": the cream-on-green file for the footer.
  */
 interface Props {
   tone?: 'light' | 'dark';
   /** Rendered height in px. */
   size?: number;
+  animate?: boolean;
   class?: string;
 }
 
-const { tone = 'light', size = 34, class: className } = Astro.props;
-const src = tone === 'light' ? '/brand/clerkify-logo-560.png' : '/brand/clerkify-logo-light-560.png';
+const { tone = 'light', size = 34, animate = true, class: className } = Astro.props;
 const width = Math.round((size * 1664) / 439);
+const layers = ['p1', 'p2', 'p3', 'bar2', 'bar1', 'word'];
 ---
 
-<span class:list={['lockup', className]}>
-  <img class="lockup-img" src={src} width={width} height={size} alt="Clerkify" decoding="async" />
-</span>
+{
+  tone === 'dark' ? (
+    <span class:list={['lockup', className]}>
+      <img class="lockup-img" src="/brand/clerkify-logo-light-560.png" width={width} height={size} alt="Clerkify" decoding="async" />
+    </span>
+  ) : (
+    <span class:list={['lockup', 'lockup-layers', className]} style={`width:${width}px;height:${size}px`} data-logo-anim={animate ? '' : undefined} role="img" aria-label="Clerkify">
+      {layers.map((l) => (
+        <img class={`ll ll-${l}`} src={`/brand/anim/${l}.png`} width={width} height={size} alt="" decoding="async" />
+      ))}
+    </span>
+  )
+}
+
+<script>
+  // Play once per visit: the first page view, not every navigation.
+  const el = document.querySelector<HTMLElement>('[data-logo-anim]');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('clerkify-logo') === '1';
+      sessionStorage.setItem('clerkify-logo', '1');
+    } catch {}
+    if (!seen) {
+      el.classList.add('is-playing');
+      window.setTimeout(() => el.classList.remove('is-playing'), 1800);
+    }
+  }
+</script>
 
 <style>
   .lockup {
@@ -29,5 +59,78 @@ const width = Math.round((size * 1664) / 439);
     display: block;
     height: auto;
     max-width: 100%;
+  }
+  .lockup-layers {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+  }
+  .ll {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .is-playing .ll {
+    animation: ll-in 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .is-playing .ll-p1 {
+    animation-name: ll-rise;
+    animation-delay: 60ms;
+  }
+  .is-playing .ll-p2 {
+    animation-name: ll-rise;
+    animation-delay: 150ms;
+  }
+  .is-playing .ll-p3 {
+    animation-name: ll-rise;
+    animation-delay: 240ms;
+  }
+  .is-playing .ll-bar2 {
+    animation-name: ll-slide;
+    animation-delay: 380ms;
+  }
+  .is-playing .ll-bar1 {
+    animation-name: ll-slide;
+    animation-delay: 500ms;
+  }
+  .is-playing .ll-word {
+    animation-name: ll-in;
+    animation-delay: 620ms;
+    animation-duration: 760ms;
+  }
+  @keyframes ll-rise {
+    from {
+      opacity: 0;
+      clip-path: inset(100% 0 0 0);
+      transform: translateY(12%);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+      transform: none;
+    }
+  }
+  @keyframes ll-slide {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-4%);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+      transform: none;
+    }
+  }
+  @keyframes ll-in {
+    from {
+      opacity: 0;
+      transform: translateX(1.5%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>

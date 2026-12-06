@@ -182,6 +182,18 @@
     -moz-osx-font-smoothing: grayscale;
     font-kerning: normal;
   }
+  /* a whisper of paper grain over the cream: premium stock, not a flat screen */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+  }
 
   /* Besley: 500 for headings (never lighter), tracking from the scale tokens */
   h1,

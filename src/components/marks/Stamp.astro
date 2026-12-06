@@ -40,21 +40,29 @@ const rot = Math.max(-6, Math.min(6, rotate));
 
 <style>
   .stamp {
-    --ink: var(--color-green-600);
+    --ink: var(--color-green-700);
     position: relative;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.5rem 0.8125rem 0.4375rem;
-    border: 2px solid currentColor;
-    border-radius: 4px;
-    color: color-mix(in srgb, var(--ink) 88%, transparent);
-    font-family: var(--font-mono);
-    font-weight: 600;
+    padding: 0.5625rem 0.9375rem 0.5rem;
+    border: 2.5px solid currentColor;
+    border-radius: 7px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.14em;
-    line-height: 1.15;
+    letter-spacing: 0.12em;
+    line-height: 1.1;
+    /* ink on paper: a little spread, a speckled rubber impression, printed into the sheet */
+    text-shadow: 0 0 0.6px currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.9 1.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.9 1.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-mask-size: 220px 220px;
+    mask-size: 220px 220px;
+    mix-blend-mode: multiply;
+    opacity: 0.9;
     white-space: nowrap;
     /* never stretched by a grid or flex parent */
     width: max-content;
@@ -69,20 +77,22 @@ const rot = Math.max(-6, Math.min(6, rotate));
   .stamp::before {
     content: '';
     position: absolute;
-    inset: 3px;
+    inset: 3.5px;
     border: 1px solid currentColor;
-    border-radius: 2px;
+    border-radius: 4px;
   }
   .stamp-text,
   .stamp-date {
     position: relative;
     /* letter-spacing adds space after the last letter: pull it back so the text is centred */
-    margin-right: -0.14em;
+    margin-right: -0.12em;
   }
   .stamp-date {
     padding-top: 0.25rem;
     border-top: 1px solid currentColor;
-    font-size: 0.82em;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.78em;
     letter-spacing: 0.1em;
     margin-right: -0.1em;
   }
@@ -102,7 +112,7 @@ const rot = Math.max(-6, Math.min(6, rotate));
     inset: 4px;
   }
   .stamp-green {
-    --ink: var(--color-green-600);
+    --ink: var(--color-green-700);
   }
   .stamp-blue {
     --ink: var(--color-inkblue-600);

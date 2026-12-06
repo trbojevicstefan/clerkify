@@ -1,0 +1,57 @@
+---
+/**
+ * Ornamental section divider: two gold hairlines fading out from a small column mark
+ * (the logo's own pillars, cut from the owner's file). The rules draw outward when the
+ * divider scrolls into view. Decorative only.
+ */
+interface Props {
+  class?: string;
+  tone?: 'light' | 'dark';
+}
+const { class: className, tone = 'light' } = Astro.props;
+---
+
+<div class:list={['divider', `divider-${tone}`, className]} aria-hidden="true">
+  <span class="dv-rule dv-left" data-reveal="wipe"></span>
+  <span class="dv-dot"></span>
+  <img class="dv-mark" src="/brand/clerkify-mark-160.png" width="31" height="28" alt="" loading="lazy" />
+  <span class="dv-dot"></span>
+  <span class="dv-rule dv-right" data-reveal="wipe"></span>
+</div>
+
+<style>
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .dv-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to var(--dir, right), transparent, var(--color-gold-500));
+  }
+  .dv-left {
+    transform-origin: right center;
+  }
+  .dv-right {
+    --dir: left;
+    transform-origin: left center;
+  }
+  .dv-dot {
+    width: 5px;
+    height: 5px;
+    rotate: 45deg;
+    background: var(--color-gold-500);
+  }
+  .dv-mark {
+    width: 31px;
+    height: auto;
+  }
+  .divider-dark .dv-mark {
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+  }
+</style>

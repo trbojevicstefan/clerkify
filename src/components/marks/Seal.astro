@@ -1,0 +1,82 @@
+---
+/**
+ * The approval seal: a round notarial-style impression in green ink, the Clerkify
+ * columns in the middle, the status set around the ring. Used where an entry is
+ * approved and posted (hero). Ink texture is an SVG turbulence mask so it reads as
+ * a real impression, not a badge. Thumps in like a stamp when revealed.
+ *
+ *   <Seal ring="Approved by attorney · Posted to Smokeball ·" />
+ */
+interface Props {
+  ring?: string;
+  size?: number;
+  rotate?: number;
+  reveal?: boolean;
+  delay?: number;
+  id?: string;
+  class?: string;
+}
+const {
+  ring = 'Approved · Posted to Smokeball · Entered once · ',
+  size = 112,
+  rotate = -8,
+  reveal = true,
+  delay,
+  id = 'seal',
+  class: className,
+} = Astro.props;
+const uid = `${id}-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<span
+  class:list={['seal', className]}
+  style={`--rot:${rotate}deg; width:${size}px; height:${size}px;`}
+  data-reveal={reveal ? 'thump' : undefined}
+  data-reveal-delay={reveal && delay ? String(delay) : undefined}
+  role="img"
+  aria-label="Approved, posted to Smokeball"
+>
+  <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true" focusable="false">
+    <defs>
+      <path id={`${uid}-ring`} d="M60 60 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0"></path>
+      <filter id={`${uid}-ink`} x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="11" result="n"></feTurbulence>
+        <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.72" result="speck"></feColorMatrix>
+        <feComposite in="SourceGraphic" in2="speck" operator="in"></feComposite>
+      </filter>
+    </defs>
+    <g filter={`url(#${uid}-ink)`} fill="currentColor" stroke="currentColor">
+      <circle cx="60" cy="60" r="56" fill="none" stroke-width="3"></circle>
+      <circle cx="60" cy="60" r="51.5" fill="none" stroke-width="1"></circle>
+      <circle cx="60" cy="60" r="33" fill="none" stroke-width="1.2"></circle>
+      <text font-size="8.2" font-weight="700" letter-spacing="0" stroke="none" style="font-family: var(--font-display); text-transform: uppercase;">
+        <textPath href={`#${uid}-ring`} startOffset="0" textLength="266" lengthAdjust="spacing">{ring.toUpperCase()}</textPath>
+      </text>
+      <!-- the columns, drawn as the mark's silhouette: two bars and three pillars -->
+      <g stroke="none" transform="translate(41 38)">
+        <path d="M4 7 C7 2.5 11 1 17 1 L38 1 C37 4.2 35 6.2 31 6.6 L12 6.6 C8.5 6.6 6 6.8 4 7 Z"></path>
+        <path d="M1.5 14 C4.5 10 8.5 8.8 14 8.8 L35 8.8 C34 11.8 32 13.6 28 14 L11 14 C6.5 14 3.8 14.2 1.5 14 Z" opacity="0.72"></path>
+        <path d="M6 44 L6 22 C6 18.6 7.6 16.8 11 16.8 L15 16.8 C13.4 17.8 13 19.4 13 22 L13 42 Z"></path>
+        <path d="M16.5 41 L16.5 22 C16.5 18.6 18.1 16.8 21.5 16.8 L25.5 16.8 C23.9 17.8 23.5 19.4 23.5 22 L23.5 39 Z"></path>
+        <path d="M27 38 L27 22 C27 18.6 28.6 16.8 32 16.8 L36 16.8 C34.4 17.8 34 19.4 34 22 L34 36 Z"></path>
+      </g>
+    </g>
+  </svg>
+</span>
+
+<style>
+  .seal {
+    --ink: var(--color-green-700);
+    display: inline-block;
+    color: var(--ink);
+    rotate: var(--rot);
+    mix-blend-mode: multiply;
+    opacity: 0.92;
+    pointer-events: none;
+    user-select: none;
+  }
+  .seal svg {
+    display: block;
+    overflow: visible;
+  }
+</style>

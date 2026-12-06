@@ -11,3 +11,4 @@ Thumbs.db
 
 # screenshots from scripts/shots.mjs
 .shots/
+.tmp/

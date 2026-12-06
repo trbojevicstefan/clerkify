@@ -17,7 +17,7 @@
  * no tally, no margin note.
  */
 import Folder from '../marks/Folder.astro';
-import Stamp from '../marks/Stamp.astro';
+import Seal from '../marks/Seal.astro';
 import MarginNote from '../marks/MarginNote.astro';
 
 type Seg = string | { mark: string };
@@ -112,6 +112,13 @@ const kinds = ['sent email', 'calendar event', 'document'];
 ---
 
 <figure class="hloop" data-hero-loop data-start-tally={startTally}>
+  <ol class="phases" aria-hidden="true">
+    <li class="phase" data-phase="1"><span class="phase-n">1</span>Work found</li>
+    <li class="phase-rule" aria-hidden="true"></li>
+    <li class="phase" data-phase="2"><span class="phase-n">2</span>Entry written</li>
+    <li class="phase-rule" aria-hidden="true"></li>
+    <li class="phase" data-phase="3"><span class="phase-n">3</span>You approve, it posts</li>
+  </ol>
   <div class="hloop-stage" aria-hidden="true">
     <div class="tally">
       <span class="tally-k">Found this week</span>
@@ -212,7 +219,8 @@ const kinds = ['sent email', 'calendar event', 'document'];
           <div class="slip" data-step="slip">
             <div class="slip-head">
               <span class="slip-kind">Proposed time entry</span>
-              <span class="slip-status"><span class="slip-dot" />For approval</span>
+              <span class="slip-status st-ok" data-step="ok"><svg viewBox="0 0 16 16" width="12" height="12"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>Approved</span>
+              <span class="slip-status st-wait"><span class="slip-dot" />For approval</span>
             </div>
             <div class="slip-body">
               <div class="slip-top">
@@ -254,7 +262,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
               </p>
             </div>
             <div class="stamp" data-step="stamp">
-              <Stamp text="Approved" date="Posted to Smokeball" reveal={false} rotate={-4} />
+              <Seal reveal={false} size={104} rotate={-10} />
             </div>
           </div>
         </div>
@@ -353,6 +361,13 @@ const kinds = ['sent email', 'calendar event', 'document'];
       on('[data-step="slip"]', T.slip);
       on('[data-step="chip"]', tl.chip);
       on('[data-step="stamp"]', tl.stamp);
+      on('[data-step="ok"]', tl.stamp);
+      if (scene.classList.contains('is-active')) {
+        const at: Record<string, number> = { '1': T.mk[0]!, '2': T.slip, '3': tl.stamp };
+        root.querySelectorAll<HTMLElement>('[data-phase]').forEach((el) =>
+          el.classList.toggle('on', time >= (at[el.dataset.phase ?? '1'] ?? 0)),
+        );
+      }
 
       // typing
       const narr = scene.querySelector<HTMLElement>('[data-type]');
@@ -828,8 +843,8 @@ const kinds = ['sent email', 'calendar event', 'document'];
   .stamp {
     position: absolute;
     z-index: 3;
-    right: 0.5rem;
-    bottom: -2.875rem;
+    right: -0.75rem;
+    bottom: -3.25rem;
   }
   .scene {
     padding-bottom: 2.75rem;
@@ -1105,6 +1120,75 @@ const kinds = ['sent email', 'calendar event', 'document'];
       font-size: 0.8125rem;
       line-height: 1.5;
     }
+  }
+
+  /* ---------- the three phases above the stage ---------- */
+  .phases {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-green-800);
+    white-space: nowrap;
+  }
+  .phase {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 300ms var(--ease-soft);
+  }
+  .phase-n {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--color-green-800);
+    color: var(--color-gold-200);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    transition:
+      background-color 300ms var(--ease-soft),
+      color 300ms var(--ease-soft);
+  }
+  .phase-rule {
+    flex: 1 1 1.5rem;
+    min-width: 0.75rem;
+    height: 1.5px;
+    background: var(--color-gold-500);
+    opacity: 0.6;
+  }
+  [data-armed] .phase:not(.on) {
+    color: var(--color-ink-4);
+  }
+  [data-armed] .phase:not(.on) .phase-n {
+    background: var(--color-cream-2);
+    color: var(--color-ink-3);
+  }
+  @container hloop (max-width: 26rem) {
+    .phases {
+      font-size: 0.75rem;
+      gap: 0.375rem;
+    }
+  }
+  /* status: For approval until the seal lands, then Approved */
+  .st-ok {
+    color: var(--color-green-800);
+    border-color: color-mix(in srgb, var(--color-green-600) 40%, transparent);
+    background: var(--color-green-50);
+  }
+  .hloop:not([data-armed]) .st-wait {
+    display: none;
+  }
+  [data-armed] .scene .st-ok:not(.on) {
+    display: none;
+  }
+  [data-armed] .scene .st-ok.on + .st-wait {
+    display: none;
   }
 
   /* ---------- the build (only when motion is allowed: data-armed) ---------- */
