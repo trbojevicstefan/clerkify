@@ -73,20 +73,17 @@ const steps = [
   }
   .step {
     position: relative;
-    background: var(--color-paper);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 1px 2px rgb(23 33 28 / 0.04);
-    padding: 1.75rem 1.75rem 1.875rem;
+    border-top: 2px solid var(--color-gold-500);
+    padding-top: 1.75rem;
   }
   .step-icon {
     display: inline-grid;
     place-items: center;
     width: 3.25rem;
     height: 3.25rem;
-    border-radius: 12px;
-    background: var(--color-gold-100);
-    color: var(--color-green-800);
+    border-radius: 999px;
+    background: var(--color-green-800);
+    color: var(--color-gold-200);
   }
   .step-title {
     margin-top: 1.25rem;
@@ -115,10 +112,9 @@ const steps = [
       display: grid;
       place-items: center;
       position: absolute;
-      top: 50%;
+      top: 2.75rem;
       right: -2.125rem;
       width: 1.5rem;
-      transform: translateY(-50%);
       color: var(--color-gold-500);
     }
   }

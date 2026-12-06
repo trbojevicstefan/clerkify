@@ -82,8 +82,8 @@
   --color-inkblue-50: #f3f6fe;
 
   --color-manila-700: #7d6226;
-  --color-manila-500: #d6bc78;
-  --color-manila-300: #ead9a8;
+  --color-manila-500: #d9c48e;
+  --color-manila-300: #efe3bf;
   --color-manila-200: #f2e6c4;
   --color-manila-100: #faf4e2;
 
@@ -246,7 +246,7 @@
 
   /* Section tones. Padding lives here so every section breathes the same way. */
   .section {
-    padding-block: clamp(4.5rem, 3rem + 6vw, 7rem);
+    padding-block: clamp(3.5rem, 2.25rem + 4.5vw, 6.25rem);
   }
   .section-paper {
     background: var(--color-cream);
@@ -329,7 +329,7 @@
     font-weight: 600;
     font-size: var(--text-hand);
     line-height: var(--text-hand--line-height);
-    color: var(--color-inkblue-700);
+    color: var(--color-green-700);
   }
   .section-dark {
     background: var(--color-green-900);

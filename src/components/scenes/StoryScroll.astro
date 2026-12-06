@@ -25,32 +25,29 @@ const { class: className } = Astro.props;
 
 const steps = [
   {
+    state: 1,
     title: '7:42 pm. You answer from your phone.',
-    body: 'You read the redline, reply to co-counsel and put the phone down. Nothing gets logged. It is Tuesday night.',
+    body: 'You reply to co-counsel about the redline and put the phone down. Nothing gets logged.',
   },
   {
-    title: 'The Time Clerk reads the sent mail.',
-    body: 'It only reads the mailboxes your firm put on its allow-list. It marks what was work: a review, a redline.',
+    state: 4,
+    title: 'The clerk finds the matter and writes the entry.',
+    body: 'It reads only the mailboxes you allow, picks the matter and writes the entry the way you write them: one task, the tenths, the codes.',
   },
   {
-    title: 'It finds the matter.',
-    body: 'The parties, the subject and your history on the thread point to Hargrove v. Mercy Regional. When it is not sure, it asks instead of guessing.',
+    state: 5,
+    title: '8:15 am. You approve it.',
+    body: 'Approve, edit or drop. Nothing reaches the matter until you do.',
   },
   {
-    title: 'It writes the entry the way you write them.',
-    body: 'One task per entry. Your phrasing, the tenths, and the task and activity codes your client’s guidelines call for.',
-  },
-  {
-    title: '8:15 am. You approve it with your coffee.',
-    body: 'Approve, edit or drop. Nothing reaches the matter until you do. Every approval is logged with your name and the time.',
-  },
-  {
+    state: 6,
     title: 'It posts to Smokeball. Once.',
     body: 'A source ID ties the entry to that one message, so it can never post twice.',
   },
   {
-    title: 'It is on the October invoice.',
-    body: 'Work you did on a Tuesday night is billed, described accurately, with the record to back it.',
+    state: 7,
+    title: 'It is on the invoice.',
+    body: 'Tuesday night’s work is billed, described accurately, with the record behind it.',
   },
 ];
 ---
@@ -59,7 +56,7 @@ const steps = [
   <ol class="st-steps">
     {
       steps.map((s, i) => (
-        <li class="st-step" data-story-step={i + 1}>
+        <li class="st-step" data-story-step={s.state}>
           <div class="st-text">
             <span class="st-num" aria-hidden="true">
               {i + 1}
@@ -70,26 +67,20 @@ const steps = [
 
           {/* Picture for this step (phones, reduced motion, no JavaScript) */}
           <div class="st-pic" data-reveal aria-hidden="true">
-            {i === 0 && <StoryPhone />}
-            {i === 1 && <StoryPhone marks chip />}
-            {i === 2 && (
-              <Folder tab="Hargrove v. Mercy Regional" class="pic-folder">
-                <StoryPhone marks class="pic-phone" />
-              </Folder>
-            )}
-            {i === 3 && <StorySlip />}
-            {i === 4 && (
+            {s.state === 1 && <StoryPhone />}
+            {s.state === 4 && <StorySlip />}
+            {s.state === 5 && (
               <StoryQueue>
                 <StorySlip approved more={false} />
               </StoryQueue>
             )}
-            {i === 5 && (
+            {s.state === 6 && (
               <div class="pic-panel">
                 <StoryPanel />
                 <MarginNote text="nobody typed this" arrow="up" rotate={-2} class="pic-note" />
               </div>
             )}
-            {i === 6 && <StoryInvoice />}
+            {s.state === 7 && <StoryInvoice />}
           </div>
         </li>
       ))
@@ -132,7 +123,7 @@ const steps = [
 </div>
 
 <p class="sr-only">
-  Illustration in seven steps: a reply sent from a phone at 7:42 pm on a Tuesday is read by the Time Clerk, matched
+  Illustration in five steps: a reply sent from a phone at 7:42 pm on a Tuesday is read by the Time Clerk, matched
   to the matter Hargrove v. Mercy Regional, written up as a 0.4 hour time entry coded L340, A104, approved by the
   attorney at 8:15 the next morning, posted once to Smokeball, and billed on the October invoice: 0.4 hours at an
   example rate of 362 dollars is 144 dollars and 80 cents.
@@ -182,7 +173,8 @@ const steps = [
       current = n;
       // Scrolling fast (or jumping several steps): earlier steps resolve at once, nothing piles up.
       const now = performance.now();
-      const fast = now - lastChange < 450 || Math.abs(n - prev) > 1;
+      const idx = (k: number) => steps.findIndex((s) => Number(s.dataset.storyStep) === k);
+      const fast = now - lastChange < 450 || Math.abs(idx(n) - idx(prev)) > 1;
       lastChange = now;
       if (fast) {
         stage!.classList.add('st-fast');
@@ -190,8 +182,8 @@ const steps = [
         fastTimer = window.setTimeout(() => stage!.classList.remove('st-fast'), 700);
       }
       stage!.dataset.step = String(n);
-      for (let k = 1; k <= steps.length; k++) stage!.classList.toggle(`at-${k}`, n >= k);
-      steps.forEach((s, i) => s.classList.toggle('is-active', i + 1 === n));
+      for (let k = 1; k <= 7; k++) stage!.classList.toggle(`at-${k}`, n >= k);
+      steps.forEach((s) => s.classList.toggle('is-active', Number(s.dataset.storyStep) === n));
       for (const el of atEls) {
         const at = Number(el.dataset.at);
         const targets = [
@@ -327,7 +319,7 @@ const steps = [
       gap: 0;
     }
     :global(html.js) .st-step {
-      min-height: 70vh;
+      min-height: 62vh;
       display: flex;
       align-items: center;
     }
