@@ -14,14 +14,15 @@ const { page } = Astro.props;
 const rateUrl = 'https://www.clio.com/resources/legal-trends/compare-lawyer-rates/';
 const benchUrl = 'https://www.clio.com/resources/legal-trends/benchmarks/';
 const calc = page.calculator;
+const who = calc.mode === 'capacity' ? 'non-lawyer' : 'lawyer';
 const rateText = calc.rateFor
-  ? `Clio average lawyer rate for ${calc.rateFor}, October 2026`
-  : 'Clio national average lawyer rate, October 2026';
+  ? `Clio average ${who} rate for ${calc.rateFor}, October 2026`
+  : `Clio national average ${who} rate, October 2026`;
 const nationalNote = calc.rateFor ? '' : ', because Clio publishes no figure for this practice';
 ---
 
 <span class="cs">
-  {calc.mode === 'hourly' ? 'Default rate: ' : 'Default value of an hour: '}
+  {calc.mode === 'hourly' ? 'Default rate: ' : 'Default value of an hour of staff time: '}
   <a href={rateUrl} target="_blank" rel="noopener">{rateText}<span class="sr-only"> (opens in a new tab)</span></a>{nationalNote}.
   {
     calc.mode === 'hourly' ? (

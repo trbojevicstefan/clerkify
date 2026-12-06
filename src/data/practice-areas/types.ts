@@ -272,6 +272,8 @@ export interface HourlyCalculator extends CalculatorBase {
 
 export interface CapacityCalculator extends CalculatorBase {
   mode: 'capacity';
+  /** Clio October 2026 non-lawyer average for this practice: the default value of an hour of staff time. */
+  staffRate: number;
   /** Example values (the calculator labels them "Example values, change them"). `label` says what they stand for here. */
   example: { matters: number; minutesPerMatter: number; label: string };
 }

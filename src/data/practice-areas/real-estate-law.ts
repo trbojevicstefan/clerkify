@@ -15,7 +15,7 @@ export const realEstateLaw: PracticePage = {
     eyebrow: 'For real estate firms',
     h1: { before: 'The contract arrives once. ', highlight: 'Nobody retypes it.' },
     lead: 'The Intake Clerk reads the contract in the realtor’s email, opens the matter and stages the key dates letter for your approval. When the closing moves, the clerk stages the new date on the matter and the calendar for you to confirm.',
-    secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
+    secondaryCta: { label: 'See what your week would give back', targetId: 'calculator' },
   },
   heroFile: {
     tab: 'Real estate',
@@ -156,11 +156,12 @@ export const realEstateLaw: PracticePage = {
   },
   calculator: {
     mode: 'capacity',
+    staffRate: 211,
     heading: 'Count files per paralegal, not hours billed.',
     lead: 'On a flat fee per closing, the gain is the typing and chasing that no longer lands on your staff. Put in your own closings a month and the minutes each one takes.',
     rate: 399,
     rateFor: 'real estate',
-    note: 'Default value of an hour: Clio average lawyer rate for real estate, October 2026.',
+    note: 'Default value of an hour of staff time: Clio average non-lawyer rate for real estate, October 2026.',
     example: {
       matters: 25,
       minutesPerMatter: 90,

@@ -15,7 +15,7 @@ export const criminalDefense: PracticePage = {
     eyebrow: 'For criminal defense firms',
     h1: { before: 'Every court date on the calendar ', highlight: 'the day the notice arrives.' },
     lead: 'The Docket Clerk reads every e-filing notice and court email, stages the setting on the matter and your calendar, and flags resets and conflicts for you to confirm. On a flat fee, every hour spent digging dates out of notices is paid for out of the fee; the clerk takes those hours off your desk.',
-    secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
+    secondaryCta: { label: 'See what your week would give back', targetId: 'calculator' },
   },
   heroFile: {
     tab: 'Criminal defense',
@@ -147,11 +147,12 @@ export const criminalDefense: PracticePage = {
   },
   calculator: {
     mode: 'capacity',
+    staffRate: 163,
     heading: 'On a flat fee, admin hours come out of the fee.',
     lead: 'Put in your new matters a month and the minutes each one spends on notices, resets, discovery filing and opening the file. The figure is time handed back, not money billed.',
     rate: 219,
     rateFor: 'criminal matters',
-    note: 'Default value of an hour: Clio average lawyer rate for criminal matters, October 2026.',
+    note: 'Default value of an hour of staff time: Clio average non-lawyer rate for criminal, October 2026.',
     example: {
       matters: 20,
       minutesPerMatter: 60,

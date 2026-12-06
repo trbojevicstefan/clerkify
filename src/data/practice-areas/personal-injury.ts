@@ -15,7 +15,7 @@ export const personalInjury: PracticePage = {
     eyebrow: 'For personal injury firms',
     h1: { before: 'Cases stall on paper. ', highlight: 'The clerk chases it.' },
     lead: 'The Records Clerk logs every request to every provider, drafts the follow-ups for your approval and files what comes back to the case. Your case managers start from a summary instead of page one of six hundred, and the file is ready for the demand sooner.',
-    secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
+    secondaryCta: { label: 'See what your week would give back', targetId: 'calculator' },
   },
   heroFile: {
     tab: 'Personal injury',
@@ -159,11 +159,12 @@ export const personalInjury: PracticePage = {
   },
   calculator: {
     mode: 'capacity',
+    staffRate: 162,
     heading: 'Your fee is contingent. Your staff’s hours are not.',
     lead: 'Put in your new cases a month and the minutes each one spends on requests, follow-ups, filing and bill logging. The result is time handed back to your team, not money billed.',
     rate: 324,
     rateFor: 'personal injury',
-    note: 'Default value of an hour: Clio average lawyer rate for personal injury, October 2026, used to value time, not as your fee basis.',
+    note: 'Default value of an hour of staff time: Clio average non-lawyer rate for personal injury, October 2026.',
     example: {
       matters: 15,
       minutesPerMatter: 180,

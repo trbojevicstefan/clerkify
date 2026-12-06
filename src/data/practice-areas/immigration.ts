@@ -15,7 +15,7 @@ export const immigration: PracticePage = {
     eyebrow: 'For immigration firms',
     h1: { before: 'Clients send documents one phone photo at a time. ', highlight: 'Each one lands in the right case.' },
     lead: 'The File Clerk matches every upload and attachment to the client and the case, files it and updates the checklist for that case type. It drafts the “we still need” email for your approval and stages the response date on each notice for a person to confirm.',
-    secondaryCta: { label: 'See what your inbox is hiding', targetId: 'calculator' },
+    secondaryCta: { label: 'See what your week would give back', targetId: 'calculator' },
   },
   heroFile: {
     tab: 'Immigration',
@@ -135,11 +135,12 @@ export const immigration: PracticePage = {
   },
   calculator: {
     mode: 'capacity',
+    staffRate: 258,
     heading: 'Count the hours a flat fee does not pay for.',
     lead: 'Put in your new cases a month and the minutes each one spends on matching documents, updating checklists, reminders and notices. On a flat fee, that time is the margin on every case.',
     rate: 377,
     rateFor: 'immigration',
-    note: 'Default value of an hour: Clio average lawyer rate for immigration, October 2026.',
+    note: 'Default value of an hour of staff time: Clio average non-lawyer rate for immigration, October 2026.',
     example: {
       matters: 30,
       minutesPerMatter: 60,

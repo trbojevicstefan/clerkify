@@ -261,7 +261,10 @@ const jsonLd = [
                   title={calculatorTitle(page)}
                   matters={calc.example.matters}
                   minutesPerMatter={calc.example.minutesPerMatter}
-                  hourValue={calc.rate}
+                  hourValue={calc.staffRate}
+                  hourValueLabel="Value of an hour of staff time"
+                  hourValueHelp="If an attorney does this work, put in the attorney’s rate."
+                  capacityHonesty="This is arithmetic on your inputs, not a promise. The real figure comes from walking through one week of your own files on the call."
                   exampleLabel={`Example values, change them: ${calc.example.label}`}
                 >
                   <CalcSource slot="source-capacity" page={page} />
