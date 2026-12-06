@@ -1,0 +1,111 @@
+---
+/**
+ * /terms/ (CONTENT.md section 11). Plain terms for an informational site:
+ * not legal advice, no attorney-client relationship, illustrations use
+ * invented names, trademarks belong to their owners, no warranty on
+ * calculator output. No jurisdiction, address or registration number is
+ * stated: n8nlab.io publishes none (its terms say only "governed by
+ * applicable law"), hence the TODO.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Highlight from '../components/Highlight.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+import { routes, site, standardLines } from '../data/site';
+
+const title = 'Terms of use: information, not legal advice | Clerkify';
+const description =
+  'Terms for using clerkify.io: an informational site, not legal advice, no attorney-client relationship. Illustrations, exhibits and the calculator.';
+
+const updated = 'December 5, 2026';
+---
+
+<Base title={title} description={description}>
+  <PageHero eyebrow="Terms of use" lead="Plain terms for using clerkify.io. They are short because the site is informational: it describes what we build and how.">
+    <Fragment slot="title">Information about our work, <Highlight draw nowrap>not legal advice.</Highlight></Fragment>
+  </PageHero>
+
+  <Section tone="bone" id="terms" labelledby="operator">
+    <div class="prose-doc doc">
+      <p class="doc-date">Last updated {updated}</p>
+
+      <h2 id="operator">Who runs this site</h2>
+      <!-- TODO owner: confirm legal entity and address -->
+      <p>
+        clerkify.io is run by {site.parent.name}. Clerkify is the legal practice of {site.parent.name}: it builds AI clerks for
+        the administrative work of law firms. Questions about these terms go to
+        <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+
+      <h2>What this site is</h2>
+      <p>
+        The site describes our services and the work we have done for client firms. It is not an offer that can be accepted by
+        using it. An engagement starts only when the scope and the fixed price of its first phase are agreed with the firm,
+        before the build starts.
+      </p>
+
+      <h2>Not legal advice</h2>
+      <p>{standardLines.disclaimerLegal}</p>
+      <p>
+        Where the site discusses professional-responsibility rules or ethics opinions, it describes how we build. It is not
+        legal or ethics advice. Check the rules and opinions in your jurisdiction.
+      </p>
+
+      <h2>Illustrations and exhibits</h2>
+      <p>
+        The emails, time entries, matters, invoices and notices shown in illustrations are invented, and so are the names in
+        them. Each one is captioned as an illustration. Figures labeled as exhibits come from work at the named client firms,
+        and quoted statements are those firms’ own words, attributed to the firm or to a role, never to a person by name.
+      </p>
+
+      <h2>The calculator</h2>
+      <p>
+        The <a href={routes.calculator}>calculator</a> does arithmetic on the numbers you enter. Its default values come from
+        published sources, named under the calculator. The result is an illustration, not a forecast, a quote or a promise, and
+        we give no warranty for it. The real figure for your firm comes from a dry run on your own mailbox.
+      </p>
+
+      <h2>Trademarks</h2>
+      <p>
+        {standardLines.disclaimerTrademarks} Logos appear as their owners publish them, only to show which software the clerk
+        works with.
+      </p>
+
+      <h2>Accuracy and links</h2>
+      <p>
+        We keep the site accurate and name the source of every outside figure, but it is provided as it is, without warranties.
+        Links to other sites are there for your convenience; we do not control what those sites say.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        The site sets no cookies and runs no analytics or trackers. The <a href={routes.privacy}>privacy notice</a> sets out
+        the rest.
+      </p>
+
+      <h2>Changes</h2>
+      <p>We may update these terms. The date at the top shows the current version.</p>
+    </div>
+  </Section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .doc {
+    max-width: 44rem;
+  }
+  .doc-date {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .doc h2:first-of-type {
+    margin-top: 1.75rem;
+  }
+</style>

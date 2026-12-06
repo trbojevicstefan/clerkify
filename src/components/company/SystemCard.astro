@@ -1,0 +1,153 @@
+---
+/**
+ * A linked card for one practice management system's detail page
+ * (/integrations/smokeball/, /integrations/clio/): the vendor's logo as an
+ * <img>, a title, what the page shows, and the client firms running it.
+ * The whole card is one link; the arrow moves 2 px on hover.
+ */
+import Icon from '../Icon.astro';
+import { software } from '../../data/software';
+import { fitLogo } from '../../data/logos';
+import type { Firm } from '../../data/firms';
+
+interface Props {
+  slug: 'smokeball' | 'clio';
+  href: string;
+  title: string;
+  body: string;
+  firms: Firm[];
+  level?: 2 | 3;
+  class?: string;
+}
+
+const { slug, href, title, body, firms, level = 3, class: className } = Astro.props;
+const Tag = `h${level}` as 'h2' | 'h3';
+const brand = software[slug]!;
+const logo = brand.logo ? { src: brand.logo.src, ...fitLogo(brand.logo, { maxWidth: 150, maxHeight: 30, area: 3000 }) } : null;
+---
+
+<a class:list={['sys-card', className]} href={href}>
+  <span class="sys-logo">
+    {
+      logo ? (
+        <img src={logo.src} width={logo.width} height={logo.height} alt={`${brand.name} logo`} loading="lazy" decoding="async" />
+      ) : (
+        <span class="sys-logo-text">{brand.name}</span>
+      )
+    }
+  </span>
+  <Tag class="sys-title">{title}</Tag>
+  <p class="sys-body">{body}</p>
+  <p class="sys-firms">
+    <span class="sys-firms-label">In production at</span>
+    <span>{firms.map((f) => f.name).join(' · ')}</span>
+  </p>
+  <span class="sys-more">
+    <span class="sys-more-label">Read the {brand.name} page</span>
+    <Icon name="arrow-right" size={16} strokeWidth={1.75} class="sys-arrow" />
+  </span>
+</a>
+
+<style>
+  .sys-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem 1.5rem 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    color: var(--color-ink-2);
+    text-decoration: none;
+    transition: border-color 150ms ease;
+  }
+  @media (min-width: 64rem) {
+    .sys-card {
+      padding: 1.875rem 2rem 1.5rem;
+    }
+  }
+  .sys-card:hover {
+    border-color: var(--color-rule-2);
+  }
+  .sys-logo {
+    display: flex;
+    align-items: center;
+    height: 2.5rem;
+  }
+  .sys-logo img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .sys-title {
+    margin-top: 1.25rem;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .sys-body {
+    margin-top: 0.625rem;
+    max-width: 34rem;
+  }
+  .sys-firms {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-2);
+  }
+  .sys-firms-label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .sys-more {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    font-size: 0.96875rem;
+    color: var(--color-ink);
+  }
+  .sys-more-label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--color-rule-2);
+    transition: text-decoration-color 150ms ease, color 150ms ease;
+  }
+  .sys-card:hover .sys-more {
+    color: var(--color-green-800);
+  }
+  .sys-card:hover .sys-more-label {
+    text-decoration-color: var(--color-green-800);
+  }
+  :global(.sys-arrow) {
+    transition: transform 150ms ease;
+  }
+  .sys-card:hover :global(.sys-arrow) {
+    transform: translateX(2px);
+  }
+  .sys-card:focus-visible {
+    outline: 2px solid var(--color-green-600);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sys-card,
+    .sys-more-label,
+    :global(.sys-arrow) {
+      transition: none;
+    }
+  }
+</style>

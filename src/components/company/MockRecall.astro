@@ -1,0 +1,160 @@
+---
+/**
+ * Illustration for "memory across matters" (Dimmich Litigation case): a plain
+ * request typed on the phone, and the document the assistant found in a
+ * matter closed years earlier, inside its manila folder. Static, decorative,
+ * with a text alternative and the illustration caption. Every name is invented.
+ */
+import '../../styles/scenes.css';
+import Folder from '../marks/Folder.astro';
+import { standardLines } from '../../data/site';
+
+interface Props {
+  askedAt?: string;
+  request?: string;
+  folderTab?: string;
+  fileName?: string;
+  path?: string;
+  found?: string;
+  class?: string;
+}
+
+const {
+  askedAt = 'From the phone · 8:05 pm',
+  request = 'Find the preservation letter we used in the grade crossing case a few years back.',
+  folderTab = 'Closed matter · 2016',
+  fileName = 'Preservation_letter_grade_crossing.docx',
+  path = 'Documents / Correspondence',
+  found = 'Found in a matter closed in 2016',
+  class: className,
+} = Astro.props;
+const alt = `Illustration: a request typed on the phone, “${request}”, and the document the assistant found, ${fileName}, in a matter closed in 2016.`;
+---
+
+<figure class:list={['mr', className]}>
+  <div class="mr-stage" aria-hidden="true" data-reveal-group data-reveal-stagger="220">
+    <div class="mr-ask" data-reveal>
+      <p class="mr-label">{askedAt}</p>
+      <p class="mr-text">{request}</p>
+    </div>
+    <div class="mr-link" data-reveal><span class="mr-line"></span><span class="mr-label">Searches the Smokeball history</span></div>
+    <div class="mr-found" data-reveal>
+      <Folder tab={folderTab} size="sm">
+        <div class="mr-paper">
+          <p class="mr-file"><span class="mr-type">DOCX</span>{fileName}</p>
+          <p class="mr-path">{path}</p>
+        </div>
+      </Folder>
+      <p class="mr-done">{found}</p>
+    </div>
+  </div>
+  <figcaption class="mr-cap">
+    <span class="sr-only">{alt} </span>
+    <span class="sc-caption">{standardLines.illustration}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .mr-stage {
+    padding: 1.5rem 1.25rem;
+    background: var(--color-bone);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    color: var(--color-ink-2);
+  }
+  @media (min-width: 40rem) {
+    .mr-stage {
+      padding: 1.75rem;
+    }
+  }
+  .mr-ask {
+    max-width: 24rem;
+    padding: 0.875rem 1rem 1rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+  }
+  .mr-label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.78125rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .mr-text {
+    margin-top: 0.375rem;
+    font-size: 0.96875rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  .mr-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.5rem 0 0.5rem 1.25rem;
+    min-height: 2.75rem;
+  }
+  .mr-line {
+    width: 1px;
+    align-self: stretch;
+    background: var(--color-ink-3);
+  }
+  .mr-found {
+    margin-left: clamp(0rem, 6%, 2.5rem);
+  }
+  .mr-paper {
+    padding: 0.75rem 0.875rem 0.8125rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    box-shadow: var(--shadow-card);
+  }
+  .mr-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.84375rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+    word-break: break-word;
+  }
+  .mr-type {
+    font-weight: 600;
+    color: var(--color-ink-3);
+  }
+  .mr-path {
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--color-ink-3);
+  }
+  .mr-done {
+    margin-top: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.78125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-green-700);
+  }
+  .mr-done::before {
+    content: '';
+    width: 0.7em;
+    height: 0.38em;
+    border-left: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: -45deg;
+    translate: 0 -0.12em;
+  }
+  .mr-cap {
+    margin-top: 0.875rem;
+  }
+</style>

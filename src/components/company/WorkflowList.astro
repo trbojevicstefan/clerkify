@@ -1,0 +1,22 @@
+---
+/** Vertical rhythm for the Workflow rows of a case page. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['wl', className]}><slot /></div>
+
+<style>
+  .wl {
+    margin-top: 3.5rem;
+    display: grid;
+    gap: 4.5rem;
+  }
+  @media (min-width: 64rem) {
+    .wl {
+      gap: 6rem;
+    }
+  }
+</style>

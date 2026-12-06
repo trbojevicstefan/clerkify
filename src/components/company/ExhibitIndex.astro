@@ -1,0 +1,158 @@
+---
+/**
+ * An index of exhibits, as at the front of a filed brief (/results/ hero):
+ * each exhibit's letter, what it is, whose it is and its figure, linked to
+ * the exhibit on the page; then the client statements. Real numbers only.
+ */
+interface Row {
+  letter: string;
+  title: string;
+  firm: string;
+  figure: string;
+  href: string;
+}
+
+interface Statement {
+  firm: string;
+  title: string;
+  href: string;
+}
+
+interface Props {
+  rows: Row[];
+  statements?: Statement[];
+  class?: string;
+}
+
+const { rows, statements = [], class: className } = Astro.props;
+---
+
+<nav class:list={['xi', className]} aria-label="Index of exhibits">
+  <p class="xi-head">Index of exhibits</p>
+  <ol class="xi-list">
+    {
+      rows.map((r) => (
+        <li>
+          <a href={r.href} class="xi-row">
+            <span class="xi-letter" aria-hidden="true">{r.letter}</span>
+            <span class="xi-what">
+              <span class="sr-only">Exhibit {r.letter}: </span>
+              <span class="xi-title">{r.title}</span>
+              <span class="xi-firm">{r.firm}</span>
+            </span>
+            <span class="xi-figure">{r.figure}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  {
+    statements.length > 0 && (
+      <>
+        <p class="xi-sub">Statements</p>
+        <ul class="xi-list xi-statements">
+          {statements.map((s) => (
+            <li>
+              <a href={s.href} class="xi-row">
+                <span class="xi-letter xi-letter-q" aria-hidden="true">“</span>
+                <span class="xi-what">
+                  <span class="xi-title">{s.title}</span>
+                  <span class="xi-firm">{s.firm}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</nav>
+
+<style>
+  .xi {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+    padding: 1.25rem 1.25rem 0.75rem;
+    max-width: 34rem;
+  }
+  @media (min-width: 40rem) {
+    .xi {
+      padding: 1.5rem 1.75rem 1rem;
+    }
+  }
+  .xi-head,
+  .xi-sub {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .xi-head {
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .xi-sub {
+    margin-top: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .xi-list li + li {
+    border-top: 1px solid var(--color-rule);
+  }
+  .xi-row {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.8125rem 0;
+    color: var(--color-ink-2);
+    text-decoration: none;
+  }
+  .xi-letter {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+  .xi-letter-q {
+    color: var(--color-ink-3);
+  }
+  .xi-what {
+    display: grid;
+    gap: 0.125rem;
+  }
+  .xi-title {
+    font-weight: 600;
+    font-size: 0.96875rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease, color 150ms ease;
+  }
+  .xi-row:hover .xi-title {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+  .xi-firm {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  .xi-figure {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.375rem;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+</style>

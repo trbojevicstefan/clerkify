@@ -1,0 +1,38 @@
+---
+/**
+ * A client's own words as an exhibit: the statement on pleading paper with
+ * the exhibit sticker on its top-left corner (case pages for Spencer Law and
+ * Dimmich Litigation). Attribution exactly as in CONTENT.md section 4; never a
+ * personal name.
+ */
+import PleadingPaper from '../marks/PleadingPaper.astro';
+import ExhibitSticker from '../marks/ExhibitSticker.astro';
+
+interface Props {
+  letter: string;
+  quote: string;
+  who: string;
+  context?: string;
+  size?: 'md' | 'lg';
+  /** A narrower sheet for a short quote. */
+  narrow?: boolean;
+  class?: string;
+}
+
+const { letter, quote, who, context, size = 'md', narrow = false, class: className } = Astro.props;
+---
+
+<div class:list={['se', narrow && 'se-narrow', className]}>
+  <ExhibitSticker letter={letter} corner />
+  <PleadingPaper quote={quote} who={who} context={context} size={size} />
+</div>
+
+<style>
+  .se {
+    position: relative;
+    max-width: 50rem;
+  }
+  .se-narrow {
+    max-width: 34rem;
+  }
+</style>

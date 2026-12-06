@@ -1,0 +1,247 @@
+---
+/**
+ * /about/ (CONTENT.md section 11). Who we are, why a separate practice for
+ * law firms, the two credentials once, a "what we will not do" redline, how
+ * to reach us. No individual names.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Highlight from '../components/Highlight.astro';
+import Button from '../components/Button.astro';
+import PointGrid from '../components/PointGrid.astro';
+import FirmsStrip from '../components/FirmsStrip.astro';
+import RedlineWeek from '../components/scenes/RedlineWeek.astro';
+import ClosingCta from '../components/scenes/ClosingCta.astro';
+import AboutSheet from '../components/company/AboutSheet.astro';
+
+import { routes, site, standardLines } from '../data/site';
+
+const title = 'About: the legal practice of n8n Lab | Clerkify';
+const description =
+  'Clerkify is the legal practice of n8n Lab: AI clerks for the business of a law firm, never the legal work. Four law firms in production.';
+
+const clutchUrl = 'https://clutch.co/profile/n8n-lab';
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    eyebrow="About"
+    lead="n8n Lab is a team that builds automation and AI systems. Clerkify is the part of that work done for law firms: clerks built into the systems a firm already runs, for the business of the practice and never for the legal work."
+  >
+    <Fragment slot="title">Clerkify is the legal practice of <Highlight draw nowrap>n8n Lab.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href={routes.results} variant="link">Read the cases</Button>
+    <AboutSheet slot="figure" class="hero-sheet" />
+  </PageHero>
+
+  <!-- Who we are (bone) -->
+  <Section tone="bone" id="who" labelledby="who-title">
+    <SectionHead
+      id="who-title"
+      eyebrow="Who we are"
+      title="The people who build your clerk are the people on the call."
+      lead="n8n Lab builds automation and AI systems for firms. Its legal practice works only with law firms, and four of them run our builds in production today. You work directly with the people who build your clerk."
+    />
+    <dl class="creds mt-12">
+      <div class="cred">
+        <dt>Partner status</dt>
+        <dd>n8n Certified Expert Partner</dd>
+      </div>
+      <div class="cred">
+        <dt>Client reviews</dt>
+        <dd>
+          5.0 on <a href={clutchUrl} target="_blank" rel="noopener">Clutch<span class="sr-only"> (opens in a new tab)</span></a>
+        </dd>
+      </div>
+      <div class="cred">
+        <dt>Law firms in production</dt>
+        <dd>Four</dd>
+      </div>
+    </dl>
+    <FirmsStrip class="mt-12" />
+  </Section>
+
+  <!-- Why a separate practice (paper) -->
+  <Section tone="paper" id="why" labelledby="why-title">
+    <SectionHead
+      id="why-title"
+      eyebrow="Why a separate practice"
+      title="Law firms get their own practice, with three rules we do not bend."
+      lead="Legal work fails on trust long before it fails on capability. So these three rules come with every build."
+    />
+    <PointGrid
+      class="mt-12"
+      columns={3}
+      items={[
+        {
+          title: 'Approval first',
+          body: 'Nothing is written to a matter, sent outside the firm or turned into a time entry until a person approves it. The firm can relax that later for internal workflows; client-facing communication always waits for an attorney.',
+        },
+        {
+          title: 'Infrastructure the firm controls',
+          body: 'The clerk runs on the firm’s own server, VPS or cloud tenant. Matter data is retrieved for the task at hand and is not used to train a model. At handover the firm holds the keys and we remove our access.',
+        },
+        {
+          title: 'The business of the practice, not the law',
+          body: 'Time entries, filing, data entry, dates, invoices and records. No legal advice, no strategy, no briefs, no outcome predictions. The judgment stays with the attorney.',
+        },
+      ]}
+    />
+  </Section>
+
+  <!-- What we will not do (manila) -->
+  <Section tone="manila" id="will-not" labelledby="will-not-title">
+    <SectionHead
+      id="will-not-title"
+      eyebrow="Our scope"
+      title="What we will not do, and what we do instead."
+    />
+    <RedlineWeek
+      class="mt-12"
+      title="Our scope · As amended"
+      clauses={[
+        { del: 'Draft the brief, the advice or the strategy.', ins: 'Draft the time entry, the filing and the data entry around them.' },
+        { del: 'Send anything to a client, a court or opposing counsel on its own.', ins: 'Stage it for an attorney to approve.' },
+        { del: 'Estimate, round up or invent time.', ins: 'Propose time only for work that left a record, with the source attached.' },
+        { del: 'Train a model on your client files.', ins: 'Retrieve matter data for the task at hand, on infrastructure you control.' },
+        { del: 'Bill by the hour, by the seat or by the month.', ins: 'Agree a fixed price per phase before the build starts.' },
+        { del: 'Claim a certification or a bar approval we do not have.', ins: 'Give you the documentation for your own compliance review.' },
+        { del: 'Keep access after handover.', ins: 'Hand over the keys and remove our access.' },
+      ]}
+    />
+  </Section>
+
+  <!-- How to reach us (bone) -->
+  <Section tone="bone" id="reach" labelledby="reach-title">
+    <SectionHead
+      id="reach-title"
+      eyebrow="How to reach us"
+      title="A 30-minute call, an email, or our main site."
+    />
+    <ul class="reach mt-12">
+      <li>
+        <p class="reach-label">Book a call</p>
+        <p class="reach-body">30 minutes, booked on TidyCal. We ask how work moves through your firm and say whether this is worth doing.</p>
+        <Button href={site.bookingUrl} variant="link">Book a 30-minute call</Button>
+      </li>
+      <li>
+        <p class="reach-label">Write</p>
+        <p class="reach-body">Questions before a call, or anything you would rather put in writing.</p>
+        <Button href={`mailto:${site.email}`} variant="link">{site.email}</Button>
+      </li>
+      <li>
+        <p class="reach-label">n8n Lab</p>
+        <p class="reach-body">The team behind Clerkify, and the rest of its work.</p>
+        <Button href={site.parent.url} variant="link">n8nlab.io</Button>
+      </li>
+    </ul>
+    <p class="fine mt-12">{standardLines.disclaimerLegal}</p>
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+
+<style>
+  @media (min-width: 80rem) {
+    :global(.hero-sheet) {
+      margin-top: 0.5rem;
+      margin-left: auto;
+    }
+  }
+  .creds {
+    display: grid;
+    border-top: 1px solid var(--color-rule-2);
+    border-bottom: 1px solid var(--color-rule-2);
+  }
+  .cred {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.125rem 0;
+  }
+  .cred + .cred {
+    border-top: 1px solid var(--color-rule);
+  }
+  .cred dt {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .cred dd {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    color: var(--color-ink);
+  }
+  .cred dd a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .cred dd a:hover {
+    color: var(--color-green-800);
+    text-decoration-color: var(--color-green-800);
+  }
+  @media (min-width: 48rem) {
+    .creds {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .cred {
+      padding: 1.25rem 1.5rem;
+    }
+    .cred:first-child {
+      padding-left: 0;
+    }
+    .cred + .cred {
+      border-top: 0;
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+  .reach {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .reach {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+  .reach li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .reach li > :global(:last-child) {
+    margin-top: auto;
+  }
+  .reach-label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .reach-body {
+    margin-top: 0.5rem;
+    margin-bottom: 0.75rem;
+    max-width: 22rem;
+    color: var(--color-ink-2);
+  }
+  .fine {
+    max-width: 44rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+</style>

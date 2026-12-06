@@ -1,0 +1,169 @@
+---
+/**
+ * /integrations/ (CONTENT.md section 11; DESIGN-V2 section 8: a flow diagram
+ * with real logos). The full logo wall in two honest groups, the connection
+ * table (statuses only from HIGH-confidence research), links to the Smokeball
+ * and Clio pages, and the independence statement.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import LogoWall from '../../components/LogoWall.astro';
+import StackFlow from '../../components/scenes/StackFlow.astro';
+import AskedAndAnswered from '../../components/scenes/AskedAndAnswered.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import ConnectTable from '../../components/company/ConnectTable.astro';
+import SystemCard from '../../components/company/SystemCard.astro';
+
+import { routes, standardLines } from '../../data/site';
+import { firms } from '../../data/firms';
+import { softwareGroups } from '../../data/software';
+import { connectGroups } from '../../data/integrations';
+import { faqs } from '../../data/faq';
+
+const title = 'Integrations: Smokeball, Clio and Outlook | Clerkify';
+const description =
+  'The clerk works inside Smokeball, Clio and Outlook. Every system we build for, and how each connects: through its API, or through the screen with approval.';
+
+const [production, also] = softwareGroups;
+
+const questions = [
+  ...faqs(['other-systems']),
+  {
+    q: 'Does the vendor have to approve the connection?',
+    a: 'Often, yes. Several vendors grant API access on request or by plan, and the access is scoped. We request it in your firm’s name and ask only for what the workflow needs. At one of our client firms on Smokeball, the approved scopes are matters, contacts, documents, tasks, billing, memos, activity codes and search.',
+  },
+  {
+    q: 'What does “works the screen” mean?',
+    a: 'Some systems have no API, such as many county land record portals. There the clerk uses the site the way a person does and files the result to the matter for review. At VanHook Law Office the county title searches were taught from a recording of the attorney running them. Nothing it finds is written anywhere until a person approves it.',
+  },
+  ...faqs(['switch-systems']),
+];
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    eyebrow="Integrations"
+    lead="The clerk works in Outlook and in your practice management system, where your team already works. Nothing to switch, nothing new to learn, and nothing written to a matter until an attorney approves it."
+  >
+    <Fragment slot="title">Inside the software your firm <Highlight draw nowrap>already runs.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#connects" variant="link">How the clerk connects</Button>
+    <div slot="figure" class="hero-flow">
+      <StackFlow />
+    </div>
+  </PageHero>
+
+  <!-- The software (bone) -->
+  <Section tone="bone" id="software" labelledby="software-title">
+    <SectionHead
+      id="software-title"
+      eyebrow="The software"
+      title="What the clerk works in today, and what we build for."
+      lead="The first group runs in production at our client firms. The second is software we build for when a firm runs it. Logos are the vendors’ own, never redrawn or recolored; where a vendor publishes no usable one, the name is set in text."
+    />
+    <LogoWall class="mt-12" groups={[production!]} columns={7} />
+    <LogoWall class="mt-10" groups={[also!]} columns={6} />
+    <p class="fine mt-10">{standardLines.disclaimerTrademarks}</p>
+  </Section>
+
+  <!-- How the clerk connects (paper) -->
+  <Section tone="paper" id="connects" labelledby="connects-title">
+    <SectionHead
+      id="connects-title"
+      eyebrow="How the clerk connects"
+      title="Through the API where there is one. Through the screen where there is not."
+      lead="If it has an API, we connect it properly. If it does not, the clerk works the screen the way your paralegal does, behind the same approval gate."
+    />
+    <ConnectTable class="mt-12" groups={connectGroups} caption="How the clerk connects to each system" />
+    <p class="fine mt-6">
+      Each status comes from the vendor’s own published documentation, read in December 2026. Where we could not confirm a
+      vendor’s API from its own pages, the table says so instead of guessing. API access is granted by the vendor, and we
+      request it in your firm’s name.
+    </p>
+  </Section>
+
+  <!-- The two detail pages (manila) -->
+  <Section tone="manila" id="systems" labelledby="systems-title">
+    <SectionHead
+      id="systems-title"
+      eyebrow="Smokeball and Clio"
+      title="Two systems in production, a page for each."
+      lead="What the clerk reads, what it writes once you approve, and the client firms where it runs."
+    />
+    <ul class="systems mt-12">
+      <li>
+        <SystemCard
+          slug="smokeball"
+          href={routes.smokeball}
+          title="For firms on Smokeball"
+          body="Time entries from Outlook posted to the matter, new matters opened from a realtor’s email, and the API scopes one firm approved."
+          firms={[firms['campbell-huber'], firms['spencer-law'], firms['dimmich-litigation']]}
+        />
+      </li>
+      <li>
+        <SystemCard
+          slug="clio"
+          href={routes.clio}
+          title="For firms on Clio"
+          body="Email and attachments filed to the right Clio matter, time entries posted with task and activity code, and bills built in Clio."
+          firms={[firms['vanhook-law']]}
+        />
+      </li>
+    </ul>
+  </Section>
+
+  <!-- Questions (paper) -->
+  <Section tone="paper" id="questions" labelledby="questions-title">
+    <div class="faq-grid">
+      <SectionHead id="questions-title" eyebrow="Questions" title="Asked and answered." class="faq-head" />
+      <AskedAndAnswered items={questions} />
+    </div>
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+
+<style>
+  .hero-flow {
+    width: 100%;
+  }
+  @media (min-width: 80rem) {
+    .hero-flow {
+      padding-top: 2.5rem;
+    }
+  }
+  .fine {
+    max-width: 44rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  .systems {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .systems {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .faq-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .faq-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+    :global(.faq-head) {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+</style>

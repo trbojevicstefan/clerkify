@@ -1,0 +1,214 @@
+---
+/**
+ * /integrations/clio/ (CONTENT.md section 11). Proof: VanHook Law Office
+ * (filing to the Clio matter, time entries with task and activity code, bills
+ * built in Clio, first drafts, county searches with no API). Clio nouns were
+ * checked on Clio's developer documentation (Dec 2026): the matter is "the
+ * central organizing record"; activities (time entries, expense entries and
+ * fixed fees) are recorded and then posted on bills; documents, calendar
+ * entries and tasks belong to a matter. The API is published openly (OAuth 2.0).
+ * PostedStream system="clio" has no exhibit figure by design.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import Split from '../../components/Split.astro';
+import VignetteFile from '../../components/scenes/vignettes/VignetteFile.astro';
+import VignetteRecords from '../../components/scenes/vignettes/VignetteRecords.astro';
+import PostedStream from '../../components/scenes/PostedStream.astro';
+import AskedAndAnswered from '../../components/scenes/AskedAndAnswered.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import ReadWrite from '../../components/company/ReadWrite.astro';
+import ExhibitCard from '../../components/company/ExhibitCard.astro';
+
+import { routes } from '../../data/site';
+import { firms } from '../../data/firms';
+import { faqs } from '../../data/faq';
+
+const title = 'AI clerks inside Clio: filing, time, bills | Clerkify';
+const description =
+  'AI clerks built into Clio Manage: email filed to the right matter, time entries posted with task and activity code, bills built in Clio. You approve each.';
+
+const vh = firms['vanhook-law'];
+
+const questions = [
+  {
+    q: 'Do we need anything from Clio?',
+    a: 'Clio publishes its API openly, and the connection is authorized with your firm’s own Clio login. The clerk gets only the access the workflow needs, and every read, proposal and approval is logged.',
+  },
+  {
+    q: 'Will time entries carry our task and activity codes?',
+    a: `Yes. At ${vh.name} approved entries post to Clio with the task and activity code. Where a client’s billing guidelines call for UTBMS codes, the clerk proposes them and you confirm them before anything posts.`,
+  },
+  {
+    q: 'Does the clerk send our bills?',
+    a: 'No. It builds the bill in Clio from time you approved, with your note, and nothing goes to a client until you approve it. A weekly report shows what was captured and what is still unreviewed.',
+  },
+  ...faqs(['where-data-lives']),
+  {
+    q: 'Is Clerkify part of Clio?',
+    a: 'No. Clerkify is an independent builder, the legal practice of n8n Lab, and is not affiliated with or endorsed by Clio. We build on Clio’s published API, with the access your firm grants.',
+  },
+];
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Integrations', href: routes.integrations },
+      { label: 'Clio', href: routes.clio },
+    ]}
+    eyebrow="For firms on Clio"
+    lead="The clerk files email and attachments to the right Clio matter, turns the day’s work into time entries, and builds the bill in Clio. Nothing is written to a matter or sent to a client until an attorney approves it."
+  >
+    <Fragment slot="title">AI clerks that work <Highlight draw nowrap>inside Clio.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href={routes.caseVanHookLaw} variant="link">Read the {vh.name} case</Button>
+    <p slot="after" class="independent-hero">Clerkify is an independent builder, not affiliated with or endorsed by Clio.</p>
+    <VignetteFile
+      slot="figure"
+      id="clio-hero-file"
+      class="hero-vg"
+      subject="RE: Whitcomb estate, recorded deed"
+      folderTab="Estate of Whitcomb"
+      fileName="Whitcomb_deed_recorded.pdf"
+      olderFile="Whitcomb_title_commitment.pdf"
+      path="Real estate / Deeds / 2026-12-02"
+    />
+  </PageHero>
+
+  <!-- Reads and writes (bone) -->
+  <Section tone="bone" id="reads-writes" labelledby="rw-title">
+    <SectionHead
+      id="rw-title"
+      eyebrow="What the clerk does in Clio"
+      title="What it reads, what it writes, and what waits for you."
+      lead="The matter is Clio’s central record, and the clerk works from it: documents, time entries and bills all belong to a matter. It reads only what your firm allows, and it writes nothing until an attorney approves."
+    />
+    <ReadWrite
+      class="mt-12"
+      system="Clio"
+      reads={[
+        { term: 'Email and attachments in Outlook', note: 'Only the mailboxes your firm puts on the allow-list.' },
+        { term: 'Matters', note: 'To find the matter each email, document and piece of work belongs to.' },
+        { term: 'The day’s work', note: 'Sent email, drafts, searches, calls and calendar events: the record each time entry comes from.' },
+        { term: 'Your own documents', note: 'The firm’s pleadings, contracts and estate documents, the base for first drafts.' },
+      ]}
+      writes={[
+        { term: 'Documents to the matter', note: 'Attachments named and filed into the correct matter. Anything unclear waits for a person.' },
+        { term: 'Time entries', note: 'Clio records them as activities. Posted with task and activity code once approved.' },
+        { term: 'Bills', note: 'Built in Clio from approved time, with the attorney’s note.' },
+      ]}
+      never={['Post a time entry', 'File to a matter it is unsure of', 'Send a bill', 'Send anything to a client, a court or opposing counsel']}
+    />
+  </Section>
+
+  <!-- Time capture: VanHook (paper) -->
+  <Section tone="paper" id="time" labelledby="time-title">
+    <Split ratio="7/5" align="end">
+      <div>
+        <SectionHead id="time-title" eyebrow={`Time capture · ${vh.name}`}>
+          <Fragment slot="title">The day’s work, proposed as entries. <Highlight>One screen to approve them.</Highlight></Fragment>
+        </SectionHead>
+        <p class="body">
+          {vh.name} practices real estate, estate planning and litigation in Indiana and Kentucky, on Clio Manage. Work is
+          captured as it happens: email, drafts, searches, calls and calendar events. Entries are proposed per matter, with the
+          narrative in the attorney’s style, and one review screen at the end of the day to bill, edit or drop.
+        </p>
+        <p class="body">
+          Approved entries post to Clio with task and activity code. Bills are built in Clio and go out with the attorney’s
+          note. A weekly report shows what was captured and what is still unreviewed.
+        </p>
+      </div>
+      <ExhibitCard
+        slot="side"
+        letter="A"
+        figure="$2,500"
+        label="of time already earned and never billed."
+        note="Found in discovery, before anything was built."
+        source={vh.name}
+      />
+    </Split>
+    <PostedStream class="mt-14" system="clio" />
+  </Section>
+
+  <!-- No API: county searches (manila) -->
+  <Section tone="manila" id="no-api" labelledby="no-api-title">
+    <Split ratio="5/7" align="center">
+      <div>
+        <SectionHead
+          id="no-api-title"
+          eyebrow="Where there is no API"
+          title="County portals, searched the way the attorney searches them."
+        />
+        <p class="body">
+          The county land record portals {vh.name} uses for title work have no API. The clerk was taught from a recording of
+          the attorney running a search, runs it the same way, and files the results to the Clio matter for review.
+        </p>
+        <p class="body">
+          The same approval gate applies as everywhere else. The clerk runs the search and files what it found; what the
+          record means for the title is the attorney’s call.
+        </p>
+      </div>
+      <VignetteRecords
+        slot="side"
+        id="clio-records"
+        stackNote="On the county portal"
+        stackLabel="County land records · one parcel"
+        resultLabel="Search results · filed to the matter"
+        bars={['Liens', 'Easements', 'Chain of title']}
+      />
+    </Split>
+  </Section>
+
+  <!-- Questions (bone) -->
+  <Section tone="bone" id="questions" labelledby="questions-title">
+    <div class="faq-grid">
+      <div class="faq-head">
+        <SectionHead id="questions-title" eyebrow="Getting connected" title="Asked and answered." />
+      </div>
+      <AskedAndAnswered items={questions} />
+    </div>
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+
+<style>
+  .body {
+    margin-top: 1.25rem;
+    max-width: 40rem;
+    color: var(--color-ink-2);
+  }
+  @media (min-width: 80rem) {
+    :global(.hero-vg) {
+      margin-top: 1rem;
+    }
+  }
+  .independent-hero {
+    max-width: 30rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  .faq-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .faq-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+    .faq-head {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+</style>

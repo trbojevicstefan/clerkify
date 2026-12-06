@@ -1,0 +1,233 @@
+---
+/**
+ * /integrations/smokeball/ (CONTENT.md section 11). Proof: Campbell Huber
+ * (time capture, 2,000+ entries, PostedStream), Spencer Law (intake and key
+ * dates), Dimmich Litigation (the approved API scopes). Smokeball nouns were
+ * checked on Smokeball's public developer docs and help center (Dec 2026):
+ * matters, contacts, documents ("matter files"), memos, fees (time and fixed
+ * fee entries), activity codes, tasks, search; API access requested through
+ * the firm's Smokeball account manager.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Highlight from '../../components/Highlight.astro';
+import Button from '../../components/Button.astro';
+import Split from '../../components/Split.astro';
+import VignetteTime from '../../components/scenes/vignettes/VignetteTime.astro';
+import VignetteIntake from '../../components/scenes/vignettes/VignetteIntake.astro';
+import PostedStream from '../../components/scenes/PostedStream.astro';
+import AskedAndAnswered from '../../components/scenes/AskedAndAnswered.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import ReadWrite from '../../components/company/ReadWrite.astro';
+import ScopeSheet from '../../components/company/ScopeSheet.astro';
+
+import { routes } from '../../data/site';
+import { firms } from '../../data/firms';
+import { faqs } from '../../data/faq';
+
+const title = 'AI clerks inside Smokeball: time, intake, records | Clerkify';
+const description =
+  'AI clerks built into Smokeball: time entries from Outlook, new matters from a realtor’s email, records found across years of files. You approve each.';
+
+const ch = firms['campbell-huber'];
+const sl = firms['spencer-law'];
+const dl = firms['dimmich-litigation'];
+
+const questions = [
+  {
+    q: 'Do we need anything from Smokeball?',
+    a: 'API access. Smokeball’s developer documentation says a firm requests it through its Smokeball account manager. We prepare the request in your firm’s name and ask only for the scopes the workflow needs, with write access only where the workflow writes.',
+  },
+  {
+    q: 'Can an entry post twice?',
+    a: 'No. Each entry carries one stable source ID tied to the message it came from, so the same message cannot post a second entry. Every posted entry can be traced back to its source and to the attorney who approved it.',
+  },
+  {
+    q: 'Does it use our activity codes?',
+    a: 'Yes. The clerk reads the activity codes your firm set up in Smokeball and proposes the one that fits each entry. You can change it before you approve.',
+  },
+  ...faqs(['without-review']),
+  {
+    q: 'Is Clerkify part of Smokeball?',
+    a: 'No. Clerkify is an independent builder, the legal practice of n8n Lab, and is not affiliated with or endorsed by Smokeball. We build on Smokeball’s published API, with the access your firm grants.',
+  },
+];
+---
+
+<Base title={title} description={description}>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Integrations', href: routes.integrations },
+      { label: 'Smokeball', href: routes.smokeball },
+    ]}
+    eyebrow="For firms on Smokeball"
+    lead="The clerk reads your sent mail and your matters, writes the time entry or opens the matter the way your firm would, and posts it to Smokeball once an attorney approves. Three of the four firms we have in production run on Smokeball."
+  >
+    <Fragment slot="title">AI clerks that work <Highlight draw nowrap>inside Smokeball.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href={routes.results} variant="link">Read the cases</Button>
+    <p slot="after" class="independent-hero">Clerkify is an independent builder, not affiliated with or endorsed by Smokeball.</p>
+    <VignetteTime slot="figure" id="sb-hero-time" codes={false} stampText="Posted to Smokeball" class="hero-vg" />
+  </PageHero>
+
+  <!-- Reads and writes (bone) -->
+  <Section tone="bone" id="reads-writes" labelledby="rw-title">
+    <SectionHead
+      id="rw-title"
+      eyebrow="What the clerk does in Smokeball"
+      title="What it reads, what it writes, and what waits for you."
+      lead="The clerk works with Smokeball’s own records: matters, contacts, documents, memos, time entries and activity codes. It reads only what your firm allows, and it writes nothing until an attorney approves."
+    />
+    <ReadWrite
+      class="mt-12"
+      system="Smokeball"
+      reads={[
+        { term: 'Sent mail and calendar in Outlook', note: 'Only the mailboxes and people on your firm’s allow-list.' },
+        { term: 'Matters', note: 'Parties, matter type, dates and history, to find the right matter.' },
+        { term: 'Contacts', note: 'Clients, counsel, agents and title companies on the matter.' },
+        { term: 'Documents and memos', note: 'What is already in the matter, including matters closed years ago.' },
+        { term: 'Activity codes', note: 'The codes your firm set up, so each entry carries the right one.' },
+      ]}
+      writes={[
+        { term: 'Time entries', note: 'Narrative, tenths and activity code on the matter. One source ID per message, so nothing posts twice.' },
+        { term: 'New matters', note: 'Opened from the realtor’s email, with parties, property, PIN, agents and dates filled in.' },
+        { term: 'Key dates', note: 'Attorney review, condo review, financing contingency and closing, as dates on the matter and the calendar.' },
+        { term: 'Documents to the matter', note: 'Vendor invoices read, stamped with the file number and filed.' },
+      ]}
+      never={['Post a time entry', 'Open or change a matter', 'Send anything to a client, a court or opposing counsel', 'Send an invoice']}
+    />
+  </Section>
+
+  <!-- Time capture: Campbell Huber (paper) -->
+  <Section tone="paper" id="time" labelledby="time-title">
+    <SectionHead id="time-title" eyebrow={`Time capture · ${ch.name}`}>
+      <Fragment slot="title">2,000 entries into Smokeball. <Highlight nowrap>Nobody typed them.</Highlight></Fragment>
+    </SectionHead>
+    <p class="body text-lead">
+      At {ch.shortName}, a malpractice defense litigation firm in Addison, Texas, the clerk reads attorneys’ sent mail in
+      Outlook, picks the matter, writes the narrative and sets the tenths. The attorney confirms in a review portal with a
+      login per attorney. The approved entry posts to Smokeball, once. More than 2,000 entries so far; typed by hand, that is
+      20 to 30 hours a month.
+    </p>
+    <PostedStream class="mt-14" letter="A" />
+    <div class="foot">
+      <Button href={routes.caseCampbellHuber} variant="link">Read the {ch.shortName} case</Button>
+    </div>
+  </Section>
+
+  <!-- Intake: Spencer Law (manila) -->
+  <Section tone="manila" id="intake" labelledby="intake-title">
+    <Split ratio="5/7" align="center">
+      <div>
+        <SectionHead
+          id="intake-title"
+          eyebrow={`Intake and key dates · ${sl.name}`}
+          title="A realtor’s email in. An open matter and its dates out."
+        />
+        <p class="body">
+          {sl.name} handles residential real estate closings in the Chicago area, for buyers and sellers. When a contract
+          arrives from a realtor, the clerk reads it, opens the matter in Smokeball and fills it: parties, property address,
+          PIN, agents, attorney contacts, acceptance and closing dates, earnest money and title company.
+        </p>
+        <p class="body">
+          The key dates email is built from the firm’s own template and held for approval. Attorney review, condo review,
+          financing contingency and closing sit on the matter and the calendar as explicit dates.
+        </p>
+        <div class="foot foot-tight">
+          <Button href={routes.caseSpencerLaw} variant="link">Read the {sl.name} case</Button>
+        </div>
+      </div>
+      <VignetteIntake slot="side" id="sb-intake" formLabel="New matter in Smokeball" resultChip="Key dates email · held for approval" />
+    </Split>
+  </Section>
+
+  <!-- Matters and records: Dimmich Litigation (paper) -->
+  <Section tone="paper" id="records" labelledby="records-title">
+    <Split ratio="7/5" align="center">
+      <div>
+        <SectionHead
+          id="records-title"
+          eyebrow={`Matters and records · ${dl.name}`}
+          title="Years of Smokeball history, one assistant that remembers it."
+        />
+        <p class="body">
+          {dl.name}, a railroad defense firm in Indianapolis, runs one assistant with memory across its matters and
+          correspondence, at the desk and on the phone. It finds documents across years of Smokeball history; it found the
+          right template in a matter closed a decade earlier.
+        </p>
+        <p class="body">
+          It writes medical record summaries from records already stored in Smokeball, which replaced an outside summary
+          service. Email it drafts waits for the attorney’s approval before it is sent.
+        </p>
+        <div class="foot foot-tight">
+          <Button href={routes.caseDimmichLitigation} variant="link">Read the {dl.name} case</Button>
+        </div>
+      </div>
+      <ScopeSheet
+        slot="side"
+        title={`Smokeball API · scopes approved for ${dl.name}`}
+        scopes={['Matters', 'Contacts', 'Documents', 'Tasks', 'Billing', 'Memos', 'Activity codes', 'Search']}
+        note="Requested in the firm’s name. Smokeball grants read access and write access as separate scopes."
+      />
+    </Split>
+  </Section>
+
+  <!-- Questions (bone) -->
+  <Section tone="bone" id="questions" labelledby="questions-title">
+    <div class="faq-grid">
+      <div class="faq-head">
+        <SectionHead id="questions-title" eyebrow="Getting connected" title="Asked and answered." />
+      </div>
+      <AskedAndAnswered items={questions} />
+    </div>
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+
+<style>
+  .body {
+    margin-top: 1.25rem;
+    max-width: 40rem;
+    color: var(--color-ink-2);
+  }
+  .text-lead.body {
+    max-width: 44rem;
+  }
+  .foot {
+    margin-top: 2.25rem;
+  }
+  .foot-tight {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 80rem) {
+    :global(.hero-vg) {
+      margin-top: 1rem;
+    }
+  }
+  .independent-hero {
+    max-width: 30rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  .faq-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .faq-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+    .faq-head {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+</style>
