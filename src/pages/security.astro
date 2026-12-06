@@ -28,10 +28,11 @@ import { routes } from '../data/site';
 import { firms } from '../data/firms';
 import { faqs } from '../data/faq';
 import { withObjections } from '../components/scenes/objections';
+import { serviceSchema } from '../lib/schema';
 
 const title = 'Security and approval: the attorney decides | Clerkify';
 const description =
-  'Nothing reaches a matter, a client or an invoice until a person approves it. Firm-controlled infrastructure, least access, an audit trail, no model training.';
+  'Nothing reaches a matter, a client or an invoice until a person approves it. Firm-controlled infrastructure, least access, audit trail, no model training.';
 
 const calbarGuidance = 'https://www.calbar.ca.gov/Portals/0/documents/ethics/Generative-AI-Practical-Guidance.pdf';
 
@@ -73,7 +74,11 @@ const questions = [
 ];
 ---
 
-<Base title={title} description={description}>
+<Base
+  title={title}
+  description={description}
+  jsonLd={[serviceSchema({ name: 'Approval-first AI clerks for law firms', description, path: routes.security })]}
+>
   <!-- Hero (paper), with the approval gate as its figure -->
   <PageHero
     class="sec-hero"
@@ -118,7 +123,7 @@ const questions = [
       id="perm-title"
       eyebrow="What the clerk may do"
       title="Your firm decides what the clerk may do, line by line."
-      lead="Every build starts from the strict version below. Your firm can relax approval later for specific internal workflows. Client-facing communication always waits for an attorney."
+      lead="Every build starts from the strict version below, written into the blueprint before anything runs. Your firm decides what changes after that."
     />
     <RedlineWeek
       class="mt-12"

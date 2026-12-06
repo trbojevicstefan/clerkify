@@ -35,7 +35,7 @@ import { serviceSchema } from '../lib/schema';
 
 const title = 'Billable time capture for Smokeball and Clio | Clerkify';
 const description =
-  'The Time Clerk finds billable work in your sent mail, calendar and documents, writes the entry in your words and posts it to Smokeball or Clio once you approve.';
+  'The Time Clerk finds unbilled work in your sent mail, calendar and documents, writes the entry in your words and posts it to Smokeball or Clio on approval.';
 
 const campbell = firms['campbell-huber'];
 const vanhook = firms['vanhook-law'];
@@ -75,7 +75,7 @@ const questions = [
     eyebrow="Billable time capture"
     lead="Attorneys answer email at 9 pm, take the quick call in the car and mean to log it on Friday. The Time Clerk reads the trail that work leaves behind and puts a finished entry in front of you. You approve it. It posts to Smokeball or Clio."
   >
-    <Fragment slot="title"><span class="btc-h1-a">Every billable hour you worked.</span> <Highlight draw>Found, written up, ready to approve.</Highlight></Fragment>
+    <Fragment slot="title"><span class="btc-h1-a"><span class="btc-nw">Every billable hour</span> you worked.</span> <Highlight draw>Found, written up, ready to approve.</Highlight></Fragment>
     <Button book size="lg" />
     <Button href="#calculator" variant="link">See what your inbox is hiding</Button>
     <CheckList
@@ -382,6 +382,11 @@ const questions = [
   /* the first sentence on its own lines, the highlighted one after it */
   .btc-h1-a {
     display: block;
+  }
+  @media (min-width: 48rem) {
+    .btc-nw {
+      white-space: nowrap;
+    }
   }
   :global(#page-title) {
     max-width: 21.5ch;
