@@ -66,17 +66,6 @@ const website = {
         fetchpriority="high"
         decoding="async"
       />
-      <img
-        class="hero-bg-b"
-        src="/images/hero-columns-b.webp"
-        srcset="/images/hero-columns-b-960.webp 960w, /images/hero-columns-b.webp 1672w"
-        sizes="100vw"
-        width="1672"
-        height="941"
-        alt=""
-        fetchpriority="low"
-        decoding="async"
-      />
     </div>
     <div class="wrap">
       <div class="hero-grid">
@@ -229,7 +218,19 @@ const website = {
   </Section>
 
   <!-- § 8 In their words (paper): Quotes on pleading paper -->
-  <Section tone="paper" id="in-their-words" labelledby="s8-title">
+  <Section tone="paper" id="in-their-words" labelledby="s8-title" class="words-section">
+    <img
+      class="words-bg"
+      src="/images/hero-columns-b.webp"
+      srcset="/images/hero-columns-b-960.webp 960w, /images/hero-columns-b.webp 1672w"
+      sizes="100vw"
+      width="1672"
+      height="941"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+    />
     <SectionHead id="s8-title" eyebrow="In their words" />
     <Quotes class="mt-8" />
   </Section>
@@ -334,8 +335,8 @@ const website = {
     position: relative;
     isolation: isolate;
   }
-  /* Hero background: two column photographs on the right, their white multiplied into the
-     cream, crossfading slowly; the bottom fades into the page */
+  /* Hero background: the curved colonnade on the right, its white multiplied into the
+     cream, drifting very slowly; the bottom fades into the page */
   .hero-bg {
     --hero-bg-op: 0.2;
     --hero-bg-mask: linear-gradient(to bottom, #000 25%, transparent 70%);
@@ -357,9 +358,6 @@ const website = {
     mix-blend-mode: multiply;
     opacity: var(--hero-bg-op);
     transform-origin: right center;
-  }
-  .hero-bg .hero-bg-b {
-    opacity: 0;
   }
   @media (min-width: 64rem) {
     .hero-bg {
@@ -384,12 +382,7 @@ const website = {
   }
   @media (prefers-reduced-motion: no-preference) {
     .hero-bg img {
-      animation: hero-drift 24s ease-in-out infinite alternate;
-    }
-    .hero-bg .hero-bg-b {
-      animation:
-        hero-drift 24s ease-in-out infinite alternate,
-        hero-swap 24s ease-in-out infinite;
+      animation: hero-drift 30s ease-in-out infinite alternate;
     }
   }
   @keyframes hero-drift {
@@ -400,18 +393,29 @@ const website = {
       transform: scale(1.045);
     }
   }
-  /* b fades in over a, holds, fades out */
-  @keyframes hero-swap {
-    0%,
-    38% {
-      opacity: 0;
-    }
-    50%,
-    88% {
-      opacity: var(--hero-bg-op);
-    }
-    100% {
-      opacity: 0;
+  /* In their words: the straight colonnade behind the quotes, right side, fading out */
+  :global(.words-section) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .words-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right top;
+    mix-blend-mode: multiply;
+    opacity: 0.22;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 85%);
+  }
+  @media (min-width: 64rem) {
+    .words-bg {
+      opacity: 0.42;
     }
   }
   .hero-title {
