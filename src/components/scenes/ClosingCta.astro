@@ -103,7 +103,7 @@ import Swoosh from '../home/Swoosh.astro';
     </div>
   </div>
   <img class="cc-cols" src="/brand/clerkify-mark-160.png" width="178" height="160" alt="" aria-hidden="true" />
-  <Swoosh class="cc-swoosh" />
+  <Swoosh class="cc-swoosh" fill="var(--color-green-950)" />
 </section>
 
 <style>
@@ -127,9 +127,9 @@ import Swoosh from '../home/Swoosh.astro';
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: -1px;
     width: 100%;
-    height: clamp(4rem, 3rem + 4vw, 7rem);
+    height: clamp(4.5rem, 2.5rem + 6vw, 8.5rem);
     z-index: -1;
   }
   .cc-photo {

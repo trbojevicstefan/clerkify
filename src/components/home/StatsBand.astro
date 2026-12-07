@@ -24,7 +24,7 @@ import Swoosh from './Swoosh.astro';
     </div>
   </div>
   <p class="wrap band-src">Campbell Huber, PLLC: two-day dry run and entries posted. Every entry approved by an attorney.</p>
-  <Swoosh class="band-swoosh" />
+  <Swoosh class="band-swoosh" fill="var(--color-cream-2)" />
 </section>
 
 <style>
@@ -33,7 +33,8 @@ import Swoosh from './Swoosh.astro';
     overflow: hidden;
     background: var(--color-green-900);
     color: var(--color-green-200);
-    padding-block: clamp(2.75rem, 2rem + 3vw, 4rem) clamp(3rem, 2.25rem + 3vw, 4.5rem);
+    --band-swoosh-h: clamp(4.5rem, 2.5rem + 6vw, 8.5rem);
+    padding-block: clamp(2.75rem, 2rem + 3vw, 4rem) calc(var(--band-swoosh-h) + 0.75rem);
     isolation: isolate;
   }
   .band-mark {
@@ -82,12 +83,14 @@ import Swoosh from './Swoosh.astro';
     letter-spacing: 0.02em;
     color: rgb(207 229 219 / 0.7);
   }
+  /* the swoosh ends the band and hands over to the cream section below */
   :global(.band-swoosh) {
     position: absolute;
+    left: 0;
     right: 0;
-    bottom: 0;
-    width: min(70rem, 100%);
-    height: 5.5rem;
+    bottom: -1px;
+    width: 100%;
+    height: var(--band-swoosh-h);
     z-index: -1;
   }
   @media (min-width: 48rem) {

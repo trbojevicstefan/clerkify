@@ -32,6 +32,7 @@ import ClosingCta from '../components/scenes/ClosingCta.astro';
 import StatsBand from '../components/home/StatsBand.astro';
 import StepCards from '../components/home/StepCards.astro';
 import Divider from '../components/home/Divider.astro';
+import Swoosh from '../components/home/Swoosh.astro';
 import { withObjections } from '../components/scenes/objections';
 
 import { routes, site } from '../data/site';
@@ -179,7 +180,7 @@ const website = {
   </Section>
 
   <!-- § 6 Your software (paper): StackFlow above the LogoWall -->
-  <Section tone="paper" id="software" labelledby="s6-title">
+  <Section tone="paper" id="software" labelledby="s6-title" class="sw-end">
     <Divider class="mb-14" />
     <div class="head-photo">
       <SectionHead
@@ -199,6 +200,7 @@ const website = {
       </p>
       <Button href={routes.integrations} variant="link">See integrations</Button>
     </div>
+    <Swoosh class="sw-end-swoosh" fill="var(--color-green-900)" tone="on-light" />
   </Section>
 
   <!-- § 7 In production (dark) -->
@@ -392,6 +394,22 @@ const website = {
     to {
       transform: scale(1.045);
     }
+  }
+  /* A cream section that hands over to a green one ends in the green and gold swoosh */
+  :global(.sw-end) {
+    --sw-end-h: clamp(4.5rem, 2.5rem + 6vw, 8.5rem);
+    position: relative;
+    isolation: isolate;
+    padding-bottom: calc(var(--sw-end-h) + clamp(2.5rem, 2rem + 2vw, 4rem));
+  }
+  :global(.sw-end-swoosh) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    width: 100%;
+    height: var(--sw-end-h);
+    z-index: -1;
   }
   /* In their words: the straight colonnade behind the quotes, right side, fading out */
   :global(.words-section) {
