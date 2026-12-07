@@ -563,18 +563,8 @@ const website = {
     border-radius: var(--radius-lg);
     box-shadow: 0 30px 60px -36px rgb(23 33 28 / 0.4);
   }
-  /* a fine gold mat line inside each photograph */
   .photo-frame {
-    position: relative;
     display: block;
-  }
-  .photo-frame::after {
-    content: '';
-    position: absolute;
-    inset: 12px;
-    border: 1px solid rgb(196 150 62 / 0.55);
-    border-radius: 8px;
-    pointer-events: none;
   }
   .photo.photo-wide {
     aspect-ratio: 16 / 9;

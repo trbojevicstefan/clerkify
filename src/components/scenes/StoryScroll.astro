@@ -89,13 +89,18 @@ const steps = [
 
   <div class="st-stage-col" aria-hidden="true">
     <div class="st-stage at-1" data-step="1" data-reveal-manual>
-      <div class="ly ly-folder" data-at="3">
-        <Folder tab="Hargrove v. Mercy Regional" tabReveal="type">
-          <div class="folder-space"></div>
-        </Folder>
-      </div>
-      <div class="ly ly-phone">
-        <StoryPhone />
+      <!-- the email is filed: the folder rises, the email sinks in behind the front flap,
+           then the whole file steps aside for the time entry -->
+      <div class="ly ly-file">
+        <div class="ly ly-folder" data-at="3">
+          <Folder tab="Hargrove v. Mercy Regional" tabReveal="type">
+            <div class="folder-space"></div>
+          </Folder>
+        </div>
+        <div class="ly ly-phone">
+          <StoryPhone />
+        </div>
+        <div class="ly ly-flap"></div>
       </div>
       <p class="ly ly-status">
         <span>Sent from a phone · Tue 7:42 pm</span>
@@ -372,6 +377,7 @@ const steps = [
   /* fast scrolling: layers move quickly to where they belong */
   .st-fast .ly {
     transition-duration: 200ms;
+    transition-delay: 0ms !important;
   }
 
   /* the phone's status line at 1 and 2: nothing was logged */
@@ -398,13 +404,30 @@ const steps = [
     translate: -50% 0.75rem;
   }
 
-  /* folder: rises behind the phone at 3, shrinks with it at 4, leaves at 5 */
+  /* the file: folder, email and front flap move as one when they step aside */
+  .ly-file {
+    inset: 0;
+    transform-origin: 50% 1.625rem;
+  }
+  /* at 4: first the email goes into the folder (the layers inside), then the file steps
+     left and the time entry comes out to the right of it */
+  [data-step='4'] .ly-file {
+    translate: -9.75rem -1rem;
+    scale: 0.7;
+    transition-delay: 620ms;
+  }
+  .at-5 .ly-file {
+    translate: -14rem -1rem;
+    scale: 0.5;
+    opacity: 0;
+  }
+
+  /* folder: rises behind the email at 3 and 4 */
   .ly-folder {
     top: 1.625rem;
     left: 50%;
     width: 25rem;
     translate: -50% 2.5rem;
-    transform-origin: 50% 0;
     opacity: 0;
   }
   .folder-space {
@@ -414,18 +437,43 @@ const steps = [
     opacity: 1;
     translate: -50% 0;
   }
+  /* the folder's front flap, in front of the email: the email is inside, not on top */
+  .ly-flap {
+    top: 17.5rem;
+    left: 50%;
+    width: 25rem;
+    height: 13.125rem;
+    translate: -50% 2.5rem;
+    opacity: 0;
+    background: linear-gradient(to bottom, #f1e5c2, var(--color-manila-300) 1.5rem);
+    border: 1px solid var(--color-manila-500);
+    border-radius: 3px 3px 8px 8px;
+    box-shadow: 0 -10px 18px -12px rgb(60 45 10 / 0.35);
+    z-index: 2;
+  }
+  .at-3 .ly-flap {
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 120ms;
+  }
 
-  /* phone: centred at 1 and 2, inside the folder at 3, small in the folder at 4 */
+  /* phone: centred at 1 and 2; at 3 and 4 it shrinks a little and sinks into the folder */
   .ly-phone {
     top: 3.25rem;
     left: 50%;
     translate: -50% 0;
-    transform-origin: 50% -1.625rem;
+    transform-origin: 50% 0;
+    z-index: 1;
   }
   /* at 1 and 2 the phone is the whole picture: a little larger */
   [data-step='1'] .ly-phone,
   [data-step='2'] .ly-phone {
     scale: 1.08;
+  }
+  .at-3 .ly-phone {
+    translate: -50% 2.5rem;
+    scale: 0.86;
+    transition-delay: 160ms;
   }
   .at-2 :global(.ph-chip) {
     opacity: 1;
@@ -439,30 +487,20 @@ const steps = [
     opacity: 0;
     transition-delay: 0ms;
   }
-  [data-step='4'] .ly-folder,
-  [data-step='4'] .ly-phone {
-    translate: calc(-50% - 10rem) -0.75rem;
-    scale: 0.56;
-  }
-  .at-5 .ly-folder,
-  .at-5 .ly-phone {
-    translate: calc(-50% - 13rem) -2.5rem;
-    scale: 0.44;
-    opacity: 0;
-  }
 
   /* the slip: arrives at 4, joins the queue at 5, becomes the Smokeball row at 6 */
   .ly-slip {
     top: 9rem;
     left: 50%;
     width: min(27.5rem, 74%);
-    translate: calc(-50% + 6rem) 1.25rem;
+    translate: calc(-50% + 5.75rem) 2.25rem;
     opacity: 0;
     z-index: 3;
   }
   [data-step='4'] .ly-slip {
     opacity: 1;
-    translate: calc(-50% + 6rem) 0;
+    translate: calc(-50% + 5.75rem) 1rem;
+    transition-delay: 900ms;
   }
   [data-step='5'] .ly-slip {
     opacity: 1;
