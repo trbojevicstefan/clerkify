@@ -37,16 +37,23 @@ import Swoosh from './Swoosh.astro';
     padding-block: clamp(2.75rem, 2rem + 3vw, 4rem) calc(var(--band-swoosh-h) + 0.75rem);
     isolation: isolate;
   }
+  /* the column mark, faint, in the empty right margin above the gold ribbon;
+     only where that margin is wide enough to keep it clear of the figures */
   .band-mark {
+    display: none;
     position: absolute;
-    left: max(-1.5rem, calc(50% - 44rem));
-    top: 50%;
-    width: clamp(9rem, 6rem + 10vw, 15rem);
+    right: max(1rem, calc(50% - 44.5rem));
+    top: clamp(2.75rem, 2rem + 3vw, 4rem);
+    width: 9.5rem;
     height: auto;
-    transform: translateY(-50%);
-    opacity: 0.07;
+    opacity: 0.08;
     filter: brightness(0) invert(1);
-    z-index: -1;
+    z-index: -2;
+  }
+  @media (min-width: 88rem) {
+    .band-mark {
+      display: block;
+    }
   }
   .band-grid {
     display: grid;
