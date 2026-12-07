@@ -112,7 +112,7 @@ const website = {
     <StepCards class="mt-12" />
     <h3 class="story-kicker">Follow one email from <span class="hl">7:42 pm to the invoice.</span></h3>
     <StoryScroll class="mt-10" />
-    <p class="fine mt-14">Illustration. Names and matters are invented; the mechanism is the one running in production.</p>
+    <p class="fine mt-14">Illustration, invented names.</p>
   </Section>
 
   <!-- § 1 What this is (paper): RedlineWeek -->
@@ -144,10 +144,6 @@ const website = {
       <div>
         <h3 class="s4-title">2,000 entries into Smokeball. <Highlight nowrap>Nobody typed them.</Highlight></h3>
         <p class="s4-body">Typed by hand, that is 20 to 30 hours a month at the same firm.</p>
-        <p class="fine mt-6">
-          The clerk proposes time only for work that happened, with the source attached. It never invents time and
-          never bills on its own.
-        </p>
       </div>
       <PostedStream note={false} />
     </div>
@@ -169,7 +165,7 @@ const website = {
         id="s5-title"
         eyebrow="What we automate"
         title="One clerk for each job that is not law."
-        lead="We build one AI clerk per administrative job, inside the systems your firm already uses, and hand you the keys. Most firms start with one."
+        lead="One AI clerk per admin job, inside the systems you already use. Most firms start with one."
       />
       <span class="photo-frame"><img class="photo" src="/images/folders.webp" srcset="/images/folders-720.webp 720w, /images/folders.webp 1200w" sizes="(min-width: 64rem) 34rem, 100vw" width="1200" height="800" alt="" loading="lazy" decoding="async" /></span>
     </div>
@@ -187,7 +183,7 @@ const website = {
         id="s6-title"
         eyebrow="Your software"
         title="Built into the software your firm already pays for."
-        lead="You do not switch systems and your team does not learn a new one. The clerk works inside your practice management software and your mailbox."
+        lead="No new system to learn. The clerk works inside your practice software and your mailbox."
       />
       <span class="photo-frame"><img class="photo" src="/images/software-filed.webp" srcset="/images/software-filed-720.webp 720w, /images/software-filed.webp 1200w" sizes="(min-width: 64rem) 34rem, 100vw" width="1200" height="800" alt="" loading="lazy" decoding="async" /></span>
     </div>
@@ -195,8 +191,7 @@ const website = {
     <LogoWall class="mt-14" groups={homeSoftwareGroups} columns={7} />
     <div class="section-foot">
       <p class="fine">
-        If it has an API, we connect it properly. If it does not, the clerk works the screen the way your paralegal
-        does, behind the same approval gate.
+        No API? The clerk works the screen like your paralegal does, behind the same approval gate.
       </p>
       <Button href={routes.integrations} variant="link">See integrations</Button>
     </div>
@@ -244,7 +239,7 @@ const website = {
         id="s9-title"
         eyebrow="Control"
         title="The clerk drafts. The attorney decides."
-        lead="You see what the clerk did, approve it or refuse it. The client file never leaves infrastructure your firm controls."
+        lead="You approve or refuse. The client file stays on infrastructure your firm controls."
       />
       <span class="photo-frame"><img class="photo" src="/images/control-approve.webp" srcset="/images/control-approve-720.webp 720w, /images/control-approve.webp 1200w" sizes="(min-width: 64rem) 34rem, 100vw" width="1200" height="800" alt="" loading="lazy" decoding="async" /></span>
     </div>
@@ -255,19 +250,19 @@ const website = {
         items={[
           {
             title: 'Approval on every write',
-            body: 'Nothing is written to a matter, sent outside the firm, or turned into a time entry until a person approves it. Client-facing communication always waits for an attorney.',
+            body: 'Nothing reaches a matter, a client or an invoice until a person approves it.',
           },
           {
             title: 'Infrastructure you control',
-            body: 'The clerk runs on your firm’s server, VPS or cloud tenant. At the end you hold the keys and we remove our access.',
+            body: 'Your server, VPS or cloud tenant. At the end you hold the keys.',
           },
           {
             title: 'A login per person and an audit trail',
-            body: 'What was read, what was proposed, who approved it, and when. The clerk sees only the mailboxes, matters and folders your firm allows.',
+            body: 'What was read, who approved it, and when.',
           },
           {
             title: 'No training on client data',
-            body: 'Matter data is retrieved for the task at hand. It is not used to train a model.',
+            body: 'Matter data is used for the task at hand, never to train a model.',
           },
         ]}
       />
@@ -291,8 +286,7 @@ const website = {
     <DocketSteps class="mt-14" />
     <div class="section-foot">
       <p class="fine">
-        Fixed price per phase, agreed before the build starts. No per-seat license. No monthly retainer to us. At the end
-        you hold the keys and we remove our access.
+        Fixed price per phase. No per-seat license, no retainer. At the end you hold the keys.
       </p>
       <Button href={routes.howItWorks} variant="link">How an engagement works</Button>
     </div>
@@ -305,7 +299,7 @@ const website = {
 
       eyebrow="Your practice"
       title="Built around how your practice actually bills."
-      lead="An hourly litigation firm loses time in email. A flat-fee closing practice loses it in data entry. A contingency firm loses it chasing records. The first clerk is different for each."
+      lead="Hourly firms lose time in email, flat-fee practices in data entry, contingency firms chasing records. The first clerk is different for each."
     />
     <PracticeTabs class="mt-12" />
     <div class="section-foot">

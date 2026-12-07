@@ -50,7 +50,7 @@ const scenes: Scene[] = [
         { mark: 'Reviewed the revised disclosure' },
         ' for Dr. Lin. Two changes on page 3, ',
         { mark: 'redline attached' },
-        '. The 14th works for the deposition. Retention letter stays as is.',
+        '.',
       ],
     },
     slip: {
@@ -93,7 +93,7 @@ const scenes: Scene[] = [
       kind: 'document',
       when: 'Thu 4:55 pm',
       file: ['Okafor_', { mark: 'interrogatory_responses' }, '_v3.docx'],
-      meta: [{ mark: 'Edited 42 min' }, ' · last saved Thu 4:55 pm'],
+      meta: [{ mark: 'Edited 42 min' }],
     },
     slip: {
       date: '12/03/2026',
@@ -138,7 +138,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
                       <p class="src-row">
                         <span class="k">From</span>
                         <span class="v">
-                          <span class="strong">{s.source.from}</span> <span class="src-to">to {s.source.to}</span>
+                          <span class="strong">{s.source.from}</span>
                         </span>
                         <span class="when">{s.source.when}</span>
                       </p>
@@ -153,10 +153,6 @@ const kinds = ['sent email', 'calendar event', 'document'];
                 )}
                 {s.source.kind === 'calendar' && (
                   <>
-                    <div class="src-head src-bar">
-                      <span class="k">Calendar</span>
-                      <span class="when">{s.source.when}</span>
-                    </div>
                     <div class="cal">
                       <span class="cal-tile">
                         <span class="cal-m">{s.source.month}</span>
@@ -179,10 +175,6 @@ const kinds = ['sent email', 'calendar event', 'document'];
                 )}
                 {s.source.kind === 'document' && (
                   <>
-                    <div class="src-head src-bar">
-                      <span class="k">Document</span>
-                      <span class="when">{s.source.when}</span>
-                    </div>
                     <div class="doc">
                       <span class="doc-type">DOCX</span>
                       <span class="doc-text">
@@ -224,12 +216,8 @@ const kinds = ['sent email', 'calendar event', 'document'];
             </div>
             <div class="slip-body">
               <div class="slip-top">
-                <div class="f">
-                  <span class="k">Matter</span>
-                  <span class="v strong">{s.matter}</span>
-                </div>
+                <span class="v strong">{s.matter}</span>
                 <div class="f f-time">
-                  <span class="k">Time</span>
                   <span class="hrs">
                     <span class="num" data-count={s.slip.hours}>{s.slip.hours}</span>
                     <span class="u">hrs</span>
@@ -237,29 +225,14 @@ const kinds = ['sent email', 'calendar event', 'document'];
                 </div>
               </div>
               <div class="f f-narr">
-                <span class="k">Narrative</span>
                 <span class="v narr" data-type={s.slip.narrative}>
                   <span class="typed">{s.slip.narrative}</span><span class="caret" /><span class="rest" />
                 </span>
               </div>
               <div class="slip-meta">
-                <div class="f">
-                  <span class="k">Date</span>
-                  <span class="v mono">{s.slip.date}</span>
-                </div>
-                <div class="f">
-                  <span class="k">Timekeeper</span>
-                  <span class="v mono">{s.slip.tk}</span>
-                </div>
-                <div class="f">
-                  <span class="k">UTBMS</span>
-                  <span class="chip" data-step="chip">{s.slip.code}</span>
-                </div>
+                <span class="v mono">{s.slip.date} · {s.slip.tk}</span>
+                <span class="chip" data-step="chip">{s.slip.code}</span>
               </div>
-              <p class="slip-src">
-                <span class="k">Source</span>
-                <span class="v">{s.slip.source}</span>
-              </p>
             </div>
             <div class="stamp" data-step="stamp">
               <Seal reveal={false} size={104} rotate={-10} />
@@ -306,7 +279,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
     and posted to Smokeball. Second, an 18-minute call with a claims adjuster on the calendar becomes a 0.3 hour entry.
     Third, 42 minutes of editing interrogatory responses becomes a 0.7 hour entry.
   </p>
-  <figcaption class="hloop-cap">Illustration. Names and matters are invented; the mechanism is the one running in production.</figcaption>
+  <figcaption class="hloop-cap">Illustration, invented names</figcaption>
 </figure>
 
 <script>
@@ -550,13 +523,6 @@ const kinds = ['sent email', 'calendar event', 'document'];
     padding: 0.625rem 0.9375rem 0.5625rem;
     border-bottom: 1px solid var(--color-rule);
   }
-  .src-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    background: var(--color-bone);
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  }
   .src-row {
     display: grid;
     grid-template-columns: 3rem minmax(0, 1fr) auto;
@@ -564,9 +530,6 @@ const kinds = ['sent email', 'calendar event', 'document'];
     column-gap: 0.375rem;
     font-size: 0.84375rem;
     line-height: 1.5;
-  }
-  .src-to {
-    color: var(--color-ink-3);
   }
   .src-subject {
     margin-top: 0.125rem;
@@ -749,7 +712,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
   .slip-body {
     display: grid;
     gap: 0.5rem;
-    padding: 0.625rem 0.9375rem 0;
+    padding: 0.75rem 0.9375rem 0.875rem;
   }
   .f {
     display: grid;
@@ -765,6 +728,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
   .slip-top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
     gap: 1rem;
   }
   .f-time {
@@ -812,9 +776,13 @@ const kinds = ['sent email', 'calendar event', 'document'];
     display: inline-block;
   }
   .slip-meta {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
-    gap: 0.5rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .slip-meta .v {
+    color: var(--color-ink-3);
   }
   .chip {
     justify-self: start;
@@ -829,33 +797,19 @@ const kinds = ['sent email', 'calendar event', 'document'];
     color: var(--color-green-800);
     white-space: nowrap;
   }
-  .slip-src {
-    display: flex;
-    gap: 0.625rem;
-    align-items: baseline;
-    padding: 0.4375rem 0 0.5625rem;
-    border-top: 1px solid var(--color-rule);
-  }
-  .slip-src .v {
-    color: var(--color-ink-2);
-  }
   /* narrow: the stamp straddles the slip's bottom edge, clear of the Source line */
   .stamp {
     position: absolute;
     z-index: 3;
     right: -0.75rem;
-    bottom: -3.25rem;
+    bottom: -4rem;
+    scale: 0.88;
+    transform-origin: right bottom;
   }
   .scene {
-    padding-bottom: 2.75rem;
+    padding-bottom: 3.5rem;
   }
   @container (max-width: 22rem) {
-    .slip-meta {
-      grid-template-columns: auto auto;
-    }
-    .slip-meta > :last-child {
-      grid-column: 1 / -1;
-    }
     .slip-status {
       display: none;
     }
@@ -1008,6 +962,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
     .stamp {
       right: -0.625rem;
       bottom: -0.5rem;
+      scale: 1;
     }
   }
 
@@ -1091,10 +1046,21 @@ const kinds = ['sent email', 'calendar event', 'document'];
       display: none;
     }
   }
+  /* one quiet line in the controls row, left of the pause button */
   .hloop-cap {
-    font-size: var(--text-small);
-    line-height: var(--text-small--line-height);
+    position: absolute;
+    right: 3.5rem;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    font-size: 0.75rem;
     color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  :global(html:not(.js)) .hloop-cap {
+    position: static;
+    height: auto;
     margin-top: 0.5rem;
   }
   /* desk layout: dots, pause and caption sit in the empty corner left of the slip,
@@ -1112,13 +1078,9 @@ const kinds = ['sent email', 'calendar event', 'document'];
       margin-left: 0.5rem;
     }
     .hloop-cap {
-      position: absolute;
+      right: auto;
       left: 0;
-      bottom: 3.5rem;
-      width: 28%;
-      margin: 0;
-      font-size: 0.8125rem;
-      line-height: 1.5;
+      bottom: 2.75rem;
     }
   }
 

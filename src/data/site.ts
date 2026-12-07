@@ -38,7 +38,7 @@ export const standardLines = {
   disclaimerTrademarks:
     'Smokeball, Clio and other product names and logos are trademarks of their respective owners. Clerkify is an independent builder and is not affiliated with or endorsed by them.',
   illustration:
-    'Illustration. Names and matter are invented; the mechanism is the one running in production.',
+    'Illustration, invented names.',
   calculatorHonesty:
     'This is arithmetic on your inputs, not a promise. The real figure comes from a dry run on your own mailbox, the way we ran it at Campbell Huber.',
 } as const;

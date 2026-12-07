@@ -18,13 +18,12 @@ const { marks = false, chip = false, class: className } = Astro.props;
   <p class="ph-bar"><span>Sent</span><span>Tue 7:42 pm</span></p>
   <div class="ph-head">
     <p class="ph-from">J. Marsh</p>
-    <p class="ph-to">to D. Whitfield</p>
     <p class="ph-subject">RE: Hargrove, revised expert disclosure</p>
   </div>
   <p class="ph-body">
     <span class="mk">Reviewed the revised disclosure</span> for Dr. Lin. Two changes on page 3, <span class="mk"
       >redline attached</span
-    >. The 14th works for the deposition. Retention letter stays&nbsp;as&nbsp;is.
+    >.
   </p>
   <p class="ph-att"><span class="ph-att-type">PDF</span> Lin_disclosure_redline.pdf</p>
   <span class:list={['ph-chip', chip && 'chip-on']}>
@@ -67,10 +66,6 @@ const { marks = false, chip = false, class: className } = Astro.props;
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--color-ink);
-  }
-  .ph-to {
-    font-size: 0.8125rem;
-    color: var(--color-ink-3);
   }
   .ph-subject {
     margin-top: 0.375rem;

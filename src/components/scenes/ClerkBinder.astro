@@ -61,7 +61,6 @@ const running = (c: Clerk) => c.runningAt.map((f) => firms[f].shortName).join(',
         return (
           <div slot={c.id} class="binder-panel">
             <div class="binder-text">
-              <p class="binder-index">{c.index}</p>
               <Tag class="binder-name">{c.name}</Tag>
               <p class="binder-job">{c.job}</p>
               <CheckList class="binder-does" items={[...c.does]} />
@@ -78,7 +77,7 @@ const running = (c: Clerk) => c.runningAt.map((f) => firms[f].shortName).join(',
   {
     caption && (
       <p class="sc-caption binder-caption">
-        Illustration. Names and matters are invented; the mechanism is the one running in production.
+        Illustration, invented names.
       </p>
     )
   }
@@ -88,13 +87,6 @@ const running = (c: Clerk) => c.runningAt.map((f) => firms[f].shortName).join(',
   .binder-panel {
     display: grid;
     gap: 1.75rem;
-  }
-  .binder-index {
-    font-family: var(--font-mono);
-    font-size: var(--text-data);
-    font-weight: 500;
-    line-height: 1;
-    color: var(--color-green-700);
   }
   .binder-name {
     margin-top: 0.875rem;

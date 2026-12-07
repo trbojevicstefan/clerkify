@@ -15,7 +15,7 @@ interface Props {
   class?: string;
 }
 
-const { live = false, approved = false, more = true, class: className } = Astro.props;
+const { live = false, approved = false, more = false, class: className } = Astro.props;
 const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redline to page 3.';
 ---
 
@@ -27,12 +27,8 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
     </div>
     <div class="sl-body">
       <div class="sl-top">
-        <div class="f">
-          <span class="k">Matter</span>
-          <span class="v strong">Hargrove v. Mercy Regional</span>
-        </div>
+        <span class="v strong">Hargrove v. Mercy Regional</span>
         <div class="f f-time">
-          <span class="k">Time</span>
           <span class="hrs">
             <span class="num" data-reveal={live ? 'count' : undefined} data-at={live ? '4' : undefined} data-reveal-delay={live ? '2200' : undefined}>0.4</span>
             <span class="u">hrs</span>
@@ -40,26 +36,14 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
         </div>
       </div>
       <div class="f f-narr">
-        <span class="k">Narrative</span>
         <span class="v narr" data-reveal={live ? 'type' : undefined} data-at={live ? '4' : undefined} data-reveal-delay={live ? '250' : undefined}
           >{narrative}</span
         >
       </div>
       <div class="sl-meta">
-        <div class="f">
-          <span class="k">Date</span>
-          <span class="v mono">10/13/2026</span>
-        </div>
-        <div class="f">
-          <span class="k">Timekeeper</span>
-          <span class="v mono">JM</span>
-        </div>
-        <div class="f">
-          <span class="k">UTBMS</span>
-          <span class="chip">L340 · A104</span>
-        </div>
+        <span class="v mono">10/13/2026 · JM</span>
+        <span class="chip">L340 · A104</span>
       </div>
-      <p class="sl-src"><span class="k">Source</span><span class="v">Sent email, Tue 7:42 pm</span></p>
     </div>
     <div class="sl-actions">
       <span class="btn btn-approve">Approve</span>
@@ -134,14 +118,7 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
   .sl-body {
     display: grid;
     gap: 0.6875rem;
-    padding: 0.8125rem 1rem 0;
-  }
-  .k {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-ink-3);
+    padding: 0.8125rem 1rem 0.875rem;
   }
   .f {
     display: grid;
@@ -164,6 +141,7 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
   .sl-top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
     gap: 1rem;
   }
   .f-time {
@@ -195,9 +173,13 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
     line-height: 1.5;
   }
   .sl-meta {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
-    gap: 0.5rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .sl-meta .v {
+    color: var(--color-ink-3);
   }
   .chip {
     justify-self: start;
@@ -211,16 +193,6 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
     line-height: 1.6;
     color: var(--color-green-800);
     white-space: nowrap;
-  }
-  .sl-src {
-    display: flex;
-    gap: 0.625rem;
-    align-items: baseline;
-    padding: 0.5625rem 0;
-    border-top: 1px solid var(--color-rule);
-  }
-  .sl-src .v {
-    color: var(--color-ink-2);
   }
   .sl-actions {
     display: flex;
@@ -286,7 +258,7 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
   .sl-stamp {
     position: absolute;
     right: 1.25rem;
-    bottom: 3.25rem;
+    bottom: 3.5rem;
     visibility: hidden;
   }
   .is-approved .sl-stamp,
@@ -313,12 +285,6 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
     margin-inline: 0.125rem;
   }
   @container (max-width: 23rem) {
-    .sl-meta {
-      grid-template-columns: auto auto;
-    }
-    .sl-meta > :last-child {
-      grid-column: 1 / -1;
-    }
     .sl-status {
       display: none;
     }

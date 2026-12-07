@@ -112,7 +112,7 @@ export const civilLitigation: PracticePage = {
         code: 'L130 · A108',
       },
     ],
-    caption: 'Illustration. Names and matters are invented; the mechanism is the one running in production.',
+    caption: 'Illustration, invented names.',
   },
   redline: {
     heading: 'The litigation week, minus the typing.',

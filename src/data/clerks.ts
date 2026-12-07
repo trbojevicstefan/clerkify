@@ -28,9 +28,9 @@ export const clerks: Clerk[] = [
     anchor: 'time-clerk',
     job: 'Finds the billable work in sent email, calendar and documents that never reached a timesheet.',
     does: [
-      'Picks the matter, writes the narrative in the timekeeper’s own style, sets the tenths.',
-      'Adds the activity or task code the firm uses, UTBMS where clients require it.',
-      'The timekeeper approves, edits or drops. Approved entries post to Smokeball or Clio.',
+      'Picks the matter, writes the narrative, sets the tenths.',
+      'Adds the firm’s task codes, UTBMS where required.',
+      'Approved entries post to Smokeball or Clio.',
     ],
     summary:
       'Finds the billable work in sent email, calendar and documents that never reached a timesheet. Picks the matter, writes the narrative in the timekeeper’s own style, sets the tenths, adds the activity or task code the firm uses (UTBMS where clients require it). The timekeeper approves, edits or drops. Approved entries post to Smokeball or Clio.',
@@ -58,8 +58,8 @@ export const clerks: Clerk[] = [
     anchor: 'intake-clerk',
     job: 'Turns a new engagement into an open matter.',
     does: [
-      'Reads the email or contract and extracts parties, dates and amounts.',
-      'Opens the matter in the practice management system and fills the fields.',
+      'Pulls parties, dates and amounts from the email or contract.',
+      'Opens and fills the matter in your practice software.',
       'Stages the first letter for approval.',
     ],
     summary:
@@ -73,9 +73,9 @@ export const clerks: Clerk[] = [
     anchor: 'docket-clerk',
     job: 'Watches email and notices for hearing dates and deadlines.',
     does: [
-      'Puts each date on the matter and the calendar for confirmation.',
-      'Sends reminders across the whole book of matters.',
-      'Stages dates for a person to confirm. It does not compute deadlines under court rules on its own.',
+      'Puts each date on the matter and the calendar.',
+      'Sends reminders across every matter.',
+      'A person confirms every date.',
     ],
     summary:
       'Watches email and notices for hearing dates and deadlines, puts them on the matter and the calendar for confirmation, and sends reminders across the whole book of matters. It stages dates for a person to confirm; it does not compute deadlines under court rules on its own.',
@@ -88,9 +88,9 @@ export const clerks: Clerk[] = [
     anchor: 'billing-clerk',
     job: 'Handles the invoices on the way in and on the way out.',
     does: [
-      'Reads vendor and expert invoices, matches them to the matter, stamps the file number and files them.',
-      'Builds the invoice from approved time and sends it with the attorney’s note.',
-      'Reports weekly on time still unreviewed.',
+      'Matches vendor invoices to the matter and files them.',
+      'Builds the invoice from approved time.',
+      'Reports weekly on unreviewed time.',
     ],
     summary:
       'On the way in: reads vendor and expert invoices, matches them to the matter, stamps the file number and files them, with an exception queue. On the way out: builds the invoice in the practice management system from approved time and sends it with the attorney’s note; reports weekly on time still unreviewed.',
@@ -103,9 +103,9 @@ export const clerks: Clerk[] = [
     anchor: 'records-clerk',
     job: 'Handles the records work that has no API.',
     does: [
-      'Summarizes medical records already in the matter.',
-      'Runs county land record and title searches on the portal, the way a person runs them.',
-      'Puts the results in the matter for review.',
+      'Summarizes medical records in the matter.',
+      'Runs county title searches on the portal.',
+      'Puts results in the matter for review.',
     ],
     summary:
       'Handles the records work with no API: medical record summaries from records already in the matter, county land record and title searches run on the portal the way a person runs them. Results land in the matter for review.',
