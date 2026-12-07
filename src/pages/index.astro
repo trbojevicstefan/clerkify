@@ -54,6 +54,30 @@ const website = {
 <Base title={title} description={description} jsonLd={[website]}>
   <!-- Hero (paper) -->
   <section class="hero section-paper" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <img
+        class="hero-bg-a"
+        src="/images/hero-columns-a.webp"
+        srcset="/images/hero-columns-a-960.webp 960w, /images/hero-columns-a.webp 1672w"
+        sizes="100vw"
+        width="1672"
+        height="941"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      />
+      <img
+        class="hero-bg-b"
+        src="/images/hero-columns-b.webp"
+        srcset="/images/hero-columns-b-960.webp 960w, /images/hero-columns-b.webp 1672w"
+        sizes="100vw"
+        width="1672"
+        height="941"
+        alt=""
+        fetchpriority="low"
+        decoding="async"
+      />
+    </div>
     <div class="wrap">
       <div class="hero-grid">
         <div class="hero-copy">
@@ -307,6 +331,88 @@ const website = {
     /* a stamp waiting to thump is scaled up (1.35) and may reach past the screen edge:
        never let that make the page scroll sideways */
     overflow-x: clip;
+    position: relative;
+    isolation: isolate;
+  }
+  /* Hero background: two column photographs on the right, their white multiplied into the
+     cream, crossfading slowly; the bottom fades into the page */
+  .hero-bg {
+    --hero-bg-op: 0.2;
+    --hero-bg-mask: linear-gradient(to bottom, #000 25%, transparent 70%);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    -webkit-mask-image: var(--hero-bg-mask);
+    mask-image: var(--hero-bg-mask);
+  }
+  .hero-bg img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right top;
+    mix-blend-mode: multiply;
+    opacity: var(--hero-bg-op);
+    transform-origin: right center;
+  }
+  .hero-bg .hero-bg-b {
+    opacity: 0;
+  }
+  @media (min-width: 64rem) {
+    .hero-bg {
+      --hero-bg-op: 0.85;
+      --hero-bg-mask: linear-gradient(to bottom, #000 62%, transparent);
+    }
+    .hero-bg img {
+      object-position: right center;
+    }
+    /* the scene sits on a sheet of frosted paper over the columns */
+    .hero-figure {
+      padding: 1.5rem 1.5rem 1.25rem;
+      border-radius: 1.25rem;
+      background: rgb(255 253 248 / 0.64);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgb(196 150 62 / 0.28);
+      box-shadow:
+        0 1px 0 rgb(255 255 255 / 0.7) inset,
+        0 30px 60px -30px rgb(23 33 28 / 0.25);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-bg img {
+      animation: hero-drift 24s ease-in-out infinite alternate;
+    }
+    .hero-bg .hero-bg-b {
+      animation:
+        hero-drift 24s ease-in-out infinite alternate,
+        hero-swap 24s ease-in-out infinite;
+    }
+  }
+  @keyframes hero-drift {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.045);
+    }
+  }
+  /* b fades in over a, holds, fades out */
+  @keyframes hero-swap {
+    0%,
+    38% {
+      opacity: 0;
+    }
+    50%,
+    88% {
+      opacity: var(--hero-bg-op);
+    }
+    100% {
+      opacity: 0;
+    }
   }
   .hero-title {
     margin-top: 1rem;
