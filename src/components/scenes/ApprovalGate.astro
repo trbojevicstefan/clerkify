@@ -42,8 +42,12 @@ const rows = [
   { kind: 'Draft letter', text: 'Key dates letter to the client', mono: false, to: 'Client' },
   { kind: 'Time entry', text: '0.4 · Review revised expert disclosure', mono: false, to: 'Invoice' },
 ];
-const beat = 800;
-const at = (i: number, offset: number) => 250 + i * beat + offset;
+const beat = 1000;
+const at = (i: number, offset: number) => 350 + i * beat + offset;
+// within a beat: the item leaves its card, reaches the gate, is stamped, goes on, lands
+const T = { stamp: 560, out: 780, land: 1380 };
+const landAt = (to: string) => rows.map((r, i) => (r.to === to ? at(i, T.land) : -1)).filter((d) => d >= 0);
+const landStyle = (to: string) => landAt(to).map((d, k) => `--l${k + 1}: ${d}ms`).join('; ');
 const rejectAt = at(rows.length, 0);
 const stamps = [-3, 2, -2, 3];
 // An earlier stamp is interim: it fades as the next one thumps (0.86 of its hold).
@@ -59,7 +63,7 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
 ---
 
 <figure class:list={['ag', className]}>
-  <div class="ag-diagram" aria-hidden="true" data-reveal-group>
+  <div class="ag-diagram" aria-hidden="true" data-reveal-group style={`--beat: ${beat}ms`}>
     <p class="ag-legend">The clerk proposes · An attorney approves · It lands</p>
     <p class="ag-h ag-h-in">The clerk proposes</p>
     <p class="ag-h ag-h-gate">
@@ -73,7 +77,7 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
         const last = i === rows.length - 1;
         return (
           <div class="ag-row" style={`--r: ${i + 2}`}>
-            <div class="ag-card">
+            <div class="ag-card" data-reveal data-reveal-delay={String(i * 90)}>
               <p class="sc-label">{r.kind}</p>
               <p class:list={['ag-text', r.mono && 'ag-mono']}>
                 {/* a file name breaks after an underscore, not mid-word */}
@@ -81,24 +85,26 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
               </p>
             </div>
             <span class="ag-line ag-in" data-reveal="wipe" data-reveal-delay={String(at(i, 0))} />
+            <span class="ag-run ag-run-in" style={`--d: ${at(i, 0)}ms`}><span class="ag-dot" /></span>
             <span class="ag-gate">
               <span class="ag-mark">
                 <span
                   class:list={['ag-tick', last && 'ag-tick-last']}
                   data-reveal="pop"
-                  data-reveal-delay={String(at(i, 480))}
+                  data-reveal-delay={String(at(i, T.stamp + 40))}
                 />
                 {last ? (
-                  <Stamp text="Approved" size="sm" rotate={stamps[i]} delay={at(i, 430)} />
+                  <Stamp text="Approved" size="sm" rotate={stamps[i]} delay={at(i, T.stamp)} />
                 ) : (
-                  <span class="ag-interim" data-reveal="interim" data-reveal-delay={String(at(i, 430))} style={`--hold: ${hold}ms`}>
-                    <Stamp text="Approved" size="sm" rotate={stamps[i]} delay={at(i, 430)} />
+                  <span class="ag-interim" data-reveal="interim" data-reveal-delay={String(at(i, T.stamp))} style={`--hold: ${hold}ms`}>
+                    <Stamp text="Approved" size="sm" rotate={stamps[i]} delay={at(i, T.stamp)} />
                   </span>
                 )}
               </span>
             </span>
-            <span class="ag-line ag-out" data-reveal="wipe" data-reveal-delay={String(at(i, 620))} />
-            <span class="ag-to" data-reveal data-reveal-delay={String(at(i, 900))}>
+            <span class="ag-line ag-out" data-reveal="wipe" data-reveal-delay={String(at(i, T.out))} />
+            <span class="ag-run ag-run-out" style={`--d: ${at(i, T.out)}ms`}><span class="ag-dot ag-dot-ok" /></span>
+            <span class="ag-to" data-reveal data-reveal-delay={String(at(i, T.land - 200))}>
               {r.to}
             </span>
           </div>
@@ -106,26 +112,27 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
       })
     }
 
-    <div class="ag-dest ag-dest-matter">
+    <div class="ag-dest ag-dest-matter ag-dest-2" style={landStyle('Matter')}>
       <p class="ag-dest-name">Matter</p>
       <p class="ag-logos">
         {logos.map((l) => (l.logo ? <img src={l.logo.src} width={l.logo.width} height={l.logo.height} alt="" /> : <span>{l.name}</span>))}
       </p>
     </div>
-    <div class="ag-dest ag-dest-client"><p class="ag-dest-name">Client</p></div>
-    <div class="ag-dest ag-dest-invoice"><p class="ag-dest-name">Invoice</p></div>
+    <div class="ag-dest ag-dest-client" style={landStyle('Client')}><p class="ag-dest-name">Client</p></div>
+    <div class="ag-dest ag-dest-invoice" style={landStyle('Invoice')}><p class="ag-dest-name">Invoice</p></div>
 
     <span class="ag-reject-box"></span>
     <div class="ag-row ag-reject" style="--r: 7">
-      <div class="ag-card">
+      <div class="ag-card" data-reveal data-reveal-delay={String(rows.length * 90)} style={`--shake: ${rejectAt + 620}ms`}>
         <p class="sc-label">Draft email</p>
         <p class="ag-text">Reply to opposing counsel</p>
       </div>
       <span class="ag-line ag-in ag-line-red" data-reveal="wipe" data-reveal-delay={String(rejectAt)} />
+      <span class="ag-run ag-run-in ag-run-red" style={`--d: ${rejectAt}ms`}><span class="ag-dot ag-dot-red" /></span>
       <span class="ag-gate">
-        <span class="ag-stop" data-reveal="pop" data-reveal-delay={String(rejectAt + 430)}></span>
+        <span class="ag-stop" data-reveal="pop" data-reveal-delay={String(rejectAt + 520)}></span>
       </span>
-      <span class="ag-held" data-reveal data-reveal-delay={String(rejectAt + 600)}>Not approved · nothing moves</span>
+      <span class="ag-held" data-reveal data-reveal-delay={String(rejectAt + 900)}>Not approved · nothing moves</span>
     </div>
   </div>
 
@@ -276,6 +283,128 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     border-top: 1.5px solid currentColor;
     border-right: 1.5px solid currentColor;
     rotate: 45deg;
+  }
+  /* the item itself: a dot that rides each line, a ring where it lands */
+  .ag-run {
+    display: none;
+    position: relative;
+    height: 0.75rem;
+    container-type: inline-size;
+    pointer-events: none;
+  }
+  .ag-dot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-top: -0.3125rem;
+    border-radius: 50%;
+    background: var(--color-gold-500);
+    box-shadow: 0 0 0 3px rgb(196 150 62 / 0.22);
+    opacity: 0;
+  }
+  .ag-dot-ok {
+    background: var(--color-green-600);
+    box-shadow: 0 0 0 3px rgb(31 107 79 / 0.2);
+  }
+  .ag-dot-red {
+    background: var(--color-redline-600);
+    box-shadow: 0 0 0 3px rgb(180 40 30 / 0.18);
+  }
+  .ag-dest {
+    position: relative;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .ag-diagram:global(.is-in) .ag-dot {
+      animation: ag-ride 640ms var(--ease-in-out) var(--d, 0ms) both;
+    }
+    :global(html.js) .ag-diagram:global(.is-in) .ag-dot-red {
+      animation: ag-ride-back 1100ms var(--ease-in-out) var(--d, 0ms) both;
+    }
+    :global(html.js) .ag-diagram:global(.is-in) .ag-dest {
+      animation: ag-land 760ms var(--ease-out) var(--l1, 0ms);
+    }
+    :global(html.js) .ag-diagram:global(.is-in) .ag-dest-2 {
+      animation:
+        ag-land 760ms var(--ease-out) var(--l1, 0ms),
+        ag-land-b 760ms var(--ease-out) var(--l2, 0ms);
+    }
+    :global(html.js) .ag-diagram:global(.is-in) .ag-reject .ag-card {
+      animation: ag-shake 420ms var(--ease-out) var(--shake, 0ms) both;
+    }
+  }
+  @keyframes ag-ride {
+    0% {
+      translate: 0 0;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      translate: calc(100cqw - 0.625rem) 0;
+      opacity: 0;
+    }
+  }
+  /* not approved: it reaches the gate, is turned back and comes home */
+  @keyframes ag-ride-back {
+    0% {
+      translate: 0 0;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    48% {
+      translate: calc(100cqw - 0.625rem) 0;
+    }
+    56% {
+      translate: calc(100cqw - 1.125rem) 0;
+    }
+    92% {
+      opacity: 1;
+    }
+    100% {
+      translate: 0 0;
+      opacity: 0;
+    }
+  }
+  @keyframes ag-land {
+    0% {
+      box-shadow: 0 0 0 0 rgb(31 107 79 / 0.5);
+      border-color: var(--color-green-600);
+    }
+    100% {
+      box-shadow: 0 0 0 10px rgb(31 107 79 / 0);
+    }
+  }
+  @keyframes ag-land-b {
+    0% {
+      box-shadow: 0 0 0 0 rgb(31 107 79 / 0.5);
+      border-color: var(--color-green-600);
+    }
+    100% {
+      box-shadow: 0 0 0 10px rgb(31 107 79 / 0);
+    }
+  }
+  @keyframes ag-shake {
+    0%,
+    100% {
+      transform: none;
+    }
+    25% {
+      transform: translateX(-3px);
+    }
+    55% {
+      transform: translateX(2px);
+    }
+    80% {
+      transform: translateX(-1px);
+    }
   }
   .ag-line-red {
     color: var(--color-redline-600);
@@ -447,6 +576,18 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
       align-self: center;
       margin-right: 0.5rem;
     }
+    .ag-run {
+      display: block;
+      align-self: center;
+    }
+    .ag-run-in {
+      grid-column: 2;
+      margin-left: 0.25rem;
+    }
+    .ag-run-out {
+      grid-column: 4;
+      margin-right: 0.25rem;
+    }
     .ag-to {
       display: none;
     }
@@ -519,10 +660,10 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
       padding-left: 0.75rem;
     }
   }
-  /* with motion, an earlier item's tick appears as the next item is stamped (800 ms = beat) */
+  /* with motion, an earlier item's tick appears as the next item is stamped (one beat later) */
   @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
     :global(html.js) .ag-tick {
-      transition-delay: calc(var(--d, 0ms) + 800ms);
+      transition-delay: calc(var(--d, 0ms) + var(--beat, 1000ms));
     }
   }
 

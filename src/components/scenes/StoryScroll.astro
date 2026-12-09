@@ -369,9 +369,9 @@ const steps = [
   .ly {
     position: absolute;
     transition:
-      opacity 480ms var(--ease-soft),
-      translate 680ms var(--ease-soft),
-      scale 680ms var(--ease-soft);
+      opacity 520ms var(--ease-out),
+      translate 860ms var(--ease-out),
+      scale 860ms var(--ease-out);
   }
 
   /* fast scrolling: layers move quickly to where they belong */
@@ -382,7 +382,7 @@ const steps = [
 
   /* the phone's status line at 1 and 2: nothing was logged */
   .ly-status {
-    top: 27.25rem;
+    top: 28.25rem;
     left: 50%;
     translate: -50% 0;
     display: flex;
@@ -468,6 +468,7 @@ const steps = [
   /* at 1 and 2 the phone is the whole picture: a little larger */
   [data-step='1'] .ly-phone,
   [data-step='2'] .ly-phone {
+    translate: -50% 3rem;
     scale: 1.08;
   }
   .at-3 .ly-phone {
@@ -506,10 +507,19 @@ const steps = [
     opacity: 1;
     translate: -50% -4.625rem;
   }
+  /* at 6 the approved slip folds down into its row in Smokeball: it flattens onto the
+     row's place while the panel comes up around it */
+  .ly-slip {
+    transform-origin: 50% 0;
+  }
   .at-6 .ly-slip {
     opacity: 0;
-    translate: -50% -3.5rem;
-    scale: 0.82;
+    translate: -50% 0.25rem;
+    scale: 1.18 0.26;
+    transition:
+      opacity 300ms var(--ease-out) 260ms,
+      translate 560ms var(--ease-in-out),
+      scale 560ms var(--ease-in-out);
   }
 
   /* the queue frame around the slip at 5 */
@@ -535,16 +545,17 @@ const steps = [
 
   /* Smokeball at 6 */
   .ly-panel {
-    top: 1.5rem;
+    top: 4.25rem;
     left: 1.5rem;
     right: 1.5rem;
     opacity: 0;
     translate: 0 2rem;
-    z-index: 4;
+    z-index: 2;
   }
   [data-step='6'] .ly-panel {
     opacity: 1;
     translate: 0 0;
+    transition-delay: 120ms;
   }
   .at-7 .ly-panel {
     opacity: 0;
@@ -559,7 +570,7 @@ const steps = [
 
   /* the invoice at 7 */
   .ly-invoice {
-    top: 2.5rem;
+    top: 5.5rem;
     left: 2.5rem;
     right: 2.5rem;
     opacity: 0;

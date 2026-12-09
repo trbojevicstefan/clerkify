@@ -23,20 +23,23 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
   <div class:list={['sl', approved && 'is-approved']}>
     <div class="sl-head">
       <span class="sl-kind">Proposed time entry</span>
-      <span class="sl-status"><span class="sl-dot"></span>For approval</span>
+      <span class="sl-st">
+        <span class="sl-status sl-status-wait"><span class="sl-dot"></span>For approval</span>
+        <span class="sl-status sl-status-ok"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>Approved</span>
+      </span>
     </div>
     <div class="sl-body">
       <div class="sl-top">
         <span class="v strong">Hargrove v. Mercy Regional</span>
         <div class="f f-time">
           <span class="hrs">
-            <span class="num" data-reveal={live ? 'count' : undefined} data-at={live ? '4' : undefined} data-reveal-delay={live ? '2200' : undefined}>0.4</span>
+            <span class="num" data-reveal={live ? 'count' : undefined} data-at={live ? '4' : undefined} data-reveal-delay={live ? '2950' : undefined}>0.4</span>
             <span class="u">hrs</span>
           </span>
         </div>
       </div>
       <div class="f f-narr">
-        <span class="v narr" data-reveal={live ? 'type' : undefined} data-at={live ? '4' : undefined} data-reveal-delay={live ? '250' : undefined}
+        <span class="v narr" data-reveal={live ? 'type' : undefined} data-at={live ? '4' : undefined} data-reveal-delay={live ? '1350' : undefined} data-type-speed={live ? '20' : undefined}
           >{narrative}</span
         >
       </div>
@@ -49,13 +52,20 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
       <span class="btn btn-approve">Approve</span>
       <span class="btn btn-edit">Edit</span>
       <span class="btn btn-skip">Skip</span>
-      <span class="sl-log" data-reveal={live ? 'fade' : undefined} data-at={live ? '5' : undefined} data-reveal-delay={live ? '700' : undefined}
+      <span class="sl-log" data-reveal={live ? 'fade' : undefined} data-at={live ? '5' : undefined} data-reveal-delay={live ? '1500' : undefined}
         >approved by JM · Wed 8:15 am</span
       >
     </div>
     <div class="sl-stamp" data-at={live ? '5' : undefined}>
-      <Stamp text="Approved" rotate={-4} size="md" reveal={live} delay={live ? 420 : undefined} />
+      <Stamp text="Approved" rotate={-4} size="md" reveal={live} delay={live ? 1180 : undefined} />
     </div>
+    {
+      live && (
+        <span class="sl-cur">
+          <svg viewBox="0 0 20 22" width="20" height="22"><path d="M3 2.2v15.2l4.2-3.7 2.9 6.3 2.7-1.2-2.9-6.2 5.6-.3z" /></svg>
+        </span>
+      )
+    }
   </div>
   {
     more && (
@@ -107,6 +117,33 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
+  }
+  /* For approval until the attorney presses Approve, then Approved */
+  .sl-st {
+    display: inline-grid;
+    justify-items: end;
+  }
+  .sl-st > * {
+    grid-area: 1 / 1;
+  }
+  .sl-status-ok {
+    opacity: 0;
+    color: var(--color-green-800);
+    border-color: color-mix(in srgb, var(--color-green-600) 40%, transparent);
+    background: var(--color-green-50);
+  }
+  .is-approved .sl-status-ok,
+  :global(.at-5) .sl-status-ok {
+    opacity: 1;
+    transition: opacity 160ms linear 1080ms;
+  }
+  .is-approved .sl-status-wait,
+  :global(.at-5) .sl-status-wait {
+    opacity: 0;
+    transition: opacity 160ms linear 1080ms;
+  }
+  .is-approved .sl-status {
+    transition: none;
   }
   .sl-dot {
     width: 6px;
@@ -226,7 +263,67 @@ const narrative = 'Review revised expert disclosure for Dr. Lin and prepare redl
   /* step 5: the Approve button is pressed */
   @media (prefers-reduced-motion: no-preference) {
     :global(.at-5) .btn-approve {
-      animation: sl-press 520ms var(--ease-soft) 120ms both;
+      animation: sl-press 520ms var(--ease-soft) 1000ms both;
+    }
+    /* the tenths stay out of sight until the narrative is written */
+    :global(html.js) .num[data-reveal='count']:not(:global(.is-in)) {
+      opacity: 0;
+    }
+    :global(html.js) .num[data-reveal='count']:global(.is-in) {
+      animation: sl-num 420ms var(--ease-pop) var(--d, 0ms) both;
+    }
+    /* step 5: the attorney's pointer comes to Approve and presses it */
+    :global(.at-5) .sl-cur {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity 260ms var(--ease-out) 250ms,
+        translate 760ms var(--ease-in-out) 250ms;
+    }
+    :global(.at-5) .sl-cur svg {
+      animation: sl-click 260ms var(--ease-out) 1000ms both;
+    }
+    :global(.at-6) .sl-cur {
+      opacity: 0;
+      transition: opacity 200ms linear;
+    }
+    :global(.st-fast) .sl-cur {
+      opacity: 0 !important;
+    }
+  }
+  .sl-cur {
+    position: absolute;
+    z-index: 4;
+    left: 3.75rem;
+    bottom: 0.25rem;
+    opacity: 0;
+    translate: 9rem 6rem;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgb(15 20 25 / 0.35));
+  }
+  .sl-cur svg {
+    display: block;
+    transform-origin: 20% 10%;
+  }
+  .sl-cur path {
+    fill: var(--color-ink);
+    stroke: var(--color-paper);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  @keyframes sl-click {
+    40% {
+      scale: 0.8;
+    }
+  }
+  @keyframes sl-num {
+    from {
+      opacity: 0;
+      scale: 0.7;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
     }
   }
   @keyframes sl-press {

@@ -35,7 +35,11 @@ const rows = [
   { value: '94', lead: 'time entries proposed.', rest: '', pct: (94 / 329) * 100, tone: 'entries' },
   { value: '29', lead: 'flagged for an attorney.', rest: '', pct: (29 / 329) * 100, tone: 'flagged' },
 ];
-const step = 220;
+// One row at a time: each bar is cut out of the one before it (its faint shadow stays
+// on the track), so the funnel is read as it narrows.
+const step = 560;
+const prev = (i: number) => (i > 0 ? rows[i - 1]!.pct : 0);
+const after = rows.length * step;
 ---
 
 <div class:list={['drf-wrap', className]}>
@@ -43,10 +47,10 @@ const step = 220;
     note && (
       <>
         <span class="drf-note drf-note-side">
-          <MarginNote text={note} arrow="left" rotate={-2} delay={1900} />
+          <MarginNote text={note} arrow="left" rotate={-2} delay={after + 900} />
         </span>
         <span class="drf-note drf-note-top">
-          <MarginNote text={note} arrow="down" flip rotate={-2} delay={1900} />
+          <MarginNote text={note} arrow="down" flip rotate={-2} delay={after + 900} />
         </span>
       </>
     )
@@ -59,15 +63,18 @@ const step = 220;
       {
         rows.map((r, i) => (
           <li class:list={['drf-row', `drf-${r.tone}`]}>
-            <span class="drf-fig" data-reveal="count" data-reveal-delay={String(i * step)}>
+            <span class="drf-fig" data-reveal="count" data-reveal-delay={String(i * step)} data-count-duration="700">
               {r.value}
             </span>
             <div class="drf-main">
-              <p class="drf-text">
+              <p class="drf-text" data-reveal data-reveal-delay={String(i * step)}>
                 <span class="drf-lead">{r.lead}</span>
                 {r.rest && <span class="drf-rest"> {r.rest}</span>}
               </p>
               <span class="drf-track" aria-hidden="true">
+                {i > 0 && (
+                  <span class="drf-shadow" style={`--w: ${prev(i).toFixed(1)}%`} data-reveal data-reveal-delay={String(i * step)} />
+                )}
                 <span
                   class="drf-bar"
                   style={`--w: ${r.pct.toFixed(1)}%`}
@@ -82,13 +89,13 @@ const step = 220;
     </ol>
 
     <div class="drf-total">
-      <span class="drf-rule" aria-hidden="true" data-reveal="wipe" data-reveal-delay="1000"></span>
+      <span class="drf-rule" aria-hidden="true" data-reveal="wipe" data-reveal-delay={String(after + 150)}></span>
       <div class="drf-result">
         <p class="drf-hours">
-          <span class="drf-hours-fig" data-reveal="count" data-reveal-delay="1150">26.5</span>
-          <span class="drf-hours-text">hours of billable time nobody had recorded.</span>
+          <span class="drf-hours-fig" data-reveal="count" data-reveal-delay={String(after + 450)} data-count-duration="1100">26.5</span>
+          <span class="drf-hours-text" data-reveal data-reveal-delay={String(after + 700)}>hours of billable time nobody had recorded.</span>
         </p>
-        <div class="drf-money" data-reveal data-reveal-delay="1550">
+        <div class="drf-money" data-reveal data-reveal-delay={String(after + 1300)}>
           <p>At the average US lawyer rate of $362 an hour, that is $9,593.</p>
           <p class="drf-foot">Average rate: Clio, October 2026. Not the firm’s own rate.</p>
         </div>
@@ -181,6 +188,60 @@ const step = 220;
     inset: 50% 0 auto;
     height: 1px;
     background: var(--color-rule);
+  }
+  /* what the row above had: the part this bar was cut from */
+  .drf-shadow {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    border-radius: 2px;
+    background: repeating-linear-gradient(-55deg, transparent 0 4px, rgb(15 61 44 / 0.07) 4px 5px);
+    box-shadow: inset 0 0 0 1px rgb(15 61 44 / 0.08);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .drf-shadow[data-reveal] {
+      translate: none;
+    }
+    /* a figure stays out of sight until its own count starts */
+    :global(html.js) .drf:not(:global(.is-in)) :is(.drf-fig, .drf-hours-fig) {
+      opacity: 0;
+    }
+    :global(html.js) .drf:global(.is-in) :is(.drf-fig, .drf-hours-fig) {
+      animation: drf-appear 320ms var(--ease-out) var(--d, 0ms) both;
+    }
+    /* the bar's leading edge glints once as it stops */
+    :global(html.js) .drf-bar:global(.is-in)::after {
+      animation: drf-glint 900ms var(--ease-out) calc(var(--d, 0ms) + 520ms) both;
+    }
+  }
+  .drf-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent 60%, rgb(255 255 255 / 0.55));
+    opacity: 0;
+  }
+  @keyframes drf-appear {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+    }
+  }
+  @keyframes drf-glint {
+    0% {
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
   }
   .drf-bar {
     position: relative;

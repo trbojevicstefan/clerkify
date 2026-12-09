@@ -4,6 +4,9 @@
  * Outlook (icon and name) → Your clerk (the Clerkify mark) → Smokeball and Clio
  * (their real logos, as <img>), with two connector lines that draw in; under it
  * one mono line: READS WHAT YOU ALLOW · WRITES ONLY WHAT YOU APPROVE.
+ * Once the lines are drawn the flow plays twice: an envelope travels from Outlook
+ * to the clerk, the clerk takes it in, and an approved entry travels on to the
+ * practice management system. It plays again when the diagram comes back into view.
  * In a row from 704 px of available width, stacked with vertical lines below.
  *
  *   <StackFlow class="mt-12" />
@@ -33,7 +36,7 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
 ---
 
 <figure class:list={['sf', className]}>
-  <div class="sf-diagram" aria-hidden="true" data-reveal-group>
+  <div class="sf-diagram" aria-hidden="true" data-reveal-group data-scene-replay>
     <div class="sf-node">
       {outlookIcon && <img src={outlookIcon.src} width={outlookIcon.width} height={outlookIcon.height} alt="" />}
       <span class="sf-name">{outlook.label ?? outlook.name}</span>
@@ -42,6 +45,11 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
     <span class="sf-link" aria-hidden="true">
       <span class="sf-line sf-line-h" data-reveal="wipe" data-reveal-delay="150"></span>
       <span class="sf-line sf-line-v" data-reveal="wipe-y" data-reveal-delay="150"></span>
+      <span class="sf-run">
+        <span class="sf-token sf-token-mail">
+          <svg viewBox="0 0 16 16" width="12" height="12"><path d="M2 4.5h12v7H2zM2.5 5l5.5 4 5.5-4" /></svg>
+        </span>
+      </span>
     </span>
 
     <div class="sf-node sf-clerk">
@@ -52,6 +60,11 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
     <span class="sf-link" aria-hidden="true">
       <span class="sf-line sf-line-h" data-reveal="wipe" data-reveal-delay="650"></span>
       <span class="sf-line sf-line-v" data-reveal="wipe-y" data-reveal-delay="650"></span>
+      <span class="sf-run">
+        <span class="sf-token sf-token-entry">
+          <svg viewBox="0 0 16 16" width="12" height="12"><path d="m3.5 8.5 3 3 6-7" /></svg>
+        </span>
+      </span>
     </span>
 
     <div class="sf-node sf-pms">
@@ -71,6 +84,10 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
     {caption}
   </figcaption>
 </figure>
+
+<script>
+  import '../../scripts/scenes';
+</script>
 
 <style>
   .sf {
@@ -122,10 +139,159 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
 
   /* connectors: a line with an arrowhead, horizontal in a row, vertical in a stack */
   .sf-link {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--color-ink-3);
+  }
+
+  /* the flow: a token rides each connector, and the node it reaches answers with a ring */
+  .sf-run {
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    pointer-events: none;
+    --hop: 0 1.375rem;
+  }
+  .sf-token {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-left: -0.6875rem;
+    border-radius: 50%;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-gold-500);
+    box-shadow: 0 4px 10px -4px rgb(60 45 10 / 0.4);
+    color: var(--color-gold-600);
+    opacity: 0;
+  }
+  .sf-token path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sf-token-entry {
+    border-color: var(--color-green-600);
+    background: var(--color-green-800);
+    color: var(--color-paper);
+  }
+  .sf-node {
+    position: relative;
+  }
+  .sf-node::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .sf-diagram:global(.is-in) .sf-token-mail {
+      animation: sf-hop-1 2600ms var(--ease-in-out) 1350ms 2 both;
+    }
+    :global(html.js) .sf-diagram:global(.is-in) .sf-token-entry {
+      animation: sf-hop-2 2600ms var(--ease-in-out) 1350ms 2 both;
+    }
+    :global(html.js) .sf-diagram:global(.is-in) .sf-clerk::after {
+      animation: sf-ring-1 2600ms var(--ease-out) 1350ms 2 both;
+    }
+    :global(html.js) .sf-diagram:global(.is-in) .sf-clerk img {
+      animation: sf-nod 2600ms var(--ease-out) 1350ms 2 both;
+    }
+    :global(html.js) .sf-diagram:global(.is-in) .sf-pms::after {
+      animation: sf-ring-2 2600ms var(--ease-out) 1350ms 2 both;
+    }
+  }
+  @keyframes sf-hop-1 {
+    0% {
+      translate: 0 0;
+      scale: 0.5;
+      opacity: 0;
+    }
+    7% {
+      scale: 1;
+      opacity: 1;
+    }
+    34% {
+      translate: var(--hop);
+      scale: 1;
+      opacity: 1;
+    }
+    39%,
+    100% {
+      translate: var(--hop);
+      scale: 0.5;
+      opacity: 0;
+    }
+  }
+  @keyframes sf-hop-2 {
+    0%,
+    44% {
+      translate: 0 0;
+      scale: 0.5;
+      opacity: 0;
+    }
+    51% {
+      translate: 0 0;
+      scale: 1;
+      opacity: 1;
+    }
+    78% {
+      translate: var(--hop);
+      scale: 1;
+      opacity: 1;
+    }
+    83%,
+    100% {
+      translate: var(--hop);
+      scale: 0.5;
+      opacity: 0;
+    }
+  }
+  @keyframes sf-ring-1 {
+    0%,
+    35% {
+      box-shadow: 0 0 0 0 rgb(196 150 62 / 0);
+    }
+    37% {
+      box-shadow: 0 0 0 0 rgb(196 150 62 / 0.55);
+    }
+    58%,
+    100% {
+      box-shadow: 0 0 0 12px rgb(196 150 62 / 0);
+    }
+  }
+  @keyframes sf-ring-2 {
+    0%,
+    79% {
+      box-shadow: 0 0 0 0 rgb(31 107 79 / 0);
+    }
+    81% {
+      box-shadow: 0 0 0 0 rgb(31 107 79 / 0.5);
+    }
+    100% {
+      box-shadow: 0 0 0 12px rgb(31 107 79 / 0);
+    }
+  }
+  @keyframes sf-nod {
+    0%,
+    36% {
+      scale: 1;
+    }
+    41% {
+      scale: 1.14;
+    }
+    50%,
+    100% {
+      scale: 1;
+    }
   }
   .sf-line {
     position: relative;
@@ -216,6 +382,15 @@ const pms = (['smokeball', 'clio'] as const).map((slug) => {
     }
     .sf-line-v {
       display: none;
+    }
+    .sf-run {
+      inset: 0 0.25rem;
+      --hop: calc(100cqw - 1.375rem) 0;
+    }
+    .sf-token {
+      top: 50%;
+      left: 0;
+      margin: -0.6875rem 0 0;
     }
     .sf-cap {
       text-align: left;

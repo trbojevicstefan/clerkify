@@ -114,9 +114,9 @@ const kinds = ['sent email', 'calendar event', 'document'];
 <figure class="hloop" data-hero-loop data-start-tally={startTally}>
   <ol class="phases" aria-hidden="true">
     <li class="phase" data-phase="1"><span class="phase-n">1</span>Work found</li>
-    <li class="phase-rule" aria-hidden="true"></li>
+    <li class="phase-rule phase-rule-1" aria-hidden="true"></li>
     <li class="phase" data-phase="2"><span class="phase-n">2</span>Entry written</li>
-    <li class="phase-rule" aria-hidden="true"></li>
+    <li class="phase-rule phase-rule-2" aria-hidden="true"></li>
     <li class="phase" data-phase="3"><span class="phase-n">3</span>You approve, it posts</li>
   </ol>
   <div class="hloop-stage" aria-hidden="true">
@@ -132,6 +132,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
             <div class="col">
               {/* 1. the source */}
               <div class:list={['src', `src-${s.source.kind}`]} data-step="src">
+                <span class="scan" data-step="scan" />
                 {s.source.kind === 'email' && (
                   <>
                     <div class="src-head">
@@ -218,7 +219,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
               <div class="slip-top">
                 <span class="v strong">{s.matter}</span>
                 <div class="f f-time">
-                  <span class="hrs">
+                  <span class="hrs" data-step="hrs">
                     <span class="num" data-count={s.slip.hours}>{s.slip.hours}</span>
                     <span class="u">hrs</span>
                   </span>
@@ -234,7 +235,11 @@ const kinds = ['sent email', 'calendar event', 'document'];
                 <span class="chip" data-step="chip">{s.slip.code}</span>
               </div>
             </div>
+            <span class="cur" data-step="cur">
+              <svg viewBox="0 0 20 22" width="20" height="22"><path d="M3 2.2v15.2l4.2-3.7 2.9 6.3 2.7-1.2-2.9-6.2 5.6-.3z" /></svg>
+            </span>
             <div class="stamp" data-step="stamp">
+              <span class="stamp-ring" />
               <Seal reveal={false} size={104} rotate={-10} />
             </div>
           </div>
@@ -286,11 +291,20 @@ const kinds = ['sent email', 'calendar event', 'document'];
   import { controlLoop, motionAllowed } from '../../scripts/motion';
 
   // Timeline (ms) within a scene. Typing length depends on the narrative.
-  const T = { src: 150, mk: [650, 1050], note: 1250, cx: 1650, slip: 2150, type: 2400 };
-  const PER_CHAR = 26;
+  const T = { src: 120, scan: 520, mk: [980, 1300], cx: 1500, fly: 1620, note: 1400, slip: 1850, type: 2450 };
+  const PER_CHAR = 20;
+  const FLY_MS = 820;
   const COUNT_MS = 600;
-  const HOLD_MS = 1600;
-  const FADE_MS = 450;
+  const HOLD_MS = 1900;
+  const FADE_MS = 520;
+
+  interface Ghost {
+    el: HTMLElement;
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  }
 
   function setup(root: HTMLElement) {
     const scenes = Array.from(root.querySelectorAll<HTMLElement>('.scene'));
@@ -300,46 +314,113 @@ const kinds = ['sent email', 'calendar event', 'document'];
     const tallies = scenes.map((s) => Number(s.querySelector<HTMLElement>('[data-count]')?.dataset.count ?? 0));
     const finals: number[] = [];
     tallies.reduce((sum, h, i) => ((finals[i] = Math.round((sum + h) * 10) / 10), finals[i]!), startTally);
+    const ghosts = new Map<HTMLElement, Ghost[]>();
 
     let index = 0;
     let t = 0;
     let last = 0;
     let raf = 0;
-    let fading: HTMLElement | null = null;
 
     const timeline = (scene: HTMLElement) => {
       const narr = scene.querySelector<HTMLElement>('[data-type]');
       const chars = narr?.dataset.type?.length ?? 60;
       const typeEnd = T.type + chars * PER_CHAR;
-      const count = typeEnd + 120;
-      const chip = count + 380;
-      const stamp = count + COUNT_MS + 250;
+      const count = typeEnd + 80;
+      const chip = count + 320;
+      const cursor = count + COUNT_MS;
+      const click = cursor + 760;
+      const stamp = click + 150;
       const tally = stamp + 420;
-      const done = tally + 520;
-      return { typeEnd, count, chip, stamp, tally, done, end: done + HOLD_MS };
+      const done = stamp + 950;
+      return { typeEnd, count, chip, cursor, click, stamp, tally, done, end: done + HOLD_MS };
     };
 
     const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
-    const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    const clamp = (x: number) => Math.min(1, Math.max(0, x));
+    const ease = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
+    const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+    /* The highlighted phrases lift off the source and travel into the entry: one ghost
+       per mark, positioned by the clock like everything else in the scene. */
+    function measure(scene: HTMLElement) {
+      const marks = Array.from(scene.querySelectorAll<HTMLElement>('.mk'));
+      const target = scene.querySelector<HTMLElement>('[data-type]');
+      let list = ghosts.get(scene);
+      if (!list) {
+        list = marks.map((m) => {
+          const el = document.createElement('span');
+          el.className = 'ghost';
+          el.textContent = m.textContent;
+          scene.append(el);
+          return { el, x0: 0, y0: 0, x1: 0, y1: 0 };
+        });
+        ghosts.set(scene, list);
+      }
+      if (!target) return;
+      const base = scene.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      marks.forEach((m, j) => {
+        const g = list![j];
+        const from = m.getClientRects()[0] ?? m.getBoundingClientRect();
+        if (!g) return;
+        const cs = getComputedStyle(m);
+        g.el.style.fontFamily = cs.fontFamily;
+        g.el.style.fontSize = cs.fontSize;
+        g.el.style.fontWeight = cs.fontWeight;
+        g.el.style.lineHeight = cs.lineHeight;
+        g.x0 = from.left - base.left;
+        g.y0 = from.top - base.top;
+        g.x1 = to.left - base.left + j * 18;
+        g.y1 = to.top - base.top + j * 3;
+      });
+    }
+
+    function renderGhosts(scene: HTMLElement, time: number) {
+      const list = ghosts.get(scene);
+      if (!list) return;
+      list.forEach((g, j) => {
+        const p = (time - (T.fly + j * 170)) / FLY_MS;
+        if (p <= 0 || p >= 1) {
+          if (g.el.style.opacity !== '0') g.el.style.opacity = '0';
+          return;
+        }
+        const e = easeInOut(p);
+        const x = g.x0 + (g.x1 - g.x0) * e;
+        const y = g.y0 + (g.y1 - g.y0) * e - Math.sin(Math.PI * p) * 10;
+        const o = p < 0.14 ? p / 0.14 : p > 0.72 ? (1 - p) / 0.28 : 1;
+        g.el.style.opacity = o.toFixed(3);
+        g.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(1 - 0.06 * e).toFixed(3)})`;
+      });
+    }
 
     function render(scene: HTMLElement, i: number, time: number) {
       const tl = timeline(scene);
-      const on = (sel: string, at: number) =>
-        scene.querySelectorAll<HTMLElement>(sel).forEach((el) => el.classList.toggle('on', time >= at));
+      const on = (sel: string, at: number, until = Infinity) =>
+        scene.querySelectorAll<HTMLElement>(sel).forEach((el) => el.classList.toggle('on', time >= at && time < until));
       on('[data-step="src"]', T.src);
+      on('[data-step="scan"]', T.scan);
       const marks = Array.from(scene.querySelectorAll<HTMLElement>('.mk'));
       marks.forEach((el, j) => el.classList.toggle('on', time >= (T.mk[j] ?? T.mk[T.mk.length - 1]! + 300 * j)));
       on('[data-step="note"]', T.note);
       on('[data-step="cx"]', T.cx);
       on('[data-step="slip"]', T.slip);
+      on('[data-step="hrs"]', tl.count);
       on('[data-step="chip"]', tl.chip);
+      on('[data-step="cur"]', tl.cursor, tl.stamp + 520);
       on('[data-step="stamp"]', tl.stamp);
-      on('[data-step="ok"]', tl.stamp);
+      on('[data-step="ok"]', tl.click + 60);
+      scene.querySelector('[data-step="cur"]')?.classList.toggle('press', time >= tl.click && time < tl.click + 200);
+      scene.querySelector('[data-step="slip"]')?.classList.toggle('hit', time >= tl.stamp + 70 && time < tl.stamp + 520);
+      renderGhosts(scene, time);
       if (scene.classList.contains('is-active')) {
-        const at: Record<string, number> = { '1': T.mk[0]!, '2': T.slip, '3': tl.stamp };
+        const at: Record<string, number> = { '1': T.scan, '2': T.slip, '3': tl.click };
         root.querySelectorAll<HTMLElement>('[data-phase]').forEach((el) =>
           el.classList.toggle('on', time >= (at[el.dataset.phase ?? '1'] ?? 0)),
         );
+        // the rules between the phases fill as the scene moves along; the active dot fills too
+        root.style.setProperty('--p1', clamp((time - T.scan) / (T.slip - T.scan)).toFixed(3));
+        root.style.setProperty('--p2', clamp((time - T.slip) / (tl.click - T.slip)).toFixed(3));
+        root.style.setProperty('--sp', clamp(time / tl.end).toFixed(3));
       }
 
       // typing
@@ -380,14 +461,17 @@ const kinds = ['sent email', 'calendar event', 'document'];
       const next = scenes[index]!;
       if (prev !== next) {
         prev.classList.remove('is-active');
-        fading = prev;
+        prev.classList.add('is-leaving');
         window.setTimeout(() => {
-          if (fading === prev && !prev.classList.contains('is-active')) render(prev, scenes.indexOf(prev), -1);
-        }, FADE_MS + 50);
+          prev.classList.remove('is-leaving');
+          if (!prev.classList.contains('is-active')) render(prev, scenes.indexOf(prev), -1);
+        }, FADE_MS + 60);
       }
+      next.classList.remove('is-leaving');
       next.classList.add('is-active');
       dots.forEach((d, j) => d.setAttribute('aria-pressed', String(j === index)));
       t = time;
+      measure(next);
       render(next, index, t);
     }
 
@@ -422,6 +506,8 @@ const kinds = ['sent email', 'calendar event', 'document'];
     if (motionAllowed()) {
       root.dataset.armed = '';
       show(0, 0);
+      if ('ResizeObserver' in window) new ResizeObserver(() => measure(scenes[index]!)).observe(root);
+      document.fonts?.ready.then(() => measure(scenes[index]!));
     }
 
     const loop = controlLoop(root);
@@ -443,6 +529,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
   document.querySelectorAll<HTMLElement>('[data-hero-loop]').forEach(setup);
 </script>
 
+
 <style>
   /* ---------- frame ---------- */
   .hloop {
@@ -454,21 +541,32 @@ const kinds = ['sent email', 'calendar event', 'document'];
     position: relative;
     display: grid;
   }
+  /* a scene waits a little below, comes up into place, and leaves upward: filed */
   .scene {
     grid-area: 1 / 1;
     position: relative;
     visibility: hidden;
     opacity: 0;
+    translate: 0 1rem;
     transition:
-      opacity 450ms var(--ease-soft),
-      visibility 0s linear 450ms;
+      opacity 420ms var(--ease-out),
+      translate 520ms var(--ease-in-out),
+      visibility 0s linear 520ms;
+  }
+  .scene.is-leaving {
+    translate: 0 -1rem;
   }
   .scene.is-active {
     visibility: visible;
     opacity: 1;
+    translate: none;
     transition:
-      opacity 450ms var(--ease-soft) 120ms,
+      opacity 520ms var(--ease-out) 160ms,
+      translate 720ms var(--ease-out) 160ms,
       visibility 0s;
+  }
+  .hloop:not([data-armed]) .scene {
+    translate: none;
   }
   /* without JavaScript only scene 1 shows */
   :global(html:not(.js)) .scene:not(:first-of-type) {
@@ -810,7 +908,8 @@ const kinds = ['sent email', 'calendar event', 'document'];
     padding-bottom: 3.5rem;
   }
   @container (max-width: 22rem) {
-    .slip-status {
+    .slip-status,
+    .slip .cur {
       display: none;
     }
   }
@@ -901,7 +1000,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
   /* ---------- desk layout (container 560 px and up) ---------- */
   @container hloop (min-width: 35rem) {
     .scene {
-      height: 32.5rem;
+      height: 29rem;
       padding-bottom: 0;
     }
     .tally,
@@ -960,8 +1059,8 @@ const kinds = ['sent email', 'calendar event', 'document'];
       margin: 0;
     }
     .stamp {
-      right: -0.625rem;
-      bottom: -0.5rem;
+      right: -0.5rem;
+      bottom: -3.25rem;
       scale: 1;
     }
   }
@@ -1005,6 +1104,11 @@ const kinds = ['sent email', 'calendar event', 'document'];
     border-radius: 4px;
     border-color: var(--color-green-800);
     background: var(--color-green-800);
+  }
+  /* running: the active dot is a small progress bar for its scene */
+  [data-armed][data-running='true'] .dot[aria-pressed='true'] .dot-mark {
+    width: 28px;
+    background: linear-gradient(var(--color-green-800), var(--color-green-800)) left / calc(var(--sp, 0) * 100%) 100% no-repeat;
   }
   .pause {
     display: grid;
@@ -1117,12 +1221,43 @@ const kinds = ['sent email', 'calendar event', 'document'];
       background-color 300ms var(--ease-soft),
       color 300ms var(--ease-soft);
   }
+  [data-armed] .phase.on .phase-n {
+    animation: hl-phase 520ms var(--ease-out) both;
+  }
+  @keyframes hl-phase {
+    0% {
+      box-shadow: 0 0 0 0 rgb(196 150 62 / 0.55);
+    }
+    100% {
+      box-shadow: 0 0 0 8px rgb(196 150 62 / 0);
+    }
+  }
   .phase-rule {
+    position: relative;
     flex: 1 1 1.5rem;
     min-width: 0.75rem;
-    height: 1.5px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgb(196 150 62 / 0.6);
+  }
+  /* armed: the rule is a track that fills as the scene moves from one phase to the next */
+  [data-armed] .phase-rule {
+    background: rgb(196 150 62 / 0.22);
+  }
+  [data-armed] .phase-rule::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     background: var(--color-gold-500);
-    opacity: 0.6;
+    transform-origin: left;
+    scale: var(--p, 0) 1;
+  }
+  [data-armed] .phase-rule-1 {
+    --p: var(--p1, 0);
+  }
+  [data-armed] .phase-rule-2 {
+    --p: var(--p2, 0);
   }
   [data-armed] .phase:not(.on) {
     color: var(--color-ink-4);
@@ -1156,47 +1291,230 @@ const kinds = ['sent email', 'calendar event', 'document'];
   /* ---------- the build (only when motion is allowed: data-armed) ---------- */
   [data-armed] .scene [data-step] {
     transition:
-      opacity 360ms var(--ease-soft),
-      translate 360ms var(--ease-soft),
-      scale 180ms cubic-bezier(0.34, 1.45, 0.64, 1);
+      opacity 420ms var(--ease-out),
+      translate 760ms var(--ease-spring),
+      scale 560ms var(--ease-pop),
+      rotate 760ms var(--ease-spring);
   }
+  /* the source lands on the desk */
   [data-armed] .scene [data-step='src']:not(.on) {
     opacity: 0;
-    translate: 0 10px;
+    translate: 0 -14px;
+    rotate: -1.4deg;
+  }
+  /* the clerk reads it: a band of light crosses the source once */
+  .scan {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .scan::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 55%;
+    translate: -110% 0;
+    background: linear-gradient(100deg, transparent, rgb(31 107 79 / 0.1) 35%, rgb(236 208 138 / 0.34) 50%, rgb(31 107 79 / 0.1) 65%, transparent);
+  }
+  [data-armed] .scene .scan.on::before {
+    animation: hl-scan 900ms var(--ease-in-out) both;
+  }
+  @keyframes hl-scan {
+    from {
+      translate: -110% 0;
+    }
+    to {
+      translate: 200% 0;
+    }
   }
   [data-armed] .scene .mk {
-    transition: background-size 460ms var(--ease-soft);
+    transition: background-size 520ms var(--ease-in-out);
   }
   [data-armed] .scene .mk:not(.on) {
     background-size: 0% 100%;
   }
+  /* the phrases that travel from the source into the entry */
+  .scene :global(.ghost) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    padding: 0.05em 0.16em;
+    margin-left: -0.16em;
+    border-radius: 2px;
+    background: var(--color-pad-200);
+    box-shadow: 0 6px 14px -6px rgb(60 45 10 / 0.35);
+    color: var(--color-ink);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 0 50%;
+    will-change: transform, opacity;
+  }
   [data-armed] .scene [data-step='cx']:not(.on) .cx-label {
     opacity: 0;
+    translate: -6px 0;
   }
   [data-armed] .scene .cx-label {
-    transition: opacity 300ms var(--ease-soft) 200ms;
+    transition:
+      opacity 360ms var(--ease-out) 200ms,
+      translate 520ms var(--ease-out) 200ms;
   }
   [data-armed] .scene .cx-line {
-    transition: scale 420ms var(--ease-soft);
+    transition: scale 560ms var(--ease-in-out);
   }
   [data-armed] .scene [data-step='cx']:not(.on) .cx-line {
     scale: 1 0;
   }
+  /* a pulse runs down the connector once it is drawn */
+  .cx-line::after {
+    content: '';
+    position: absolute;
+    left: -3.5px;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-gold-500);
+    box-shadow: 0 0 0 3px rgb(196 150 62 / 0.25);
+    opacity: 0;
+  }
+  [data-armed] .scene [data-step='cx'].on .cx-line::after {
+    animation: hl-pulse 760ms var(--ease-in-out) 260ms both;
+  }
+  @keyframes hl-pulse {
+    0% {
+      top: 0;
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      top: calc(100% - 4px);
+      opacity: 0;
+    }
+  }
   [data-armed] .scene [data-step='slip']:not(.on) {
     opacity: 0;
-    translate: 0 12px;
+    translate: 0 18px;
+  }
+  /* the tenths wait until the narrative is written, then pop in and count */
+  .hrs {
+    transform-origin: 100% 80%;
+  }
+  [data-armed] .scene [data-step='hrs']:not(.on) {
+    opacity: 0;
+    scale: 0.7;
   }
   [data-armed] .scene [data-step='chip']:not(.on) {
     opacity: 0;
+    scale: 0.7;
   }
+  /* the attorney's pointer: glides to the status, presses it */
+  .cur {
+    position: absolute;
+    z-index: 6;
+    top: 0.875rem;
+    right: 1.5rem;
+    display: block;
+    opacity: 0;
+    translate: 2.5rem 6.5rem;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgb(15 20 25 / 0.35));
+  }
+  .cur svg {
+    display: block;
+    transition: scale 140ms var(--ease-out);
+    transform-origin: 20% 10%;
+  }
+  .cur path {
+    fill: var(--color-ink);
+    stroke: var(--color-paper);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  [data-armed] .scene .cur {
+    transition:
+      opacity 260ms var(--ease-out),
+      translate 760ms var(--ease-in-out);
+  }
+  [data-armed] .scene .cur.on {
+    opacity: 1;
+    translate: 0 0;
+  }
+  [data-armed] .scene .cur.press svg {
+    scale: 0.82;
+  }
+  /* the pressed status answers with a ring */
+  [data-armed] .scene .st-ok.on {
+    animation: hl-ok 620ms var(--ease-out) both;
+  }
+  @keyframes hl-ok {
+    0% {
+      scale: 0.9;
+      box-shadow: 0 0 0 0 rgb(31 107 79 / 0.45);
+    }
+    45% {
+      scale: 1.04;
+    }
+    100% {
+      scale: 1;
+      box-shadow: 0 0 0 10px rgb(31 107 79 / 0);
+    }
+  }
+  /* the seal comes down, leaves a ring of ink, and the paper takes the hit */
   [data-armed] .scene [data-step='stamp'] {
     transition:
-      opacity 110ms linear,
-      scale 180ms cubic-bezier(0.34, 1.45, 0.64, 1);
+      opacity 90ms linear,
+      scale 300ms var(--ease-thump);
   }
   [data-armed] .scene [data-step='stamp']:not(.on) {
     opacity: 0;
-    scale: 1.35;
+    scale: 1.7;
+  }
+  .stamp-ring {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    border: 2px solid var(--color-green-600);
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-armed] .scene .stamp.on .stamp-ring {
+    animation: hl-ring 700ms var(--ease-out) 140ms both;
+  }
+  @keyframes hl-ring {
+    0% {
+      opacity: 0.55;
+      scale: 0.9;
+    }
+    100% {
+      opacity: 0;
+      scale: 1.55;
+    }
+  }
+  [data-armed] .scene .slip.hit {
+    animation: hl-hit 420ms var(--ease-out) both;
+  }
+  @keyframes hl-hit {
+    0% {
+      transform: translateY(0);
+    }
+    22% {
+      transform: translateY(2.5px) rotate(0.25deg);
+    }
+    100% {
+      transform: none;
+    }
   }
   [data-armed] .scene [data-step='note'] :global(.mn-arrow path) {
     stroke-dasharray: 1;
@@ -1242,14 +1560,14 @@ const kinds = ['sent email', 'calendar event', 'document'];
     [data-armed] .scene [data-step='slip']:not(.on)::before {
       opacity: 1;
     }
-    [data-armed] .scene [data-step='slip'] > :not(.stamp) {
+    [data-armed] .scene [data-step='slip'] > :not(.stamp, .cur) {
       transition:
-        opacity 360ms var(--ease-soft),
-        translate 360ms var(--ease-soft);
+        opacity 420ms var(--ease-out),
+        translate 720ms var(--ease-spring);
     }
-    [data-armed] .scene [data-step='slip']:not(.on) > :not(.stamp) {
+    [data-armed] .scene [data-step='slip']:not(.on) > :not(.stamp, .cur) {
       opacity: 0;
-      translate: 0 12px;
+      translate: 0 14px;
     }
   }
   /* a settle (pause) shows the finished scene at once */
@@ -1257,6 +1575,7 @@ const kinds = ['sent email', 'calendar event', 'document'];
   .settling *::before,
   .settling *::after {
     transition: none !important;
+    animation: none !important;
   }
   @media (prefers-reduced-motion: reduce) {
     .scene,

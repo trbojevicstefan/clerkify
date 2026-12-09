@@ -7,7 +7,7 @@
     wipe     clip-path from the left (lines with arrowheads, values filling a field)
     wipe-y   clip-path from the top (vertical lines)
     drop     slides in from --tx / --ty (default 0 / -1.5rem) and fades in
-    pop      scale 0.92 to 1 and fades in, no overshoot
+    pop      scale 0.8 to 1 on a small spring, and fades in
     interim  shown while the scene plays, gone at the end (an interim state such as
              "Needs your confirmation"); its final, static state is hidden
   As in motion.css, hidden initial states apply only under html.js and
@@ -93,7 +93,7 @@
 @media (prefers-reduced-motion: no-preference) {
   html.js [data-reveal='sweep'] {
     background-size: 0% 100%;
-    transition: background-size 480ms var(--ease-soft) var(--d, 0ms);
+    transition: background-size 560ms var(--ease-in-out) var(--d, 0ms);
   }
   html.js [data-reveal='sweep'].is-in {
     background-size: 100% 100%;
@@ -101,7 +101,7 @@
 
   html.js [data-reveal='wipe'] {
     clip-path: inset(-40% 100% -40% 0);
-    transition: clip-path 460ms var(--ease-soft) var(--d, 0ms);
+    transition: clip-path 620ms var(--ease-in-out) var(--d, 0ms);
   }
   html.js [data-reveal='wipe'].is-in {
     clip-path: inset(-40% -4% -40% 0);
@@ -109,7 +109,7 @@
 
   html.js [data-reveal='wipe-y'] {
     clip-path: inset(0 -40% 100% -40%);
-    transition: clip-path 420ms var(--ease-soft) var(--d, 0ms);
+    transition: clip-path 560ms var(--ease-in-out) var(--d, 0ms);
   }
   html.js [data-reveal='wipe-y'].is-in {
     clip-path: inset(0 -40% -4% -40%);
@@ -119,8 +119,8 @@
     opacity: 0;
     translate: var(--tx, 0) var(--ty, -1.5rem);
     transition:
-      opacity 260ms var(--ease-soft) var(--d, 0ms),
-      translate 620ms var(--ease-soft) var(--d, 0ms);
+      opacity 320ms var(--ease-out) var(--d, 0ms),
+      translate 820ms var(--ease-spring) var(--d, 0ms);
   }
   html.js [data-reveal='drop'].is-in {
     opacity: 1;
@@ -129,10 +129,10 @@
 
   html.js [data-reveal='pop'] {
     opacity: 0;
-    scale: 0.92;
+    scale: 0.8;
     transition:
-      opacity 220ms var(--ease-soft) var(--d, 0ms),
-      scale 260ms var(--ease-soft) var(--d, 0ms);
+      opacity 200ms var(--ease-out) var(--d, 0ms),
+      scale 560ms var(--ease-pop) var(--d, 0ms);
   }
   html.js [data-reveal='pop'].is-in {
     opacity: 1;
@@ -163,10 +163,16 @@
 @keyframes sc-thump {
   0% {
     opacity: 0;
-    scale: 1.35;
+    scale: 1.6;
   }
-  60% {
+  30% {
     opacity: 1;
+  }
+  46% {
+    scale: 0.96;
+  }
+  72% {
+    scale: 1.01;
   }
   100% {
     opacity: 1;

@@ -23,7 +23,7 @@ const line = 0.4 * rate;
 const total = before + line;
 ---
 
-<div class:list={['iv', className]}>
+<div class:list={['iv', live && 'iv-live', className]}>
   <div class="iv-head">
     <span class="iv-title">Invoice</span>
     <span class="iv-meta">Hargrove v. Mercy Regional · October 2026</span>
@@ -60,6 +60,56 @@ const total = before + line;
 </div>
 
 <style>
+  /* On the stage: the new line is written in under the earlier ones, highlighted */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.at-7) .iv-live .iv-old {
+      animation: iv-row 520ms var(--ease-out) both;
+    }
+    :global(.at-7) .iv-live .iv-old:nth-child(1) {
+      animation-delay: 260ms;
+    }
+    :global(.at-7) .iv-live .iv-old:nth-child(2) {
+      animation-delay: 340ms;
+    }
+    :global(.at-7) .iv-live .iv-old:nth-child(3) {
+      animation-delay: 420ms;
+    }
+    :global(.at-7) .iv-live .iv-new {
+      animation:
+        iv-new 620ms var(--ease-spring) 640ms both,
+        iv-glow 2600ms ease 640ms both;
+    }
+    :global(.at-7) .iv-live .iv-sub-v {
+      animation: iv-sub 520ms var(--ease-pop) 1250ms both;
+    }
+  }
+  @keyframes iv-row {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  @keyframes iv-new {
+    from {
+      opacity: 0;
+      translate: 0 -14px;
+    }
+  }
+  @keyframes iv-glow {
+    0%,
+    45% {
+      background-color: var(--color-pad-200);
+    }
+  }
+  @keyframes iv-sub {
+    40% {
+      scale: 1.08;
+    }
+  }
+  .iv-sub-v {
+    display: inline-block;
+    transform-origin: 100% 60%;
+  }
   .iv {
     background: var(--color-paper);
     border: 1px solid var(--color-rule);

@@ -1,11 +1,11 @@
 ---
 /**
  * PostedStream (DESIGN-V2 6.5): a panel headed by the practice management
- * system's logo, "Time entries · posted by the clerk", with entry rows moving
- * slowly upward in a continuous CSS loop (about 40 s a cycle) inside a 300 px
- * window. The loop pauses on hover, on focus, when the tab is hidden, when off
- * screen and with the visible Pause button; with reduced motion or without
- * JavaScript it shows six static rows.
+ * system's logo, "Time entries · posted by the clerk", and a live ledger inside a
+ * 300 px window: every couple of seconds a new entry lands on top with a green
+ * "just posted" flash and the older ones move down a row. The feed pauses on
+ * hover, on focus, when the tab is hidden, when off screen and with the visible
+ * Pause button; with reduced motion or without JavaScript it shows six static rows.
  *
  * system="smokeball" (default) is Exhibit B: the 2,000+ entries figure, "0 typed
  * by hand", the exhibit sticker and the margin note; the rows are illustrative
@@ -157,6 +157,39 @@ const alt = `Illustration: time entries posted by the clerk to ${brand.name}, on
     };
     new MutationObserver(sync).observe(button, { attributes: true, attributeFilter: ['aria-pressed'] });
     sync();
+  });
+
+  // The ledger: newest entry on top. Every beat the oldest row comes back as a new
+  // entry (with the next date), lands on top and the rest step down one row.
+  const BEAT = 2300;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-posted-stream]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('.ps-list');
+    if (!list || still.matches || !('animate' in list)) return;
+    root.classList.add('ps-feed');
+    // newest first
+    Array.from(list.children)
+      .reverse()
+      .forEach((li) => list.append(li));
+    let pushed = 0;
+    const day = new Date(2026, 11, 3);
+    const push = () => {
+      const row = list.lastElementChild as HTMLElement | null;
+      if (!row) return;
+      if (pushed % 3 === 0) day.setDate(day.getDate() + 1);
+      pushed += 1;
+      const date = row.querySelector('.ps-date');
+      if (date) date.textContent = `${String(day.getMonth() + 1).padStart(2, '0')}/${String(day.getDate()).padStart(2, '0')}`;
+      list.prepend(row);
+      const h = row.getBoundingClientRect().height;
+      list.animate([{ translate: `0 ${-h}px` }, { translate: '0 0' }], { duration: 820, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      row.classList.remove('is-new');
+      void row.offsetWidth;
+      row.classList.add('is-new');
+    };
+    window.setInterval(() => {
+      if (root.dataset.running === 'true') push();
+    }, BEAT);
   });
 </script>
 
@@ -476,18 +509,63 @@ const alt = `Illustration: time entries posted by the clerk to ${brand.name}, on
     display: block;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .ps-list {
-      animation: ps-scroll 40s linear infinite;
-      animation-play-state: paused;
+  /* the live ledger (set by the script when motion is allowed) */
+  .ps-feed .ps-window {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent 100%);
+  }
+  .ps-row {
+    position: relative;
+  }
+  /* a row that has just been posted: a green edge and a wash that fade away */
+  .ps-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--color-green-600);
+    opacity: 0;
+  }
+  .ps-feed :global(.ps-row.is-new) {
+    animation: ps-new 2000ms var(--ease-out) both;
+  }
+  .ps-feed :global(.ps-row.is-new)::before {
+    animation: ps-edge 2000ms var(--ease-out) both;
+  }
+  .ps-feed :global(.ps-row.is-new) .ps-hrs {
+    animation: ps-pop 620ms var(--ease-pop) 260ms both;
+  }
+  @keyframes ps-new {
+    0% {
+      opacity: 0;
+      background-color: var(--color-green-50);
     }
-    .ps[data-running='true'] .ps-list {
-      animation-play-state: running;
+    18% {
+      opacity: 1;
+      background-color: var(--color-green-50);
+    }
+    100% {
+      opacity: 1;
+      background-color: transparent;
     }
   }
-  @keyframes ps-scroll {
+  @keyframes ps-edge {
+    0%,
+    45% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes ps-pop {
+    from {
+      scale: 0.6;
+      opacity: 0;
+    }
     to {
-      translate: 0 -50%;
+      scale: 1;
+      opacity: 1;
     }
   }
 </style>
