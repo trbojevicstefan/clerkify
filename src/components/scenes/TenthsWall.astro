@@ -1,0 +1,230 @@
+---
+/**
+ * TenthsWall: Exhibit A on /results/, told a second way (the home page and the
+ * time-capture page show it as the dry-run funnel). The 26.5 hours as a wall of
+ * tenths: 265 small squares, one per tenth of an hour, every tenth square (a full
+ * hour) darker, filling in as the figure counts up. Under it the chain of the dry
+ * run (329 read, 135 billable, 94 proposed, 29 flagged) and what the hours come to
+ * at the Clio average rate. Real numbers only (CONTENT.md section 4).
+ *
+ *   <TenthsWall class="mt-12" />
+ */
+import '../../styles/scenes.css';
+import ExhibitSticker from '../marks/ExhibitSticker.astro';
+import { firms } from '../../data/firms';
+
+interface Props {
+  letter?: string;
+  class?: string;
+}
+const { letter = 'A', class: className } = Astro.props;
+const firm = firms['campbell-huber'].name;
+const tenths = 265;
+const chain = [
+  { n: '329', t: 'messages read' },
+  { n: '135', t: 'were billable work' },
+  { n: '94', t: 'time entries proposed' },
+  { n: '29', t: 'flagged for an attorney', flag: true },
+];
+const FILL_MS = 2200;
+---
+
+<figure class:list={['tw', 'sc-exhibit', className]} data-reveal-group>
+  <ExhibitSticker letter={letter} corner />
+  <figcaption class="tw-head">Dry run report · Two days of sent mail · {firm}</figcaption>
+
+  <div class="tw-top">
+    <p class="tw-fig">
+      <b data-reveal="count" data-count-duration={String(FILL_MS)}>26.5</b>
+      <span>hours</span>
+    </p>
+    <p class="tw-lead">of billable time nobody had recorded. Each square is a tenth of an hour; each dark one closes an hour.</p>
+  </div>
+
+  <div class="tw-grid" aria-hidden="true" style={`--n:${tenths}; --fill:${FILL_MS}ms`}>
+    {Array.from({ length: tenths }, (_, i) => <span class:list={[(i + 1) % 10 === 0 && 'is-hour']} style={`--i:${i}`} />)}
+  </div>
+
+  <ol class="tw-chain">
+    {
+      chain.map((c, i) => (
+        <li class:list={[c.flag && 'is-flag']} data-reveal data-reveal-delay={String(FILL_MS + 200 + i * 160)}>
+          <b>{c.n}</b>
+          <span>{c.t}</span>
+        </li>
+      ))
+    }
+  </ol>
+
+  <p class="tw-money" data-reveal data-reveal-delay={String(FILL_MS + 1000)}>
+    At the average US lawyer rate of $362 an hour, that is <b>$9,593</b>.
+    <span>Average rate: Clio, October 2026. Not the firm’s own rate.</span>
+  </p>
+</figure>
+
+<style>
+  .tw {
+    position: relative;
+    max-width: 62rem;
+    padding: 2.5rem 1.25rem 1.75rem;
+  }
+  @media (min-width: 48rem) {
+    .tw {
+      padding: 2.75rem 2.5rem 2.25rem;
+    }
+  }
+  .tw-head {
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .tw-top {
+    display: grid;
+    gap: 0.5rem 2.5rem;
+    align-items: end;
+    padding: 1.5rem 0 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .tw-top {
+      grid-template-columns: auto minmax(0, 26rem);
+    }
+  }
+  .tw-fig {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    font-family: var(--font-display);
+    color: var(--color-ink);
+  }
+  .tw-fig b {
+    font-weight: 600;
+    font-size: clamp(3.5rem, 2.5rem + 4.5vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-green-800);
+  }
+  .tw-fig span {
+    font-weight: 500;
+    font-size: 1.5rem;
+  }
+  .tw-lead {
+    color: var(--color-ink-2);
+  }
+
+  /* the wall: 265 tenths */
+  .tw-grid {
+    display: grid;
+    /* twenty to a row on a phone, thirty from 768 px: the dark hour squares line up in columns */
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 0.1875rem;
+    padding: 0.875rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    background: var(--color-cream);
+  }
+  @media (min-width: 48rem) {
+    .tw-grid {
+      grid-template-columns: repeat(30, minmax(0, 1fr));
+      gap: 0.25rem;
+      padding: 1rem;
+    }
+  }
+  .tw-grid span {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--color-green-500);
+  }
+  .tw-grid span:global(.is-hour) {
+    background: var(--color-green-900);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .tw:not(:global(.is-in)) .tw-grid span {
+      opacity: 0;
+    }
+    :global(html.js) .tw:global(.is-in) .tw-grid span {
+      animation: tw-pop 460ms var(--ease-pop) calc(var(--fill) / var(--n) * var(--i)) both;
+    }
+  }
+  @keyframes tw-pop {
+    from {
+      opacity: 0;
+      scale: 0.2;
+      background-color: var(--color-gold-400);
+    }
+  }
+
+  /* the dry run, as a chain */
+  .tw-chain {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  @media (min-width: 48rem) {
+    .tw-chain {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .tw-chain li {
+    position: relative;
+    display: grid;
+    gap: 0.125rem;
+    padding-right: 1.75rem;
+  }
+  .tw-chain b {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+  }
+  .tw-chain span {
+    font-size: var(--text-small);
+    color: var(--color-ink-2);
+  }
+  .tw-chain li:global(.is-flag) b {
+    color: var(--color-pad-700);
+  }
+  @media (min-width: 48rem) {
+    .tw-chain li:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0.75rem;
+      top: 0.875rem;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-top: 1.5px solid var(--color-gold-500);
+      border-right: 1.5px solid var(--color-gold-500);
+      rotate: 45deg;
+    }
+  }
+  .tw-money {
+    margin-top: 1.5rem;
+    padding: 0.875rem 1rem;
+    border-left: 3px solid var(--color-gold-500);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--color-gold-100);
+    color: var(--color-ink);
+  }
+  .tw-money b {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+  }
+  .tw-money span {
+    display: block;
+    margin-top: 0.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+</style>
