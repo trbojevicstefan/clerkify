@@ -122,6 +122,7 @@ export const routes = {
   billableTime: '/billable-time-capture/',
   whatWeAutomate: '/what-we-automate/',
   howItWorks: '/how-it-works/',
+  demo: '/see-how-it-works/',
   security: '/security/',
   integrations: '/integrations/',
   smokeball: '/integrations/smokeball/',
@@ -177,6 +178,7 @@ export const footerColumns: FooterColumn[] = [
       { label: 'Billable time capture', href: routes.billableTime },
       { label: 'What we automate', href: routes.whatWeAutomate },
       { label: 'How it works', href: routes.howItWorks },
+      { label: 'See it work (demo)', href: routes.demo },
       { label: 'Security', href: routes.security },
       { label: 'Calculator', href: routes.calculator },
       { label: 'Integrations', href: routes.integrations },
@@ -238,6 +240,7 @@ export const sitemapOrder: string[] = [
   routes.book,
   routes.privacy,
   routes.terms,
+  routes.demo,
 ];
 
 export function batesFor(pathname: string): number | undefined {

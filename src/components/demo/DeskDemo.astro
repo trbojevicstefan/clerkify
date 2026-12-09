@@ -1,0 +1,3111 @@
+---
+/**
+ * DeskDemo: the /see-how-it-works/ page. A small desktop (somewhere between a Mac
+ * and a PC) with invented data. The visitor can log one Tuesday evening by hand:
+ * find the sent email in Outlook, write the time down in Notes, check the calendar,
+ * open Smokeball or Clio, find the matter and type the entry. All the while the
+ * Clerkify mark in the dock offers to do it. Clicking it plays the whole run:
+ * six emails and a call are pulled in, sorted by matter and written up; the
+ * visitor approves, the entries post, an invoice is built and (on a second
+ * approval) sent; then the clerk offers to finish a title search, tidies the
+ * desktop, and a pop-up offers the call.
+ *
+ * Nothing leaves the page. Every write in the run waits for a click, as in
+ * production: the clerk drafts, the attorney decides.
+ */
+import FileIcon from '../marks/FileIcon.astro';
+import Stamp from '../marks/Stamp.astro';
+import { site } from '../../data/site';
+
+type Group = 'hargrove' | 'delgado' | 'okafor';
+const groups: { id: Group; name: string }[] = [
+  { id: 'hargrove', name: 'Hargrove v. Mercy Regional' },
+  { id: 'delgado', name: 'Delgado v. Tri-County Transit' },
+  { id: 'okafor', name: 'Okafor v. Lakeshore Builders' },
+];
+
+interface Mail {
+  id: string;
+  to: string;
+  subject: string;
+  when: string;
+  body: string;
+  group?: Group;
+  narr?: string;
+  h?: number;
+}
+const sent: Mail[] = [
+  {
+    id: 'm1',
+    to: 'D. Whitfield',
+    subject: 'RE: Hargrove, revised expert disclosure',
+    when: '7:42 pm',
+    body: 'Reviewed the revised disclosure for Dr. Lin. Two changes on page 3, redline attached.',
+    group: 'hargrove',
+    narr: 'Review revised expert disclosure for Dr. Lin and prepare redline to page 3.',
+    h: 0.4,
+  },
+  {
+    id: 'm2',
+    to: 'D. Whitfield',
+    subject: 'RE: Deposition dates, Dr. Lin',
+    when: '6:15 pm',
+    body: 'The 14th works for the deposition. Retention letter stays as is.',
+    group: 'hargrove',
+    narr: 'Email to co-counsel re deposition date and retention letter.',
+    h: 0.1,
+  },
+  {
+    id: 'm3',
+    to: 'R. Castellan',
+    subject: 'Delgado: reserve and mediation dates',
+    when: '4:50 pm',
+    body: 'Following our call this morning: reserve as discussed. I can do mediation the week of the 18th.',
+    group: 'delgado',
+    narr: 'Email to claims adjuster re reserve and mediation dates.',
+    h: 0.2,
+  },
+  {
+    id: 'm4',
+    to: 'P. Okafor',
+    subject: 'Okafor: site inspection report',
+    when: '3:05 pm',
+    body: 'I have been through the inspection report. Three items on the east wall need a second opinion. Notes attached.',
+    group: 'okafor',
+    narr: 'Review site inspection report and email to client re east wall.',
+    h: 0.5,
+  },
+  {
+    id: 'm5',
+    to: 'T. Brandt',
+    subject: 'RE: Second set of interrogatories',
+    when: '1:20 pm',
+    body: 'Draft responses to 4 through 11 attached. I object to 7 and 9 as overbroad.',
+    group: 'delgado',
+    narr: 'Draft responses to second set of interrogatories, nos. 4 to 11.',
+    h: 0.7,
+  },
+  { id: 'm6', to: 'A. Reyes', subject: 'Lunch Thursday?', when: '12:02 pm', body: 'The place on Fifth, 12:30?' },
+];
+const inbox = [
+  { from: 'Court Notices', subject: 'Notice of hearing: Okafor', when: '5:31 pm' },
+  { from: 'R. Castellan', subject: 'RE: Delgado reserve', when: '5:02 pm' },
+  { from: 'Billing', subject: 'October invoices are due Friday', when: '2:44 pm' },
+  { from: 'D. Whitfield', subject: 'Hargrove: revised disclosure', when: '11:10 am' },
+];
+const call = {
+  time: '9:10 am',
+  title: 'Call: claims adjuster, Delgado',
+  dur: '18 min',
+  narr: 'Telephone conference with claims adjuster re reserve.',
+  h: 0.3,
+  group: 'delgado' as Group,
+};
+const agenda = [
+  { time: call.time, title: call.title, note: call.dur, target: true },
+  { time: '11:00 am', title: 'Hearing prep, Okafor', note: '1 hr', target: false },
+  { time: '2:30 pm', title: 'Partners lunch', note: '', target: false },
+];
+const matters = [
+  ...groups.map((g) => g.name),
+  'Pruitt v. Allied Freight',
+  'Vance v. Northgate Clinic',
+  'Sorensen v. Harbor Imaging',
+  'Alvarez closing, 1418 W. Linden Ave.',
+  'Brennan estate',
+];
+const files: { name: string; type: string; group: Group | 'misc'; x: number; y: number; r: number }[] = [
+  { name: 'Hargrove_disclosure_v3_FINAL.docx', type: 'docx', group: 'hargrove', x: 4, y: 6, r: -4 },
+  { name: 'FINAL_final2.docx', type: 'docx', group: 'hargrove', x: 15, y: 19, r: 5 },
+  { name: 'Lin_retention_letter.pdf', type: 'pdf', group: 'hargrove', x: 6, y: 36, r: 2 },
+  { name: 'Delgado_interrogs.docx', type: 'docx', group: 'delgado', x: 27, y: 8, r: -2 },
+  { name: 'scan_0412.pdf', type: 'pdf', group: 'delgado', x: 20, y: 44, r: -6 },
+  { name: 'reserve calc.xlsx', type: 'xlsx', group: 'delgado', x: 38, y: 26, r: 4 },
+  { name: 'Okafor photos.zip', type: 'zip', group: 'okafor', x: 9, y: 60, r: 3 },
+  { name: 'IMG_2207.jpg', type: 'jpg', group: 'okafor', x: 31, y: 52, r: -3 },
+  { name: 'inspection report.pdf', type: 'pdf', group: 'okafor', x: 44, y: 10, r: 6 },
+  { name: 'notes (3).docx', type: 'docx', group: 'misc', x: 49, y: 44, r: -5 },
+];
+const deeds = [
+  { y: '1996', what: 'Warranty deed', who: 'Whitcombe' },
+  { y: '1996', what: 'Mortgage', who: 'Whitcombe' },
+  { y: '2003', what: 'Warranty deed', who: 'Paredes' },
+  { y: '2003', what: 'Mortgage', who: 'Paredes' },
+  { y: '2011', what: 'Release of mortgage (1996)', who: 'Whitcombe' },
+  { y: '2011', what: 'Quitclaim deed', who: 'Lindqvist Holdings' },
+  { y: '2019', what: 'Warranty deed', who: 'Okonjo' },
+  { y: '2019', what: 'Mechanic’s lien', who: 'Okonjo', flag: true },
+  { y: '2021', what: 'Release of mortgage (2003)', who: 'Paredes' },
+];
+const billable = sent.filter((m) => m.group);
+const total = (billable.reduce((s, m) => s + (m.h ?? 0), 0) + call.h).toFixed(1);
+const count = billable.length + 1;
+const rate = 362;
+const invoiceLines = billable.filter((m) => m.group === 'hargrove');
+const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const invoiceTotal = invoiceLines.reduce((s, m) => s + (m.h ?? 0) * rate, 0);
+const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
+---
+
+<div class="dk" data-desk data-total={total} data-count={count}>
+  <div class="dk-screen">
+    <div class="dk-bar" aria-hidden="true">
+      <span class="dk-bar-l"><b>Marsh Whitfield LLP</b><span>File</span><span>Edit</span><span>View</span></span>
+      <span class="dk-bar-r">Tue Dec 1 · 7:58 pm</span>
+    </div>
+
+    <div class="dk-desk" data-dk-desk>
+      <div class="dk-files" data-dk-files>
+        {
+          files.map((f) => (
+            <span class="dk-file" data-group={f.group} style={`left:${f.x}%;top:${f.y}%;--r:${f.r}deg`}>
+              <FileIcon type={f.type} size={38} />
+              <span class="dk-file-name">{f.name}</span>
+            </span>
+          ))
+        }
+      </div>
+      <div class="dk-folders" data-dk-folders aria-hidden="true">
+        {
+          [...groups, { id: 'misc', name: 'To sort: 1' }].map((g) => (
+            <div class="dk-folder" data-folder={g.id}>
+              <span class="dk-folder-tab">{g.name}</span>
+              <div class="dk-folder-body" data-folder-body />
+            </div>
+          ))
+        }
+      </div>
+
+      {/* ---- the task, by hand ---- */}
+      <aside class="dk-task" data-dk-task aria-label="The task">
+        <p class="dk-task-k">Tuesday evening, by hand</p>
+        <p class="dk-task-title">Log the email you sent at 7:42 pm.</p>
+        <ol class="dk-steps">
+          <li data-step="1">Open Outlook, find it in Sent Items</li>
+          <li data-step="2">Write the time down in Notes</li>
+          <li data-step="3">Check the calendar for calls</li>
+          <li data-step="4">Open Smokeball or Clio, find the matter</li>
+          <li data-step="5">Type the entry and save it</li>
+        </ol>
+        <p class="dk-task-time"><span>On admin so far</span><b data-dk-timer>0:00</b></p>
+        <p class="dk-task-done" data-dk-task-done hidden></p>
+      </aside>
+
+      {/* ---- Outlook ---- */}
+      <section class="dk-win dk-win-mail" data-win="mail" hidden aria-label="Outlook">
+        <header class="dk-win-bar" data-drag>
+          <span class="dk-win-title"><FileIcon type="outlook" size={16} />Outlook</span>
+          <button type="button" class="dk-win-x" data-close aria-label="Close Outlook"></button>
+        </header>
+        <div class="dk-mail">
+          <nav class="dk-mail-nav" aria-label="Mail folders">
+            <button type="button" data-folder-btn="inbox" aria-pressed="true">Inbox <span>{inbox.length}</span></button>
+            <button type="button" data-folder-btn="sent" aria-pressed="false">Sent Items <span>{sent.length}</span></button>
+            <button type="button" disabled>Drafts <span>1</span></button>
+          </nav>
+          <ul class="dk-mail-list" data-list="inbox">
+            {
+              inbox.map((m) => (
+                <li>
+                  <span class="dk-mail-row dk-mail-row-idle">
+                    <b>{m.from}</b>
+                    <span>{m.subject}</span>
+                    <i>{m.when}</i>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="dk-mail-list" data-list="sent" hidden>
+            {
+              sent.map((m) => (
+                <li>
+                  <button type="button" class="dk-mail-row" data-read={m.id}>
+                    <b>To {m.to}</b>
+                    <span>{m.subject}</span>
+                    <i>{m.when}</i>
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="dk-mail-read" data-reading>
+            <p class="dk-mail-empty" data-read-empty>Pick a folder, then a message.</p>
+            {
+              sent.map((m) => (
+                <article data-mail={m.id} hidden>
+                  <h3>{m.subject}</h3>
+                  <p class="dk-mail-meta">J. Marsh to {m.to} · Tue {m.when}</p>
+                  <p>{m.body}</p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      {/* ---- Notes ---- */}
+      <section class="dk-win dk-win-notes" data-win="notes" hidden aria-label="Notes">
+        <header class="dk-win-bar" data-drag>
+          <span class="dk-win-title"><span class="dk-ico-pad dk-ico-sm" aria-hidden="true"></span>Notes</span>
+          <button type="button" class="dk-win-x" data-close aria-label="Close Notes"></button>
+        </header>
+        <label class="dk-notes">
+          <span class="sr-only">Time to log</span>
+          <textarea data-notes rows="6" placeholder="Time to log, Tuesday:&#10;e.g. 0.4 Hargrove, reviewed disclosure, redline p. 3"></textarea>
+        </label>
+      </section>
+
+      {/* ---- Calendar ---- */}
+      <section class="dk-win dk-win-cal" data-win="cal" hidden aria-label="Calendar">
+        <header class="dk-win-bar" data-drag>
+          <span class="dk-win-title"><span class="dk-ico-cal dk-ico-sm" aria-hidden="true"><i>Dec</i><b>1</b></span>Calendar</span>
+          <button type="button" class="dk-win-x" data-close aria-label="Close Calendar"></button>
+        </header>
+        <div class="dk-cal">
+          <p class="dk-cal-day">Tuesday, December 1</p>
+          <ul>
+            {
+              agenda.map((e) => (
+                <li>
+                  <button type="button" class="dk-cal-ev" data-event={e.target ? 'call' : 'other'}>
+                    <i>{e.time}</i>
+                    <b>{e.title}</b>
+                    {e.note && <span>{e.note}</span>}
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      {/* ---- Smokeball or Clio ---- */}
+      <section class="dk-win dk-win-pms" data-win="pms" hidden aria-label="Practice management">
+        <header class="dk-win-bar" data-drag>
+          <span class="dk-win-title">
+            <img data-pms-icon src="/logos/software/smokeball-icon.svg" width="16" height="16" alt="" />
+            <span data-pms-name>Smokeball</span>
+          </span>
+          <button type="button" class="dk-win-x" data-close aria-label="Close"></button>
+        </header>
+        <div class="dk-pms" data-pms-find>
+          <label class="dk-pms-search">
+            <span class="sr-only">Find a matter</span>
+            <input type="search" data-pms-q placeholder="Find a matter or client" autocomplete="off" />
+          </label>
+          <ul class="dk-pms-list">
+            {
+              matters.map((m) => (
+                <li>
+                  <button type="button" data-matter={m}>
+                    {m}
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="dk-pms dk-pms-matter" data-pms-matter hidden>
+          <p class="dk-pms-head">
+            <button type="button" class="dk-pms-back" data-pms-back>Matters</button>
+            <b data-pms-title></b>
+          </p>
+          <table class="dk-pms-table">
+            <thead>
+              <tr><th>Date</th><th>Narrative</th><th>Hrs</th></tr>
+            </thead>
+            <tbody data-pms-rows>
+              <tr><td>11/30</td><td>Draft letter to opposing counsel re deposition schedule</td><td>0.5</td></tr>
+            </tbody>
+          </table>
+          <form class="dk-pms-form" data-pms-form>
+            <label><span>Hours</span><input name="hours" inputmode="decimal" placeholder="0.4" autocomplete="off" /></label>
+            <label class="dk-pms-narr"><span>Narrative</span><input name="narr" placeholder="What you did" autocomplete="off" /></label>
+            <button type="submit">Save entry</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    {/* ---- dock ---- */}
+    <div class="dk-dock">
+      <button type="button" class="dk-app" data-open="mail">
+        <FileIcon type="outlook" size={34} />
+        <span>Outlook</span>
+      </button>
+      <button type="button" class="dk-app" data-open="cal">
+        <span class="dk-ico-cal" aria-hidden="true"><i>Dec</i><b>1</b></span>
+        <span>Calendar</span>
+      </button>
+      <button type="button" class="dk-app" data-open="notes">
+        <span class="dk-ico-pad" aria-hidden="true"></span>
+        <span>Notes</span>
+      </button>
+      <button type="button" class="dk-app" data-open="pms" data-brand="smokeball">
+        <img src="/logos/software/smokeball-icon.svg" width="34" height="34" alt="" />
+        <span>Smokeball</span>
+      </button>
+      <button type="button" class="dk-app" data-open="pms" data-brand="clio">
+        <img src="/logos/software/clio-icon.svg" width="34" height="34" alt="" />
+        <span>Clio</span>
+      </button>
+      <span class="dk-dock-sep" aria-hidden="true"></span>
+      <button type="button" class="dk-app dk-clerk" data-dk-clerk aria-describedby="dk-bubble">
+        <span class="cm" style="--h:34px" aria-hidden="true">
+          {markLayers.map((l) => <img class={`cm-${l}`} src={`/brand/anim/${l}.png`} alt="" />)}
+        </span>
+        <span>Clerkify</span>
+        <span class="dk-bubble" id="dk-bubble" data-dk-bubble>Want a hand with that?</span>
+      </button>
+    </div>
+
+    {/* ---- the clerk's run ---- */}
+    <div class="dk-auto" data-dk-auto hidden>
+      <div class="da-head">
+        <span class="cm da-mark" style="--h:40px" data-da-mark aria-hidden="true">
+          {markLayers.map((l) => <img class={`cm-${l}`} src={`/brand/anim/${l}.png`} alt="" />)}
+        </span>
+        <p class="da-caption" data-da-caption aria-live="polite">Clerkify</p>
+        <button type="button" class="da-close" data-da-close>Back to the desktop</button>
+      </div>
+
+      <div class="da-stage">
+        {/* sources */}
+        <div class="da-col da-src">
+          <div class="da-tile" data-da-outlook>
+            <p class="da-tile-h"><FileIcon type="outlook" size={18} />Sent Items<span class="da-tile-s" data-da-read></span></p>
+            <div class="da-slot" data-slot="outbox">
+              {
+                sent.map((m) => (
+                  <div class="tk" data-tk={m.id} data-group={m.group ?? 'skip'} data-h={m.h ?? 0}>
+                    <span class="tk-mail"><b>{m.subject}</b><i>{m.when}</i></span>
+                    <span class="tk-entry"><span class="tk-narr">{m.narr ?? 'Not billable'}</span><b class="tk-h">{m.h?.toFixed(1) ?? ''}</b></span>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <div class="da-tile" data-da-cal>
+            <p class="da-tile-h"><span class="dk-ico-cal dk-ico-sm" aria-hidden="true"><i>Dec</i><b>1</b></span>Calendar<span class="da-tile-s" data-da-read></span></p>
+            <div class="da-slot" data-slot="calbox">
+              <div class="tk" data-tk="call" data-group={call.group} data-h={call.h}>
+                <span class="tk-mail"><b>{call.title}</b><i>{call.dur}</i></span>
+                <span class="tk-entry"><span class="tk-narr">{call.narr}</span><b class="tk-h">{call.h.toFixed(1)}</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* the clerk's table */}
+        <div class="da-col da-mid">
+          <div class="da-panel da-work" data-panel="work">
+            <div class="da-slot da-pile" data-slot="pile"></div>
+            <div class="da-groups" data-da-groups>
+              {
+                groups.map((g) => (
+                  <div class="da-group" data-da-group={g.id}>
+                    <p class="da-group-tab">{g.name}</p>
+                    <div class="da-slot" data-slot={g.id}></div>
+                  </div>
+                ))
+              }
+              <div class="da-group da-group-skip" data-da-group="skip">
+                <p class="da-group-tab">Not billable</p>
+                <div class="da-slot" data-slot="skip"></div>
+              </div>
+            </div>
+            <p class="da-tally" data-da-tally><b data-da-hours>0.0</b> hrs found</p>
+          </div>
+
+          <div class="da-panel da-invoice" data-panel="invoice" hidden>
+            <div class="da-inv" data-da-inv>
+              <p class="da-inv-h"><b>Invoice</b><span>{groups[0]!.name}</span></p>
+              <ul>
+                {
+                  invoiceLines.map((m) => (
+                    <li data-inv-line>
+                      <span>{m.narr}</span>
+                      <i>{m.h?.toFixed(1)}</i>
+                      <b>{money((m.h ?? 0) * rate)}</b>
+                    </li>
+                  ))
+                }
+              </ul>
+              <p class="da-inv-sub"><span>Subtotal</span><b data-da-sub data-to={invoiceTotal}>$0.00</b></p>
+              <p class="da-inv-foot">example rate: Clio average, October 2026</p>
+            </div>
+            <span class="da-env" data-da-env aria-hidden="true">
+              <svg viewBox="0 0 48 34" width="72" height="51"><path d="M2 2h44v30H2z" /><path d="m3 3 21 16L45 3" /></svg>
+            </span>
+          </div>
+
+          <div class="da-panel da-research" data-panel="research" hidden>
+            <div class="da-browser">
+              <p class="da-tabs"><b class="is-on" data-da-tab>Land records</b><b data-da-tab>Lien index</b></p>
+              <p class="da-url"><span></span><span></span><span></span><i data-da-urltext>landrecords.lindencounty.example</i></p>
+              <div class="da-page">
+                <p class="da-page-h">Linden County Recorder · Land Records</p>
+                <p class="da-query"><span data-da-query>14 Alder Lane</span><b data-da-search>Search</b></p>
+                <table>
+                  <tbody>
+                    {
+                      deeds.map((d) => (
+                        <tr data-deed class:list={[d.flag && 'is-flag']}>
+                          <td>{d.y}</td>
+                          <td>{d.what}</td>
+                          <td>{d.who}</td>
+                        </tr>
+                      ))
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <span class="da-cursor" data-da-cursor aria-hidden="true">
+                <svg viewBox="0 0 20 22" width="20" height="22"><path d="M3 2.2v15.2l4.2-3.7 2.9 6.3 2.7-1.2-2.9-6.2 5.6-.3z" /></svg>
+              </span>
+            </div>
+            <div class="da-finding" data-da-finding>
+              <p class="da-finding-k">Title search · 14 Alder Lane</p>
+              <p class="da-finding-big"><b data-da-years>0</b> years searched</p>
+              <ul>
+                <li><b>4</b> owners since 1996</li>
+                <li><b>2</b> mortgages, both released</li>
+                <li class="is-flag"><b>1</b> mechanic’s lien from 2019, no release found. Flagged for you.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* destination */}
+        <div class="da-col da-dst">
+          <div class="da-tile da-tile-pms" data-da-pms>
+            <p class="da-tile-h">
+              <img data-da-logo src="/logos/software/smokeball.svg" height="18" alt="" />
+              <span class="da-switch" role="group" aria-label="Post to">
+                <button type="button" data-da-brand="smokeball" aria-pressed="true">Smokeball</button>
+                <button type="button" data-da-brand="clio" aria-pressed="false">Clio</button>
+              </span>
+            </p>
+            <p class="da-pms-k">Time entries</p>
+            <div class="da-slot da-rows" data-slot="rows"></div>
+            <span class="da-posted" data-da-posted><Stamp text="Posted once" rotate={-4} size="sm" reveal={false} /></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="da-ask" data-da-ask hidden>
+        <p data-da-q></p>
+        <div class="da-ask-btns">
+          <button type="button" class="da-yes" data-da-yes></button>
+          <button type="button" class="da-no" data-da-no></button>
+        </div>
+      </div>
+    </div>
+
+    {/* ---- the pop-up ---- */}
+    <div class="dk-modal" data-dk-modal hidden>
+      <div class="dk-modal-card" role="dialog" aria-modal="true" aria-labelledby="dk-modal-title" tabindex="-1">
+        <button type="button" class="dk-modal-x" data-modal-close aria-label="Close"></button>
+        <div data-modal-sum>
+          <p class="dk-modal-k">That was one Tuesday evening</p>
+          <h2 id="dk-modal-title" class="dk-modal-title">You clicked twice. The clerk did the rest.</h2>
+          <ul class="dk-modal-stats">
+            <li><b>{count}</b><span>entries posted</span></li>
+            <li><b>{total}</b><span>hours found</span></li>
+            <li><b>2</b><span>approvals from you</span></li>
+          </ul>
+          <p class="dk-modal-hand" data-modal-hand></p>
+          <div class="dk-modal-btns">
+            <button type="button" class="dk-modal-book" data-modal-book>{site.bookingLabel}</button>
+            <button type="button" class="dk-modal-again" data-modal-again>Watch it again</button>
+          </div>
+        </div>
+        <div class="dk-modal-frame" data-modal-frame data-src={site.bookingUrl} hidden>
+          <p class="dk-modal-frame-h">
+            <b>{site.bookingLabel}</b>
+            <a href={site.bookingUrl} target="_blank" rel="noopener">Open in a new tab</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="dk-note">
+    A demonstration with invented names and matters. In production the clerk runs inside your own systems, and nothing is posted or sent without your approval.
+  </p>
+</div>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, reduced.matches ? Math.min(ms, 120) : ms));
+
+  function setup(root: HTMLElement) {
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string, from: ParentNode = root) => from.querySelector<T>(sel);
+    const $$ = <T extends HTMLElement = HTMLElement>(sel: string, from: ParentNode = root) => Array.from(from.querySelectorAll<T>(sel));
+    const desk = $('[data-dk-desk]')!;
+    const auto = $('[data-dk-auto]')!;
+    const modal = $('[data-dk-modal]')!;
+    const filesBox = $('[data-dk-files]')!;
+    const foldersBox = $('[data-dk-folders]')!;
+    const clerk = $('[data-dk-clerk]')!;
+    const bubble = $('[data-dk-bubble]')!;
+    const autoHTML = auto.innerHTML;
+    const filesHTML = filesBox.innerHTML;
+    const foldersHTML = foldersBox.innerHTML;
+    let brand: 'smokeball' | 'clio' = 'smokeball';
+    let z = 10;
+
+    /* ---------------- windows ---------------- */
+    const wins = new Map($$('[data-win]').map((w) => [w.dataset.win!, w]));
+    const focus = (w: HTMLElement) => (w.style.zIndex = String(++z));
+    const open = (name: string) => {
+      const w = wins.get(name);
+      if (!w) return;
+      w.hidden = false;
+      focus(w);
+      w.classList.remove('is-open');
+      void w.offsetWidth;
+      w.classList.add('is-open');
+    };
+    wins.forEach((w) => {
+      w.addEventListener('pointerdown', () => focus(w));
+      $('[data-close]', w)?.addEventListener('click', () => (w.hidden = true));
+      // drag by the title bar
+      const bar = $('[data-drag]', w);
+      bar?.addEventListener('pointerdown', (e) => {
+        if ((e.target as HTMLElement).closest('button') || window.matchMedia('(max-width: 47.99rem)').matches) return;
+        const start = { x: e.clientX, y: e.clientY, l: w.offsetLeft, t: w.offsetTop };
+        const move = (ev: PointerEvent) => {
+          const maxL = desk.clientWidth - 80;
+          const maxT = desk.clientHeight - 40;
+          w.style.left = `${Math.min(maxL, Math.max(-w.offsetWidth + 80, start.l + ev.clientX - start.x))}px`;
+          w.style.top = `${Math.min(maxT, Math.max(0, start.t + ev.clientY - start.y))}px`;
+          w.style.right = 'auto';
+        };
+        const up = () => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+      });
+    });
+
+    /* ---------------- the task, by hand ---------------- */
+    const done = new Set<number>();
+    const timerEl = $('[data-dk-timer]')!;
+    const doneEl = $('[data-dk-task-done]')!;
+    let started = 0;
+    let elapsed = 0;
+    let ticking = 0;
+    const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+    const startTimer = () => {
+      if (started || done.has(5)) return;
+      started = performance.now();
+      ticking = window.setInterval(() => {
+        elapsed = performance.now() - started;
+        timerEl.textContent = clock(elapsed);
+      }, 500);
+    };
+    const mark = (n: number) => {
+      if (done.has(n)) return;
+      done.add(n);
+      $(`[data-step="${n}"]`)?.classList.add('is-done');
+      if (n === 5) {
+        window.clearInterval(ticking);
+        doneEl.hidden = false;
+        doneEl.textContent = `One email logged in ${clock(elapsed)}. Five more and a call to go.`;
+        say('Five more to go. Or one click.');
+      }
+    };
+
+    $$('[data-open]').forEach((b) =>
+      b.addEventListener('click', () => {
+        startTimer();
+        if (b.dataset.brand) setBrand(b.dataset.brand as 'smokeball' | 'clio');
+        open(b.dataset.open!);
+      }),
+    );
+
+    // Outlook
+    $$('[data-folder-btn]').forEach((b) =>
+      b.addEventListener('click', () => {
+        $$('[data-folder-btn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        $$('[data-list]').forEach((l) => (l.hidden = l.dataset.list !== b.dataset.folderBtn));
+      }),
+    );
+    $$('[data-read]').forEach((b) =>
+      b.addEventListener('click', () => {
+        $$('[data-read]').forEach((x) => x.classList.toggle('is-on', x === b));
+        $$('[data-mail]').forEach((a) => (a.hidden = a.dataset.mail !== b.dataset.read));
+        const empty = $('[data-read-empty]');
+        if (empty) empty.hidden = true;
+        mark(1);
+      }),
+    );
+    // Notes
+    $<HTMLTextAreaElement>('[data-notes]')?.addEventListener('input', (e) => {
+      if ((e.target as HTMLTextAreaElement).value.trim().length >= 10) mark(2);
+    });
+    // Calendar
+    $$('[data-event]').forEach((b) =>
+      b.addEventListener('click', () => {
+        $$('[data-event]').forEach((x) => x.classList.toggle('is-on', x === b));
+        mark(3);
+      }),
+    );
+    // Smokeball or Clio
+    function setBrand(next: 'smokeball' | 'clio') {
+      brand = next;
+      const name = next === 'clio' ? 'Clio' : 'Smokeball';
+      $$<HTMLImageElement>('[data-pms-icon]').forEach((i) => (i.src = `/logos/software/${next}-icon.svg`));
+      $$('[data-pms-name]').forEach((n) => (n.textContent = name));
+      $$<HTMLImageElement>('[data-da-logo]').forEach((i) => (i.src = `/logos/software/${next}.svg`));
+      $$('[data-da-brand]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.daBrand === next)));
+    }
+    const find = $('[data-pms-find]')!;
+    const matter = $('[data-pms-matter]')!;
+    $<HTMLInputElement>('[data-pms-q]')?.addEventListener('input', (e) => {
+      const q = (e.target as HTMLInputElement).value.trim().toLowerCase();
+      $$('[data-matter]').forEach((b) => ((b.parentElement as HTMLElement).hidden = !b.dataset.matter!.toLowerCase().includes(q)));
+    });
+    $$('[data-matter]').forEach((b) =>
+      b.addEventListener('click', () => {
+        find.hidden = true;
+        matter.hidden = false;
+        $('[data-pms-title]')!.textContent = b.dataset.matter!;
+        mark(4);
+      }),
+    );
+    $('[data-pms-back]')?.addEventListener('click', () => {
+      find.hidden = false;
+      matter.hidden = true;
+    });
+    $<HTMLFormElement>('[data-pms-form]')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const hours = (form.elements.namedItem('hours') as HTMLInputElement).value.trim();
+      const narr = (form.elements.namedItem('narr') as HTMLInputElement).value.trim();
+      if (!hours || !narr) return;
+      const tr = document.createElement('tr');
+      tr.className = 'is-new';
+      [`12/01`, narr, hours].forEach((t) => {
+        const td = document.createElement('td');
+        td.textContent = t;
+        tr.append(td);
+      });
+      $('[data-pms-rows]')?.prepend(tr);
+      form.reset();
+      mark(5);
+    });
+
+    /* ---------------- the mark in the dock ---------------- */
+    const lines = ['Want a hand with that?', 'I can do this faster.', 'You have better things to do.'];
+    let line = 0;
+    function say(text: string) {
+      bubble.classList.remove('is-in');
+      void bubble.offsetWidth;
+      bubble.textContent = text;
+      bubble.classList.add('is-in');
+    }
+    const chatter = window.setInterval(() => {
+      if (clerk.classList.contains('is-working') || done.has(5)) return;
+      line = (line + 1) % lines.length;
+      say(lines[line]!);
+    }, 6500);
+    bubble.classList.add('is-in');
+
+    /* ---------------- the clerk's run ---------------- */
+    let run = 0;
+
+    /** Move an element to a new place in the document and animate it from where it was. */
+    function flip(el: HTMLElement, mutate: () => void, opts: { dur?: number; delay?: number; arc?: number; scale?: boolean } = {}) {
+      const a = el.getBoundingClientRect();
+      mutate();
+      const b = el.getBoundingClientRect();
+      if (reduced.matches || !b.width || !a.width) return Promise.resolve();
+      const dx = a.left - b.left;
+      const dy = a.top - b.top;
+      const sx = opts.scale === false ? 1 : a.width / b.width;
+      const sy = opts.scale === false ? 1 : a.height / b.height;
+      const mid = `translate(${dx / 2}px, ${dy / 2 - (opts.arc ?? 0)}px) scale(${(1 + sx) / 2}, ${(1 + sy) / 2})`;
+      el.style.zIndex = '5';
+      return el
+        .animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` }, { transform: mid, offset: 0.5 }, { transform: 'none' }], {
+          duration: opts.dur ?? 720,
+          delay: opts.delay ?? 0,
+          easing: EASE,
+          fill: 'backwards',
+        })
+        .finished.then(() => {
+          el.style.zIndex = '';
+        })
+        .catch(() => undefined);
+    }
+
+    function count(el: HTMLElement, to: number, ms: number, fmt: (n: number) => string) {
+      if (reduced.matches) {
+        el.textContent = fmt(to);
+        return;
+      }
+      const t0 = performance.now();
+      const from = Number(el.dataset.v ?? 0);
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / ms);
+        const v = from + (to - from) * (1 - Math.pow(1 - t, 3));
+        el.textContent = fmt(v);
+        if (t < 1) requestAnimationFrame(step);
+        else el.dataset.v = String(to);
+      };
+      requestAnimationFrame(step);
+    }
+
+    async function play() {
+      const me = ++run;
+      const alive = () => me === run;
+      window.clearInterval(chatter);
+      window.clearInterval(ticking);
+      clerk.classList.add('is-working');
+      bubble.classList.remove('is-in');
+      wins.forEach((w) => (w.hidden = true));
+      auto.innerHTML = autoHTML;
+      setBrand(brand);
+      auto.hidden = false;
+      void auto.offsetWidth;
+      auto.classList.add('is-on');
+
+      const A = <T extends HTMLElement = HTMLElement>(sel: string) => auto.querySelector<T>(sel)!;
+      const AA = (sel: string) => Array.from(auto.querySelectorAll<HTMLElement>(sel));
+      const slot = (name: string) => A(`[data-slot="${name}"]`);
+      const caption = A('[data-da-caption]');
+      const markEl = A('[data-da-mark]');
+      const say2 = (t: string) => {
+        caption.classList.remove('is-in');
+        void caption.offsetWidth;
+        caption.textContent = t;
+        caption.classList.add('is-in');
+      };
+      const think = (on: boolean) => markEl.classList.toggle('is-thinking', on);
+      const panel = (name: string) => AA('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name));
+      const ask = (q: string, yes: string, no: string) =>
+        new Promise<boolean>((resolve) => {
+          const box = A('[data-da-ask]');
+          A('[data-da-q]').textContent = q;
+          const y = A<HTMLButtonElement>('[data-da-yes]');
+          const n = A<HTMLButtonElement>('[data-da-no]');
+          y.textContent = yes;
+          n.textContent = no;
+          n.hidden = !no;
+          box.hidden = false;
+          void box.offsetWidth;
+          box.classList.add('is-in');
+          const finish = (v: boolean) => {
+            box.classList.remove('is-in');
+            box.hidden = true;
+            resolve(v);
+          };
+          y.onclick = () => finish(true);
+          n.onclick = () => finish(false);
+          y.focus({ preventScroll: true });
+        });
+
+      A('[data-da-close]').addEventListener('click', () => {
+        run++;
+        closeAuto();
+      });
+      AA('[data-da-brand]').forEach((b) => b.addEventListener('click', () => setBrand(b.dataset.daBrand as 'smokeball' | 'clio')));
+
+      const tokens = AA('.tk');
+      const name = () => (brand === 'clio' ? 'Clio' : 'Smokeball');
+
+      // 0. the mark builds itself in the middle of the screen, then takes its place
+      if (!reduced.matches) {
+        auto.classList.add('is-intro');
+        markEl.classList.add('is-building');
+        await wait(1250);
+        if (!alive()) return;
+        await flip(markEl, () => auto.classList.remove('is-intro'), { dur: 700 });
+        markEl.classList.remove('is-building');
+      }
+      const stage = A('.da-stage');
+
+      // 1. pull the day in
+      await wait(300);
+      if (!alive()) return;
+      stage.classList.add('flow-in');
+      say2('Reading what you sent today, and your calendar.');
+      A('[data-da-outlook]').classList.add('is-live');
+      A('[data-da-cal]').classList.add('is-live');
+      await wait(700);
+      const pile = slot('pile');
+      await Promise.all(
+        tokens.map((tk, i) => {
+          tk.style.setProperty('--tilt', `${((i * 37) % 9) - 4}deg`);
+          return flip(tk, () => pile.append(tk), { delay: i * 130, dur: 780, arc: 46 });
+        }),
+      );
+      if (!alive()) return;
+
+      stage.classList.remove('flow-in');
+      stage.classList.add('is-read');
+      AA('[data-da-read]').forEach((el, i) => {
+        el.textContent = i === 0 ? '6 read' : '1 call';
+        el.classList.add('is-in');
+      });
+
+      // 2. sort by matter
+      say2('Sorting by matter.');
+      think(true);
+      pile.classList.add('is-thinking');
+      await wait(1200);
+      if (!alive()) return;
+      think(false);
+      pile.classList.remove('is-thinking');
+      A('[data-da-groups]').classList.add('is-in');
+      await wait(220);
+      await Promise.all(
+        tokens.map((tk, i) => flip(tk, () => (slot(tk.dataset.group!).append(tk), tk.style.setProperty('--tilt', '0deg')), { delay: i * 90, dur: 700, arc: 18 })),
+      );
+      if (!alive()) return;
+
+      // 3. write the entries
+      say2('Writing each entry the way you would.');
+      const hoursEl = A('[data-da-hours]');
+      A('[data-da-tally]').classList.add('is-in');
+      let sum = 0;
+      for (const tk of tokens) {
+        if (tk.dataset.group === 'skip') continue;
+        tk.classList.add('is-entry');
+        sum += Number(tk.dataset.h);
+        count(hoursEl, sum, 260, (n) => n.toFixed(1));
+        await wait(300);
+        if (!alive()) return;
+      }
+      A('[data-da-group="skip"]').classList.add('is-dim');
+      await wait(500);
+
+      // 4. the attorney approves
+      const total = root.dataset.total;
+      const n = root.dataset.count;
+      say2(`${n} entries, ${total} hours. Nothing posts until you say so.`);
+      await ask(`Post ${n} entries to ${name()}?`, `Approve ${n} entries`, '');
+      if (!alive()) return;
+
+      // 5. post
+      say2(`Posting to ${name()}. Once.`);
+      A('[data-da-pms]').classList.add('is-live');
+      stage.classList.add('flow-out');
+      const rows = slot('rows');
+      await Promise.all(
+        tokens
+          .filter((tk) => tk.dataset.group !== 'skip')
+          .map((tk, i) => flip(tk, () => (rows.append(tk), tk.classList.add('is-row')), { delay: i * 150, dur: 760, arc: 30 })),
+      );
+      if (!alive()) return;
+      A('[data-da-groups]').classList.add('is-out');
+      A('[data-da-tally]').classList.remove('is-in');
+      A('[data-da-posted]').classList.add('is-in');
+      stage.classList.remove('flow-out');
+      await wait(1100);
+      if (!alive()) return;
+
+      // 6. the invoice
+      say2('Building the invoice from approved time.');
+      panel('invoice');
+      const inv = A('[data-da-inv]');
+      inv.classList.add('is-in');
+      await wait(450);
+      for (const li of AA('[data-inv-line]')) {
+        li.classList.add('is-in');
+        await wait(320);
+      }
+      const sub = A('[data-da-sub]');
+      count(sub, Number(sub.dataset.to), 700, (v) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+      await wait(900);
+      if (!alive()) return;
+      const send = await ask('The invoice is ready. Send it to the client with your note?', 'Send the invoice', 'Hold it');
+      if (!alive()) return;
+      if (send) {
+        say2('Sent. Logged with who approved it and when.');
+        inv.classList.add('is-folding');
+        A('[data-da-env]').classList.add('is-in');
+        await wait(650);
+        A('[data-da-env]').classList.add('is-sent');
+        await wait(900);
+      } else {
+        say2('Held. It waits in your queue.');
+        await wait(900);
+      }
+      if (!alive()) return;
+
+      // 7. the research
+      const research = await ask('You started a title search on Friday and did not finish it. Shall I finish it?', 'Yes, finish it', 'Not now');
+      if (!alive()) return;
+      if (research) {
+        panel('research');
+        stage.classList.add('is-research');
+        say2('Searching the county land records.');
+        const cur = A('[data-da-cursor]');
+        const browser = A('.da-browser');
+        const to = (el: HTMLElement) => {
+          const b = browser.getBoundingClientRect();
+          const r = el.getBoundingClientRect();
+          cur.style.translate = `${r.left - b.left + r.width / 2}px ${r.top - b.top + r.height / 2}px`;
+        };
+        browser.classList.add('is-in');
+        await wait(500);
+        cur.classList.add('is-in');
+        A('[data-da-query]').classList.add('is-typed');
+        to(A('[data-da-query]'));
+        await wait(900);
+        to(A('[data-da-search]'));
+        await wait(700);
+        A('[data-da-search]').classList.add('is-pressed');
+        think(true);
+        const years = A('[data-da-years]');
+        const deedRows = AA('[data-deed]');
+        A('[data-da-finding]').classList.add('is-in');
+        for (let i = 0; i < deedRows.length; i++) {
+          if (!alive()) return;
+          const row = deedRows[i]!;
+          if (row.classList.contains('is-flag')) {
+            // the lien is on another county site: the clerk goes there too
+            AA('[data-da-tab]').forEach((t, j) => t.classList.toggle('is-on', j === 1));
+            A('[data-da-urltext]').textContent = 'liens.lindencounty.example';
+            say2('Checking the county lien index as well.');
+            await wait(500);
+          }
+          row.classList.add('is-in');
+          to(row);
+          count(years, Math.round(((i + 1) / deedRows.length) * 30), 240, (v) => String(Math.round(v)));
+          await wait(330);
+        }
+        think(false);
+        cur.classList.remove('is-in');
+        A('[data-da-finding]').classList.add('is-done');
+        say2('Thirty years of that property, read and summarised. Saved to the matter for your review.');
+        await wait(2600);
+      }
+      if (!alive()) return;
+
+      // 8. the desktop
+      const tidy = await ask('One more thing. Your desktop is a mess. Shall I tidy it?', 'Yes, tidy it', 'Leave it');
+      if (!alive()) return;
+      closeAuto();
+      if (tidy) {
+        await wait(450);
+        foldersBox.classList.add('is-in');
+        await wait(250);
+        await Promise.all(
+          $$('.dk-file', filesBox).map((f, i) => {
+            const body = $(`[data-folder="${f.dataset.group}"] [data-folder-body]`, foldersBox);
+            return body ? flip(f, () => (body.append(f), f.classList.add('is-filed')), { delay: i * 110, dur: 820, arc: 40, scale: false }) : Promise.resolve();
+          }),
+        );
+        say('There. Every file in its matter.');
+        await wait(1300);
+      }
+      if (!alive()) return;
+      openModal();
+    }
+
+    function closeAuto() {
+      auto.classList.remove('is-on');
+      clerk.classList.remove('is-working');
+      window.setTimeout(() => {
+        if (!auto.classList.contains('is-on')) auto.hidden = true;
+      }, 420);
+    }
+
+    clerk.addEventListener('click', () => {
+      // a second run starts from a messy desktop again
+      filesBox.innerHTML = filesHTML;
+      foldersBox.innerHTML = foldersHTML;
+      foldersBox.classList.remove('is-in');
+      play();
+    });
+
+    /* ---------------- the pop-up ---------------- */
+    const card = $('.dk-modal-card', modal)!;
+    const sumBox = $('[data-modal-sum]', modal)!;
+    const frameBox = $('[data-modal-frame]', modal)!;
+    function openModal() {
+      const hand = $('[data-modal-hand]', modal)!;
+      hand.textContent = done.has(5)
+        ? `By hand, one email took you ${clock(elapsed)}.`
+        : started
+          ? `By hand you were ${clock(elapsed)} in, with nothing posted yet.`
+          : '';
+      hand.hidden = !hand.textContent;
+      sumBox.hidden = false;
+      frameBox.hidden = true;
+      card.classList.remove('is-booking');
+      modal.hidden = false;
+      void modal.offsetWidth;
+      modal.classList.add('is-on');
+      card.focus({ preventScroll: true });
+    }
+    function closeModal() {
+      modal.classList.remove('is-on');
+      window.setTimeout(() => (modal.hidden = true), 300);
+      say('Click me to watch it again.');
+    }
+    $('[data-modal-close]', modal)?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    modal.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+    $('[data-modal-again]', modal)?.addEventListener('click', () => {
+      closeModal();
+      clerk.click();
+    });
+    // The booking page is loaded only when the visitor asks for it.
+    $('[data-modal-book]', modal)?.addEventListener('click', () => {
+      sumBox.hidden = true;
+      frameBox.hidden = false;
+      card.classList.add('is-booking');
+      if (!$('iframe', frameBox)) {
+        const frame = document.createElement('iframe');
+        frame.src = frameBox.dataset.src!;
+        frame.title = 'Book a 30-minute call';
+        frame.loading = 'lazy';
+        frameBox.append(frame);
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-desk]').forEach(setup);
+</script>
+
+<style>
+  /* ---------- the monitor ---------- */
+  .dk {
+    --win: var(--color-paper);
+  }
+  .dk-screen {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: clamp(40rem, calc(100vh - 8.5rem), 47rem);
+    overflow: hidden;
+    border: 0.625rem solid var(--color-green-950);
+    border-radius: 1.5rem;
+    background:
+      linear-gradient(to bottom, rgb(246 241 231 / 0.86), rgb(239 232 218 / 0.92)),
+      url('/images/hero-columns-b-960.webp') right center / cover no-repeat,
+      var(--color-cream);
+    box-shadow:
+      0 0 0 1px rgb(196 150 62 / 0.5),
+      0 50px 80px -40px rgb(6 35 26 / 0.6);
+    container: dk / inline-size;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-ink-2);
+  }
+  .dk-note {
+    margin-top: 1rem;
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .dk-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.3125rem 0.875rem;
+    background: rgb(255 253 248 / 0.72);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgb(15 61 44 / 0.1);
+    font-size: 0.75rem;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+  }
+  .dk-bar-l {
+    display: flex;
+    gap: 1rem;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .dk-bar-l b {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .dk-desk {
+    position: relative;
+    min-height: 0;
+  }
+
+  /* ---------- files on the desktop ---------- */
+  .dk-file {
+    position: absolute;
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    width: 6.25rem;
+    rotate: var(--r, 0deg);
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--color-ink);
+    transition: rotate 500ms var(--ease-out);
+  }
+  .dk-file-name {
+    max-width: 100%;
+    padding: 0 0.25rem;
+    border-radius: 3px;
+    background: rgb(255 253 248 / 0.7);
+    overflow-wrap: anywhere;
+  }
+  .dk-file:global(.is-filed) {
+    position: static;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    width: auto;
+    rotate: 0deg;
+    text-align: left;
+  }
+  .dk-file:global(.is-filed) :global(img) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .dk-file:global(.is-filed) .dk-file-name {
+    background: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dk-folders {
+    position: absolute;
+    left: 1.25rem;
+    top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(2, 13.5rem);
+    gap: 1.5rem 1.25rem;
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 600ms var(--ease-out);
+    pointer-events: none;
+  }
+  .dk-folders:global(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+  .dk-folder-tab {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.25rem 0.75rem 0.1875rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--color-green-800);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-gold-200);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+  .dk-folder-body {
+    display: grid;
+    align-content: start;
+    gap: 0.3125rem;
+    min-height: 5.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-manila-500);
+    border-radius: 0 0.625rem 0.625rem 0.625rem;
+    background: linear-gradient(to bottom, #fbf5e4, #f3e8c8);
+    box-shadow: 0 14px 22px -16px rgb(60 45 10 / 0.5);
+  }
+
+  /* ---------- the task card ---------- */
+  .dk-task {
+    position: absolute;
+    z-index: 4;
+    top: 1rem;
+    right: 1rem;
+    width: 17.5rem;
+    padding: 0.875rem 1rem 0.9375rem;
+    background: var(--color-pad-100);
+    border: 1px solid rgb(122 91 0 / 0.22);
+    border-radius: var(--radius-md);
+    box-shadow: 0 18px 30px -20px rgb(60 45 10 / 0.55);
+    rotate: 0.6deg;
+  }
+  .dk-task-k {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-pad-700);
+  }
+  .dk-task-title {
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+  .dk-steps {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+    counter-reset: s;
+  }
+  .dk-steps li {
+    position: relative;
+    padding-left: 1.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-2);
+    counter-increment: s;
+    transition: color 200ms ease;
+  }
+  .dk-steps li::before {
+    content: counter(s);
+    position: absolute;
+    left: 0;
+    top: 0.0625rem;
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--color-ink-3);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-ink-3);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      scale 420ms var(--ease-pop);
+  }
+  .dk-steps li:global(.is-done) {
+    color: var(--color-ink-4);
+    text-decoration: line-through;
+  }
+  .dk-steps li:global(.is-done)::before {
+    content: '✓';
+    border-color: var(--color-green-700);
+    background: var(--color-green-700);
+    color: var(--color-paper);
+    scale: 1.08;
+  }
+  .dk-task-time {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 0.75rem;
+    padding-top: 0.625rem;
+    border-top: 1px dashed rgb(122 91 0 / 0.3);
+    font-size: 0.75rem;
+    color: var(--color-pad-700);
+  }
+  .dk-task-time b {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-ink);
+  }
+  .dk-task-done {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-redline-700);
+  }
+
+  /* ---------- windows ---------- */
+  .dk-win {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    background: var(--win);
+    border: 1px solid var(--color-rule-2);
+    border-radius: 0.75rem;
+    box-shadow:
+      0 30px 60px -28px rgb(15 20 25 / 0.55),
+      0 3px 10px rgb(15 20 25 / 0.08);
+  }
+  .dk-win[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dk-win:global(.is-open) {
+      animation: dk-open 420ms var(--ease-spring) both;
+    }
+  }
+  @keyframes dk-open {
+    from {
+      opacity: 0;
+      scale: 0.94;
+      translate: 0 1rem;
+    }
+  }
+  .dk-win-mail {
+    left: 3%;
+    top: 5%;
+    width: 58%;
+    height: 66%;
+  }
+  .dk-win-notes {
+    right: 3%;
+    top: 46%;
+    width: 27%;
+    height: 40%;
+  }
+  .dk-win-cal {
+    left: 34%;
+    top: 22%;
+    width: 31%;
+    height: 50%;
+  }
+  .dk-win-pms {
+    left: 12%;
+    top: 12%;
+    width: 56%;
+    height: 72%;
+  }
+  .dk-win-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.4375rem 0.5rem 0.4375rem 0.75rem;
+    background: var(--color-bone);
+    border-bottom: 1px solid var(--color-rule);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+  .dk-win-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+  }
+  .dk-win-x {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .dk-win-x::before {
+    content: '';
+    position: absolute;
+    inset: 0.3125rem;
+    border-radius: 50%;
+    background: var(--color-redline-600);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+  .dk-win-x:hover::before {
+    background: var(--color-redline-700);
+  }
+
+  /* Outlook */
+  .dk-mail {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr) minmax(0, 1.15fr);
+    min-height: 0;
+  }
+  .dk-mail-nav {
+    display: grid;
+    align-content: start;
+    gap: 0.125rem;
+    padding: 0.5rem;
+    background: var(--color-cream);
+    border-right: 1px solid var(--color-rule);
+  }
+  .dk-mail-nav button {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    text-align: left;
+    color: var(--color-ink-2);
+    cursor: pointer;
+  }
+  .dk-mail-nav button[disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .dk-mail-nav button[aria-pressed='true'] {
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .dk-mail-nav span {
+    color: var(--color-ink-3);
+    font-weight: 400;
+  }
+  .dk-mail-list {
+    overflow: auto;
+    border-right: 1px solid var(--color-rule);
+  }
+  .dk-mail-list[hidden] {
+    display: none;
+  }
+  .dk-mail-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    font-size: 0.78125rem;
+  }
+  button.dk-mail-row {
+    cursor: pointer;
+  }
+  button.dk-mail-row:hover,
+  .dk-mail-row:global(.is-on) {
+    background: var(--color-pad-100);
+  }
+  .dk-mail-row b {
+    font-weight: 600;
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dk-mail-row span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-ink-2);
+  }
+  .dk-mail-row i {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+  }
+  .dk-mail-row-idle {
+    opacity: 0.7;
+  }
+  .dk-mail-read {
+    padding: 0.875rem 1rem;
+    overflow: auto;
+  }
+  .dk-mail-read h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+  .dk-mail-meta {
+    margin: 0.25rem 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+  }
+  .dk-mail-empty {
+    color: var(--color-ink-3);
+  }
+
+  /* Notes */
+  .dk-notes {
+    display: block;
+    min-height: 0;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 1.4375rem, rgb(122 91 0 / 0.16) 1.4375rem 1.5rem) 0 0.5rem,
+      var(--color-pad-100);
+  }
+  .dk-notes textarea {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0.5rem 0.875rem;
+    border: 0;
+    background: transparent;
+    resize: none;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--color-ink);
+  }
+  .dk-notes textarea:focus {
+    outline: 2px solid var(--color-green-600);
+    outline-offset: -2px;
+  }
+
+  /* Calendar */
+  .dk-cal {
+    padding: 0.75rem 0.875rem;
+    overflow: auto;
+  }
+  .dk-cal-day {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .dk-cal-ev {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    gap: 0 0.5rem;
+    width: 100%;
+    margin-bottom: 0.375rem;
+    padding: 0.5rem 0.625rem;
+    border-left: 3px solid var(--color-green-600);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--color-green-50);
+    text-align: left;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .dk-cal-ev:global(.is-on) {
+    background: var(--color-pad-200);
+    border-left-color: var(--color-gold-500);
+  }
+  .dk-cal-ev i {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+  }
+  .dk-cal-ev b {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .dk-cal-ev span {
+    grid-column: 2;
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+
+  /* Smokeball or Clio */
+  .dk-pms {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .dk-pms[hidden] {
+    display: none;
+  }
+  .dk-pms-search {
+    display: block;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .dk-pms input {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    font: inherit;
+    color: var(--color-ink);
+  }
+  .dk-pms-list {
+    overflow: auto;
+  }
+  .dk-pms-list button {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    cursor: pointer;
+  }
+  .dk-pms-list button:hover {
+    background: var(--color-pad-100);
+  }
+  .dk-pms-matter {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .dk-pms-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-ink);
+  }
+  .dk-pms-back {
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .dk-pms-table {
+    display: block;
+    overflow: auto;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .dk-pms-table th,
+  .dk-pms-table :global(td) {
+    padding: 0.4375rem 0.875rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .dk-pms-table th {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .dk-pms-table :global(td:nth-child(2)) {
+    width: 100%;
+  }
+  .dk-pms-table :global(tr.is-new) {
+    background: var(--color-pad-100);
+  }
+  .dk-pms-form {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: end;
+    padding: 0.625rem 0.75rem;
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-cream);
+  }
+  .dk-pms-form span {
+    display: block;
+    margin-bottom: 0.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .dk-pms-form button {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-green-800);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    color: var(--color-paper);
+    cursor: pointer;
+  }
+
+  /* ---------- dock ---------- */
+  .dk-dock {
+    position: relative;
+    z-index: 30;
+    justify-self: center;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin: 0 0.75rem 0.625rem;
+    padding: 0.5rem 0.75rem 0.375rem;
+    background: rgb(255 253 248 / 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgb(196 150 62 / 0.35);
+    border-radius: 1.125rem;
+    box-shadow: 0 18px 30px -18px rgb(15 20 25 / 0.5);
+  }
+  .dk-app {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.1875rem;
+    min-width: 3.5rem;
+    padding: 0.125rem 0.25rem;
+    border-radius: 0.625rem;
+    font-size: 0.625rem;
+    color: var(--color-ink-2);
+    cursor: pointer;
+    transition: translate 260ms var(--ease-out);
+  }
+  .dk-app:hover {
+    translate: 0 -0.375rem;
+  }
+  .dk-app :global(img),
+  .dk-ico-cal,
+  .dk-ico-pad {
+    width: 2.125rem;
+    height: 2.125rem;
+  }
+  .dk-dock-sep {
+    align-self: stretch;
+    width: 1px;
+    margin: 0.25rem 0.25rem 0.5rem;
+    background: var(--color-rule-2);
+  }
+  /* the calendar leaf and the legal pad: ours, not another product's icon */
+  .dk-ico-cal {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 0.375rem;
+    background: var(--color-paper);
+    text-align: center;
+  }
+  .dk-ico-cal i {
+    background: var(--color-redline-600);
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-paper);
+  }
+  .dk-ico-cal b {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+  .dk-ico-pad {
+    display: block;
+    border: 1px solid rgb(122 91 0 / 0.35);
+    border-top: 0.375rem solid var(--color-pad-700);
+    border-radius: 0.25rem;
+    background:
+      linear-gradient(to right, transparent 0.375rem, rgb(198 61 50 / 0.5) 0.375rem 0.4375rem, transparent 0.4375rem),
+      repeating-linear-gradient(to bottom, transparent 0 0.3125rem, rgb(122 91 0 / 0.3) 0.3125rem 0.375rem),
+      var(--color-pad-200);
+  }
+  .dk-ico-sm {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 0.1875rem;
+  }
+  .dk-ico-sm i {
+    font-size: 0;
+    line-height: 0.25rem;
+    min-height: 0.25rem;
+  }
+  .dk-ico-sm b {
+    font-size: 0.5625rem;
+    line-height: 1.2;
+  }
+  .dk-ico-pad.dk-ico-sm {
+    border-top-width: 0.1875rem;
+  }
+
+  /* ---------- the mark, alive ---------- */
+  .cm {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: calc(var(--h) * 1.085);
+    height: var(--h);
+    overflow: hidden;
+  }
+  .cm img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: auto;
+    max-width: none;
+    height: 100%;
+  }
+  .dk-clerk {
+    color: var(--color-green-900);
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dk-clerk:not(:global(.is-working)) .cm {
+      animation: cm-hop 2600ms var(--ease-out) infinite;
+    }
+    .dk-clerk:not(:global(.is-working)) :global(.cm-p1),
+    .dk-clerk:not(:global(.is-working)) :global(.cm-p2),
+    .dk-clerk:not(:global(.is-working)) :global(.cm-p3) {
+      animation: cm-wave 2600ms var(--ease-out) infinite;
+    }
+    .dk-clerk :global(.cm-p2) {
+      animation-delay: 90ms !important;
+    }
+    .dk-clerk :global(.cm-p3) {
+      animation-delay: 180ms !important;
+    }
+    :global(.cm.is-thinking) :global(.cm-p1),
+    :global(.cm.is-thinking) :global(.cm-p2),
+    :global(.cm.is-thinking) :global(.cm-p3) {
+      animation: cm-eq 520ms ease-in-out infinite alternate;
+    }
+    :global(.cm.is-thinking) :global(.cm-p2) {
+      animation-delay: 140ms;
+    }
+    :global(.cm.is-thinking) :global(.cm-p3) {
+      animation-delay: 280ms;
+    }
+    :global(.cm.is-thinking) :global(.cm-bar1),
+    :global(.cm.is-thinking) :global(.cm-bar2) {
+      animation: cm-bar 1040ms ease-in-out infinite alternate;
+    }
+  }
+  @keyframes cm-hop {
+    0%,
+    62%,
+    100% {
+      translate: 0 0;
+    }
+    70% {
+      translate: 0 -0.75rem;
+    }
+    78% {
+      translate: 0 0;
+    }
+    85% {
+      translate: 0 -0.3125rem;
+    }
+    92% {
+      translate: 0 0;
+    }
+  }
+  @keyframes cm-wave {
+    0%,
+    66%,
+    100% {
+      translate: 0 0;
+    }
+    76% {
+      translate: 0 -8%;
+    }
+    88% {
+      translate: 0 0;
+    }
+  }
+  @keyframes cm-eq {
+    from {
+      translate: 0 6%;
+      clip-path: inset(22% 0 0 0);
+    }
+    to {
+      translate: 0 0;
+      clip-path: inset(0);
+    }
+  }
+  @keyframes cm-bar {
+    from {
+      translate: -3% 0;
+    }
+    to {
+      translate: 3% 0;
+    }
+  }
+  .dk-bubble {
+    position: absolute;
+    right: -0.25rem;
+    bottom: calc(100% + 0.875rem);
+    width: max-content;
+    max-width: 14rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
+    background: var(--color-green-800);
+    box-shadow: 0 14px 22px -12px rgb(6 35 26 / 0.7);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    color: var(--color-paper);
+    opacity: 0;
+    scale: 0.8;
+    transform-origin: 90% 100%;
+    pointer-events: none;
+  }
+  .dk-bubble:global(.is-in) {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 200ms var(--ease-out),
+      scale 480ms var(--ease-pop);
+  }
+
+  /* ---------- the clerk's run ---------- */
+  .dk-auto {
+    position: absolute;
+    z-index: 20;
+    inset: 0 0 4.5rem;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.875rem;
+    padding: 1rem 1.25rem 0.75rem;
+    background: rgb(246 241 231 / 0.94);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out);
+    overflow: auto;
+  }
+  .dk-auto[hidden] {
+    display: none;
+  }
+  .dk-auto:global(.is-on) {
+    opacity: 1;
+  }
+  .da-head {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+  .da-caption {
+    flex: 1;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.0625rem, 0.9rem + 0.7cqw, 1.5rem);
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+  .da-caption:global(.is-in) {
+    animation: da-cap 520ms var(--ease-out) both;
+  }
+  @keyframes da-cap {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+  .da-close {
+    flex: none;
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .da-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: safe center;
+    gap: 0.875rem;
+    min-height: 0;
+  }
+  .da-col {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .da-tile {
+    position: relative;
+    padding: 0.625rem 0.75rem 0.75rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition:
+      border-color 300ms ease,
+      box-shadow 500ms var(--ease-out);
+  }
+  .da-tile:global(.is-live) {
+    border-color: var(--color-gold-400);
+    box-shadow: 0 0 0 4px rgb(196 150 62 / 0.16);
+  }
+  .da-tile-h {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+  }
+  /* once read, a source is one line: its name and what was taken from it */
+  .da-stage:global(.is-read) .da-src .da-slot {
+    display: none;
+  }
+  .da-stage:global(.is-read) .da-src .da-tile-h {
+    margin-bottom: 0;
+  }
+  .da-tile-s {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    color: var(--color-green-700);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .da-tile-s:global(.is-in) {
+    opacity: 1;
+  }
+  .da-tile-s:global(.is-in)::before {
+    content: '✓ ';
+  }
+  .da-tile-h img[data-da-logo] {
+    width: auto;
+    height: 1.125rem;
+  }
+  .da-tabs {
+    display: flex;
+    gap: 0.125rem;
+    padding: 0.375rem 0.5rem 0;
+    background: var(--color-bone-2);
+  }
+  .da-tabs b {
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.4375rem 0.4375rem 0 0;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--color-ink-3);
+    transition: background-color 200ms ease;
+  }
+  .da-tabs b:global(.is-on) {
+    background: var(--color-bone);
+    color: var(--color-ink);
+  }
+  /* the intro: the mark alone, large, building itself */
+  .dk-auto:global(.is-intro) .da-stage,
+  .dk-auto:global(.is-intro) .da-caption,
+  .dk-auto:global(.is-intro) .da-close {
+    opacity: 0;
+  }
+  .da-stage,
+  .da-caption {
+    transition: opacity 500ms var(--ease-out);
+  }
+  .dk-auto:global(.is-intro) .da-mark {
+    --h: 7rem !important;
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    translate: -50% -50%;
+  }
+  .da-mark {
+    transform-origin: 0 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .da-mark:global(.is-building) :global(.cm-p1),
+    .da-mark:global(.is-building) :global(.cm-p2),
+    .da-mark:global(.is-building) :global(.cm-p3) {
+      animation: cm-rise 620ms var(--ease-out) both;
+    }
+    .da-mark:global(.is-building) :global(.cm-p2) {
+      animation-delay: 110ms;
+    }
+    .da-mark:global(.is-building) :global(.cm-p3) {
+      animation-delay: 220ms;
+    }
+    .da-mark:global(.is-building) :global(.cm-bar2) {
+      animation: cm-slide 520ms var(--ease-out) 420ms both;
+    }
+    .da-mark:global(.is-building) :global(.cm-bar1) {
+      animation: cm-slide 520ms var(--ease-out) 560ms both;
+    }
+    /* thinking: the pile is leafed through */
+    .da-pile:global(.is-thinking) .tk {
+      animation: tk-leaf 600ms ease-in-out infinite alternate;
+    }
+    .da-pile:global(.is-thinking) .tk:nth-child(even) {
+      animation-direction: alternate-reverse;
+    }
+    /* data on the move: dashes run along the gaps between the columns */
+    .da-stage:global(.flow-in) .da-mid::before,
+    .da-stage:global(.flow-out) .da-mid::after {
+      opacity: 1;
+      animation: da-flow 500ms linear infinite;
+    }
+  }
+  @keyframes cm-rise {
+    from {
+      opacity: 0;
+      clip-path: inset(100% 0 0 0);
+      translate: 0 12%;
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+      translate: none;
+    }
+  }
+  @keyframes cm-slide {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+      translate: -6% 0;
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+      translate: none;
+    }
+  }
+  @keyframes tk-leaf {
+    from {
+      translate: -0.375rem 0;
+      rotate: calc(var(--tilt, 0deg) - 1.5deg);
+    }
+    to {
+      translate: 0.375rem 0;
+      rotate: calc(var(--tilt, 0deg) + 1.5deg);
+    }
+  }
+  @keyframes da-flow {
+    to {
+      background-position: 0.75rem 0;
+    }
+  }
+  .da-mid {
+    position: relative;
+  }
+  .da-mid::before,
+  .da-mid::after {
+    content: '';
+    position: absolute;
+    top: 3.25rem;
+    width: 1.75rem;
+    height: 3px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(to right, var(--color-gold-500) 0 0.375rem, transparent 0.375rem 0.75rem);
+    opacity: 0;
+    transition: opacity 300ms ease;
+    display: none;
+  }
+  .da-mid::before {
+    right: 100%;
+  }
+  .da-mid::after {
+    left: 100%;
+  }
+  .da-slot {
+    display: grid;
+    align-content: start;
+    gap: 0.3125rem;
+    min-height: 1.75rem;
+  }
+  /* a token: an email (or the call) that becomes a time entry */
+  .tk {
+    position: relative;
+    display: grid;
+    padding: 0.375rem 0.5625rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 6px 12px -8px rgb(15 20 25 / 0.35);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    rotate: var(--tilt, 0deg);
+    transform-origin: 0 0;
+    transition:
+      rotate 500ms var(--ease-out),
+      background-color 300ms ease,
+      border-color 300ms ease;
+    will-change: transform;
+  }
+  .tk > * {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: baseline;
+    transition:
+      opacity 300ms ease,
+      translate 420ms var(--ease-out);
+  }
+  .tk b {
+    font-weight: 600;
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tk i {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  .tk-entry {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+  .tk-narr {
+    color: var(--color-ink);
+  }
+  .tk-h {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .tk:global(.is-entry) {
+    border-color: color-mix(in srgb, var(--color-green-600) 40%, transparent);
+    background: var(--color-green-50);
+  }
+  .tk:global(.is-entry) .tk-mail {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+  .tk:global(.is-entry) .tk-entry {
+    opacity: 1;
+    translate: none;
+  }
+  .tk:global(.is-row) {
+    box-shadow: none;
+    background: var(--color-paper);
+    border-color: var(--color-rule);
+  }
+  .tk:global(.is-row) .tk-narr {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .da-panel {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-height: 12rem;
+    padding: 0.875rem;
+    border: 1.5px dashed rgb(15 61 44 / 0.22);
+    border-radius: var(--radius-lg);
+    background: rgb(255 253 248 / 0.55);
+  }
+  .da-panel[hidden] {
+    display: none;
+  }
+  .da-pile {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 22rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .da-pile:empty {
+    min-height: 0;
+  }
+  .da-groups {
+    display: grid;
+    gap: 0.75rem;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 600ms var(--ease-out);
+  }
+  .da-groups:global(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+  .da-groups:global(.is-out) {
+    opacity: 0.35;
+  }
+  .da-group-tab {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.1875rem 0.625rem 0.125rem;
+    border-radius: 0.4375rem 0.4375rem 0 0;
+    background: var(--color-green-800);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-gold-200);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+  .da-group .da-slot {
+    min-height: 2.25rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-manila-500);
+    border-radius: 0 0.5rem 0.5rem 0.5rem;
+    background: linear-gradient(to bottom, #fbf5e4, #f3e8c8);
+  }
+  .da-group-skip .da-group-tab {
+    background: var(--color-ink-3);
+    color: var(--color-paper);
+  }
+  .da-group-skip {
+    transition: opacity 500ms ease;
+  }
+  .da-group-skip:global(.is-dim) {
+    opacity: 0.45;
+  }
+  .da-tally {
+    justify-self: end;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .da-tally:global(.is-in) {
+    opacity: 1;
+  }
+  .da-tally b {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-ink);
+  }
+  /* destination */
+  .da-switch {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--color-bone);
+  }
+  .da-switch button {
+    padding: 0.1875rem 0.5625rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--color-ink-3);
+    cursor: pointer;
+  }
+  .da-switch button[aria-pressed='true'] {
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+    color: var(--color-ink);
+  }
+  .da-pms-k {
+    margin-bottom: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .da-rows {
+    min-height: 6rem;
+  }
+  .da-posted {
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.5rem;
+    opacity: 0;
+    scale: 1.6;
+  }
+  .da-posted:global(.is-in) {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 90ms linear,
+      scale 300ms var(--ease-thump);
+  }
+  /* invoice */
+  .da-inv {
+    justify-self: center;
+    width: min(100%, 24rem);
+    padding: 1rem 1.125rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+    opacity: 0;
+    translate: 0 1rem;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 700ms var(--ease-spring),
+      scale 600ms var(--ease-in-out);
+    transform-origin: 50% 40%;
+  }
+  .da-inv:global(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+  .da-inv:global(.is-folding) {
+    opacity: 0;
+    scale: 0.2 0.12;
+  }
+  .da-inv-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-ink);
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+  }
+  .da-inv-h b {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    color: var(--color-ink);
+  }
+  .da-inv li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2rem 4rem;
+    gap: 0.5rem;
+    padding: 0.4375rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: 0.75rem;
+    opacity: 0;
+    translate: 0 -0.375rem;
+    transition:
+      opacity 300ms ease,
+      translate 500ms var(--ease-spring);
+  }
+  .da-inv li:global(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+  .da-inv li i,
+  .da-inv li b {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    text-align: right;
+  }
+  .da-inv-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 0.5rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .da-inv-sub b {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .da-inv-foot {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-ink-3);
+  }
+  .da-env {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    margin: -1.5rem 0 0 -2.25rem;
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 300ms ease 250ms,
+      scale 500ms var(--ease-pop) 250ms,
+      translate 800ms var(--ease-in-out);
+  }
+  .da-env svg {
+    display: block;
+    fill: var(--color-paper);
+    stroke: var(--color-green-800);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 10px 12px rgb(15 20 25 / 0.25));
+  }
+  .da-env:global(.is-in) {
+    opacity: 1;
+    scale: 1;
+  }
+  .da-env:global(.is-sent) {
+    opacity: 0;
+    translate: 60cqw -6rem;
+    scale: 0.6;
+    transition:
+      opacity 300ms ease 500ms,
+      scale 800ms var(--ease-in-out),
+      translate 800ms var(--ease-in-out);
+  }
+  /* research */
+  .da-research {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .da-browser {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lift);
+    opacity: 0;
+    translate: 0 1rem;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 700ms var(--ease-spring);
+  }
+  .da-browser:global(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+  .da-url {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    padding: 0.4375rem 0.625rem;
+    background: var(--color-bone);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .da-url span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-rule-2);
+  }
+  .da-url i {
+    flex: 1;
+    margin-left: 0.375rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .da-page {
+    padding: 0.75rem 0.875rem 0.875rem;
+  }
+  .da-page-h {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .da-query {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+  }
+  .da-query span {
+    flex: 1;
+    padding: 0.3125rem 0.625rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink);
+    clip-path: inset(0 100% 0 0 round var(--radius-sm));
+    box-shadow: 0 0 0 100vmax var(--color-paper) inset;
+  }
+  .da-query span:global(.is-typed) {
+    clip-path: inset(0 round var(--radius-sm));
+    transition: clip-path 800ms steps(13, end);
+  }
+  .da-query b {
+    padding: 0.3125rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-ink-2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-paper);
+    transition: scale 160ms var(--ease-out);
+  }
+  .da-query b:global(.is-pressed) {
+    scale: 0.94;
+    background: var(--color-green-800);
+  }
+  .da-page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+  }
+  .da-page td {
+    padding: 0.25rem 0.375rem;
+    border-bottom: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+  .da-page td:nth-child(2) {
+    width: 100%;
+    white-space: normal;
+  }
+  .da-page tr {
+    opacity: 0;
+    transition:
+      opacity 240ms ease,
+      background-color 900ms ease;
+  }
+  .da-page tr:global(.is-in) {
+    opacity: 1;
+    animation: da-scan 900ms ease both;
+  }
+  .da-page tr:global(.is-in.is-flag) {
+    background: var(--color-redline-100);
+    animation: none;
+    color: var(--color-redline-700);
+    font-weight: 600;
+  }
+  @keyframes da-scan {
+    0% {
+      background: var(--color-pad-200);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+  .da-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    opacity: 0;
+    translate: 60% 120%;
+    transition:
+      opacity 260ms ease,
+      translate 620ms var(--ease-in-out);
+    filter: drop-shadow(0 2px 3px rgb(15 20 25 / 0.35));
+    pointer-events: none;
+  }
+  .da-cursor:global(.is-in) {
+    opacity: 1;
+  }
+  .da-cursor path {
+    fill: var(--color-ink);
+    stroke: var(--color-paper);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .da-finding {
+    padding: 0.875rem 1rem;
+    background: var(--color-green-800);
+    border-radius: var(--radius-md);
+    color: var(--color-green-100);
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 600ms var(--ease-out);
+  }
+  .da-finding:global(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+  .da-finding-k {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-gold-400);
+  }
+  .da-finding-big {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    color: var(--color-paper);
+  }
+  .da-finding-big b {
+    font-size: 2.5rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-gold-200);
+  }
+  .da-finding ul {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .da-finding li {
+    opacity: 0;
+    translate: 0 0.375rem;
+    transition:
+      opacity 300ms ease,
+      translate 500ms var(--ease-out);
+  }
+  .da-finding:global(.is-done) li {
+    opacity: 1;
+    translate: none;
+  }
+  .da-finding:global(.is-done) li:nth-child(2) {
+    transition-delay: 200ms;
+  }
+  .da-finding:global(.is-done) li:nth-child(3) {
+    transition-delay: 400ms;
+  }
+  .da-finding li b {
+    color: var(--color-paper);
+  }
+  .da-finding li:global(.is-flag) {
+    color: var(--color-gold-200);
+  }
+  /* the question */
+  .da-ask {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.875rem 1rem 0.875rem 1.25rem;
+    background: var(--color-green-800);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 40px -20px rgb(6 35 26 / 0.75);
+    color: var(--color-paper);
+    opacity: 0;
+    translate: 0 1rem;
+  }
+  .da-ask[hidden] {
+    display: none;
+  }
+  .da-ask:global(.is-in) {
+    opacity: 1;
+    translate: none;
+    transition:
+      opacity 300ms var(--ease-out),
+      translate 620ms var(--ease-spring);
+  }
+  .da-ask p {
+    flex: 1 1 16rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+  .da-ask-btns {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .da-yes,
+  .da-no {
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+  .da-yes {
+    background: var(--color-gold-400);
+    color: var(--color-green-950);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .da-ask:global(.is-in) .da-yes {
+      animation: da-nudge 1800ms var(--ease-out) 900ms infinite;
+    }
+  }
+  @keyframes da-nudge {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(216 180 108 / 0.6);
+    }
+    60% {
+      box-shadow: 0 0 0 12px rgb(216 180 108 / 0);
+    }
+  }
+  .da-yes:hover {
+    background: var(--color-gold-200);
+  }
+  .da-no {
+    color: var(--color-green-200);
+  }
+  .da-no[hidden] {
+    display: none;
+  }
+
+  /* ---------- the pop-up ---------- */
+  .dk-modal {
+    position: absolute;
+    z-index: 50;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(6 35 26 / 0.55);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .dk-modal[hidden] {
+    display: none;
+  }
+  .dk-modal:global(.is-on) {
+    opacity: 1;
+  }
+  .dk-modal-card {
+    position: relative;
+    width: min(100%, 31rem);
+    max-height: 100%;
+    overflow: auto;
+    padding: 1.75rem 1.75rem 1.5rem;
+    background: var(--color-paper);
+    border-radius: var(--radius-xl);
+    box-shadow:
+      inset 0 4px 0 var(--color-gold-500),
+      0 40px 70px -30px rgb(0 0 0 / 0.7);
+    scale: 0.94;
+    translate: 0 1rem;
+    transition:
+      scale 520ms var(--ease-spring),
+      translate 520ms var(--ease-spring),
+      width 400ms var(--ease-out);
+  }
+  .dk-modal:global(.is-on) .dk-modal-card {
+    scale: 1;
+    translate: none;
+  }
+  .dk-modal-card:global(.is-booking) {
+    width: min(100%, 46rem);
+    height: 100%;
+    display: grid;
+    padding: 1rem;
+  }
+  .dk-modal-x {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--color-bone);
+    cursor: pointer;
+  }
+  .dk-modal-x::before,
+  .dk-modal-x::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.875rem;
+    height: 1.5px;
+    margin: -0.75px 0 0 -0.4375rem;
+    background: var(--color-ink);
+    rotate: 45deg;
+  }
+  .dk-modal-x::after {
+    rotate: -45deg;
+  }
+  .dk-modal-k {
+    padding-right: 2.5rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-gold-700);
+  }
+  .dk-modal-title {
+    margin-top: 0.375rem;
+    padding-right: 2rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.625rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+  .dk-modal-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding: 1rem 0;
+    border-block: 1px solid var(--color-rule);
+  }
+  .dk-modal-stats b {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--color-green-800);
+  }
+  .dk-modal-stats span {
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+  .dk-modal-hand {
+    margin-top: 0.875rem;
+    color: var(--color-ink-2);
+  }
+  .dk-modal-hand[hidden] {
+    display: none;
+  }
+  .dk-modal-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .dk-modal-book {
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+    border-radius: var(--radius-md);
+    background: var(--color-green-800);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--color-paper);
+    cursor: pointer;
+  }
+  .dk-modal-book:hover {
+    background: var(--color-green-700);
+  }
+  .dk-modal-again {
+    min-height: 3rem;
+    padding-inline: 0.5rem;
+    font-weight: 500;
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .dk-modal-frame {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.625rem;
+    min-height: 24rem;
+  }
+  .dk-modal-frame[hidden] {
+    display: none;
+  }
+  .dk-modal-frame-h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding: 0.25rem 3rem 0 0.25rem;
+    color: var(--color-ink);
+  }
+  .dk-modal-frame-h a {
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .dk-modal-frame :global(iframe) {
+    width: 100%;
+    height: 100%;
+    min-height: 22rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+  }
+
+  /* ---------- wide: three columns for the run ---------- */
+  @container dk (min-width: 52rem) {
+    .da-stage {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 0.95fr);
+      gap: 1.75rem;
+    }
+    .da-mid::before,
+    .da-mid::after {
+      display: block;
+    }
+    .tk {
+      padding: 0.5rem 0.6875rem;
+      font-size: 0.8125rem;
+    }
+    .da-slot {
+      gap: 0.375rem;
+    }
+    /* the search takes the clerk's table and the emptied source column */
+    .da-stage:global(.is-research) .da-src {
+      display: none;
+    }
+    .da-stage:global(.is-research) .da-mid {
+      grid-column: 1 / span 2;
+    }
+    .da-stage:global(.is-research) .da-mid::before {
+      display: none;
+    }
+    .da-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .da-research {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .dk-auto {
+      padding: 1.25rem 1.75rem 1rem;
+    }
+  }
+
+  /* ---------- narrow: windows fill the desktop, fewer files ---------- */
+  @container dk (max-width: 47.99rem) {
+    .dk-win {
+      inset: 0.5rem 0.5rem 2.75rem !important;
+      width: auto;
+      height: auto;
+    }
+    .da-stage:global(.is-read) .da-src {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dk-task {
+      position: static;
+      width: auto;
+      margin: 0.5rem;
+      rotate: none;
+    }
+    .dk-file:nth-child(n + 6):not(:global(.is-filed)) {
+      display: none;
+    }
+    .dk-file {
+      scale: 0.86;
+    }
+    .dk-files {
+      position: absolute;
+      inset: 55% 0 0;
+    }
+    .dk-folders {
+      top: auto;
+      bottom: 0.5rem;
+      left: 0.5rem;
+      right: 0.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .dk-folder-body {
+      min-height: 3rem;
+      padding: 0.375rem 0.5rem;
+    }
+    .dk-mail {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(5rem, 1fr) minmax(0, 1.2fr);
+    }
+    .dk-mail-nav {
+      display: flex;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .dk-mail-nav button {
+      gap: 0.375rem;
+    }
+    .dk-mail-list {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .dk-pms-form {
+      grid-template-columns: 4rem minmax(0, 1fr);
+    }
+    .dk-pms-form button {
+      grid-column: 1 / -1;
+    }
+    .dk-dock {
+      gap: 0.125rem;
+      padding-inline: 0.375rem;
+    }
+    .dk-app {
+      min-width: 2.75rem;
+      font-size: 0.5625rem;
+    }
+    .dk-app :global(img),
+    .dk-ico-cal,
+    .dk-ico-pad {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+    .dk-dock-sep {
+      margin-inline: 0.0625rem;
+    }
+    .dk-bar-l span {
+      display: none;
+    }
+    .da-close {
+      display: none;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .dk-screen {
+      height: clamp(38rem, calc(100vh - 6rem), 46rem);
+      border-width: 0.375rem;
+      border-radius: 1.125rem;
+    }
+  }
+</style>
