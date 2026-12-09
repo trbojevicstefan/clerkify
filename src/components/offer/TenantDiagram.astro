@@ -1,0 +1,441 @@
+---
+/**
+ * TenantDiagram: "Where data lives" on /security/. One box is the firm's own server
+ * or tenant; Outlook, the clerk and the practice management system are inside it.
+ * When it comes into view the work moves between the three, inside the box; a copy
+ * that heads for the wall (towards "model training") is stopped there; and the key
+ * that was lent for the build is handed back to the firm, and our access is struck
+ * out. Plays when it comes into view and again when it comes back.
+ *
+ *   <TenantDiagram class="mt-12" />
+ */
+import '../../styles/scenes.css';
+import FileIcon from '../marks/FileIcon.astro';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<figure class:list={['td', className]}>
+  <div class="td-stage" aria-hidden="true" data-reveal-group data-scene-replay>
+    <div class="td-box">
+      <p class="td-box-k">Your server or cloud tenant</p>
+      <div class="td-row">
+        <span class="td-node"><FileIcon type="outlook" size={22} />Outlook</span>
+        <span class="td-link"><span class="td-dot td-dot-a"></span></span>
+        <span class="td-node td-clerk"><img src="/brand/clerkify-mark-160.png" width="24" height="22" alt="" />Your clerk</span>
+        <span class="td-link"><span class="td-dot td-dot-b"></span></span>
+        <span class="td-node">
+          <img src="/logos/software/smokeball-icon.svg" width="20" height="20" alt="" />
+          <img src="/logos/software/clio-icon.svg" width="20" height="20" alt="" />
+          Matter
+        </span>
+      </div>
+      <div class="td-foot">
+        <span class="td-chip td-log">Audit log<i></i><i></i><i></i></span>
+        <span class="td-chip td-keys">
+          Keys
+          <span class="td-slot">Your firm<span class="td-key td-key-firm"><svg viewBox="0 0 24 12" width="24" height="12"><circle cx="5" cy="6" r="3.5" /><path d="M8.5 6H22M18 6v3.5M14.5 6v2.5" /></svg></span></span>
+        </span>
+      </div>
+      {/* a copy heading out is stopped at the wall */}
+      <span class="td-leak"><span class="td-dot td-dot-x"></span></span>
+      <span class="td-stop"></span>
+    </div>
+    <ul class="td-out">
+      <li class="td-out-item td-no">Model training</li>
+      <li class="td-out-item td-no">Anyone you did not allow</li>
+      <li class="td-out-item td-us">
+        <span class="td-us-t">Clerkify, during the build</span>
+        <span class="td-key td-key-us"><svg viewBox="0 0 24 12" width="24" height="12"><circle cx="5" cy="6" r="3.5" /><path d="M8.5 6H22M18 6v3.5M14.5 6v2.5" /></svg></span>
+        <span class="td-us-after">Access removed at handover</span>
+      </li>
+    </ul>
+  </div>
+  <figcaption class="sr-only">
+    The clerk, Outlook and your practice management system run inside your own server or cloud tenant. Matter data moves between
+    them there and is not sent out to train a model. At handover your firm holds the keys and our access is removed.
+  </figcaption>
+</figure>
+
+<script>
+  import '../../scripts/scenes';
+</script>
+
+<style>
+  .td-stage {
+    display: grid;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+  @media (min-width: 56rem) {
+    .td-stage {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      gap: 2.5rem;
+    }
+  }
+  /* the firm's own walls */
+  .td-box {
+    position: relative;
+    padding: 1.25rem 1.25rem 1.375rem;
+    border: 2px solid var(--color-green-800);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(to bottom, var(--color-green-50), var(--color-paper));
+    box-shadow: 0 30px 44px -30px rgb(6 35 26 / 0.45);
+  }
+  .td-box-k {
+    position: absolute;
+    top: -0.75rem;
+    left: 1rem;
+    padding: 0.1875rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-green-800);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-gold-200);
+  }
+  .td-row {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  @media (min-width: 40rem) {
+    .td-row {
+      grid-template-columns: auto minmax(1.5rem, 1fr) auto minmax(1.5rem, 1fr) auto;
+      align-items: center;
+      gap: 0;
+    }
+  }
+  .td-node {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+  .td-clerk {
+    border: 1.5px solid var(--color-green-800);
+    font-family: var(--font-display);
+  }
+  .td-link {
+    position: relative;
+    display: none;
+    height: 2px;
+    margin-inline: 0.375rem;
+    background: repeating-linear-gradient(to right, var(--color-gold-500) 0 6px, transparent 6px 11px);
+    container-type: inline-size;
+  }
+  @media (min-width: 40rem) {
+    .td-link {
+      display: block;
+    }
+  }
+  .td-dot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-top: -0.3125rem;
+    border-radius: 50%;
+    background: var(--color-green-600);
+    box-shadow: 0 0 0 3px rgb(31 107 79 / 0.2);
+    opacity: 0;
+  }
+  .td-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1.125rem;
+    padding-top: 1rem;
+    border-top: 1px dashed color-mix(in srgb, var(--color-green-600) 35%, transparent);
+  }
+  .td-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-2);
+  }
+  .td-log i {
+    width: 1.125rem;
+    height: 0.25rem;
+    border-radius: 2px;
+    background: var(--color-green-500);
+    transform-origin: left;
+  }
+  .td-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-gold-100);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .td-key {
+    display: inline-flex;
+    color: var(--color-gold-600);
+  }
+  .td-key svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  /* the attempt to leave */
+  .td-leak {
+    position: absolute;
+    right: 0;
+    top: 2.75rem;
+    width: 5.5rem;
+    height: 0.625rem;
+    display: none;
+  }
+  .td-stop {
+    position: absolute;
+    right: -0.6875rem;
+    top: 2.375rem;
+    display: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 2px solid var(--color-redline-600);
+    border-radius: 50%;
+    background: var(--color-paper);
+    opacity: 0;
+    scale: 0.6;
+  }
+  .td-stop::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.75rem;
+    height: 2px;
+    margin: -1px 0 0 -0.375rem;
+    background: var(--color-redline-600);
+    rotate: -45deg;
+  }
+  @media (min-width: 56rem) {
+    .td-leak,
+    .td-stop {
+      display: block;
+    }
+  }
+  .td-dot-x {
+    background: var(--color-redline-600);
+    box-shadow: 0 0 0 3px rgb(198 61 50 / 0.18);
+  }
+  /* outside the walls */
+  .td-out {
+    display: grid;
+    align-content: center;
+    gap: 0.625rem;
+  }
+  .td-out-item {
+    position: relative;
+    padding: 0.75rem 1rem;
+    border: 1.5px dashed var(--color-rule-2);
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    color: var(--color-ink-3);
+  }
+  .td-no {
+    padding-left: 2.5rem;
+  }
+  .td-no::before {
+    content: '';
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    margin-top: -0.5rem;
+    border: 1.5px solid var(--color-redline-600);
+    border-radius: 50%;
+    background: linear-gradient(-45deg, transparent 46%, var(--color-redline-600) 46% 54%, transparent 54%);
+  }
+  .td-us {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .td-us-t {
+    background-image: linear-gradient(var(--color-redline-600), var(--color-redline-600));
+    background-repeat: no-repeat;
+    background-position: 0 58%;
+    background-size: 100% 2px;
+    width: fit-content;
+  }
+  .td-us .td-key {
+    position: absolute;
+    right: 0.875rem;
+    top: 0.75rem;
+    opacity: 0;
+  }
+  .td-us-after {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-green-800);
+  }
+
+  /* ---------- the motion ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .td-stage:global(.is-in) .td-dot-a {
+      animation: td-run 1100ms var(--ease-in-out) 500ms 3 both;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-dot-b {
+      animation: td-run 1100ms var(--ease-in-out) 1050ms 3 both;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-log i {
+      animation: td-log 520ms var(--ease-out) both;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-log i:nth-of-type(1) {
+      animation-delay: 1500ms;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-log i:nth-of-type(2) {
+      animation-delay: 2600ms;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-log i:nth-of-type(3) {
+      animation-delay: 3700ms;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-dot-x {
+      animation: td-leak 1500ms var(--ease-in-out) 4000ms both;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-stop {
+      animation: td-stop 900ms var(--ease-pop) 4700ms both;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-no {
+      animation: td-refuse 700ms var(--ease-out) 4800ms both;
+    }
+    /* the handover: our line is struck, the key is in the firm's hand */
+    :global(html.js) .td-stage:not(:global(.is-in)) .td-us-t {
+      background-size: 0 2px;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-us-t {
+      transition: background-size 620ms var(--ease-in-out) 6000ms;
+    }
+    :global(html.js) .td-stage:not(:global(.is-in)) .td-us-after,
+    :global(html.js) .td-stage:not(:global(.is-in)) .td-key-firm {
+      opacity: 0;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-us-after {
+      transition: opacity 400ms ease 6500ms;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-key-us {
+      animation: td-key-out 900ms var(--ease-in-out) 5400ms both;
+    }
+    :global(html.js) .td-stage:global(.is-in) .td-key-firm {
+      animation: td-key-in 620ms var(--ease-pop) 6200ms both;
+    }
+  }
+  @keyframes td-run {
+    0% {
+      translate: 0 0;
+      opacity: 0;
+    }
+    15%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      translate: calc(100cqw - 0.625rem) 0;
+      opacity: 0;
+    }
+  }
+  @keyframes td-log {
+    from {
+      scale: 0 1;
+      background: var(--color-gold-400);
+    }
+  }
+  @keyframes td-leak {
+    0% {
+      translate: 0 0;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    52% {
+      translate: 4.5rem 0;
+    }
+    62% {
+      translate: 3.75rem 0;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      translate: 0 0;
+      opacity: 0;
+    }
+  }
+  @keyframes td-stop {
+    0% {
+      opacity: 0;
+      scale: 0.6;
+    }
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes td-refuse {
+    0%,
+    100% {
+      transform: none;
+    }
+    30% {
+      transform: translateX(4px);
+    }
+    60% {
+      transform: translateX(-2px);
+    }
+  }
+  @keyframes td-key-out {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+    }
+    20%,
+    60% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    100% {
+      opacity: 0;
+      translate: -6rem 1.5rem;
+    }
+  }
+  @keyframes td-key-in {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+</style>

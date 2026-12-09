@@ -20,6 +20,8 @@ import RedlineWeek from '../components/scenes/RedlineWeek.astro';
 import AskedAndAnswered from '../components/scenes/AskedAndAnswered.astro';
 import ClosingCta from '../components/scenes/ClosingCta.astro';
 import AuditLog from '../components/offer/AuditLog.astro';
+import AllowList from '../components/offer/AllowList.astro';
+import TenantDiagram from '../components/offer/TenantDiagram.astro';
 import DutyMap from '../components/offer/DutyMap.astro';
 import OpinionQuote from '../components/offer/OpinionQuote.astro';
 import '../components/offer/offer.css';
@@ -94,6 +96,7 @@ const questions = [
       layout="inline"
       items={['Approval on every write', 'Infrastructure you control', 'No training on client data']}
     />
+    <AllowList slot="figure" class="sec-allow" />
   </PageHero>
 
   <!-- Approval on every write (paper, continues the hero): ApprovalGate and the pad note -->
@@ -150,7 +153,8 @@ const questions = [
       title="Your server, your tenant, your keys."
       lead="The clerk runs on infrastructure your firm controls: your own server, a VPS or your cloud tenant. Matter data is retrieved for the task at hand. It is not used to train a model."
     />
-    <div class="sec-data mt-12">
+    <TenantDiagram class="mt-12" />
+    <div class="sec-data mt-14">
       <PointGrid
         items={[
           {
