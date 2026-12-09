@@ -151,20 +151,30 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   <div class="dk-screen">
     <div class="dk-bar" aria-hidden="true">
       <span class="dk-bar-l"><b>Marsh Whitfield LLP</b><span>File</span><span>Edit</span><span>View</span></span>
-      <span class="dk-bar-r">Tue Dec 1 · 7:58 pm</span>
+      <span class="dk-bar-r">Tue Dec 1 · <span data-dk-clock>7:58 pm</span></span>
     </div>
 
     <div class="dk-desk" data-dk-desk>
       <div class="dk-files" data-dk-files>
         {
           files.map((f) => (
-            <span class="dk-file" data-group={f.group} style={`left:${f.x}%;top:${f.y}%;--r:${f.r}deg`}>
+            <span class="dk-file" data-group={f.group} data-type={f.type} style={`left:${f.x}%;top:${f.y}%;--r:${f.r}deg`}>
               <FileIcon type={f.type} size={38} />
               <span class="dk-file-name">{f.name}</span>
             </span>
           ))
         }
       </div>
+      {/* the bin: nothing goes in it (see the script) */}
+      <span class="dk-trash" data-dk-trash aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="40" height="40">
+          <path class="dk-trash-lid" d="M12 13h24M19 13v-3h10v3" />
+          <path d="M14.5 17h19l-1.6 21.5a2 2 0 0 1-2 1.800H18.100a2 2 0 0 1-2-1.800Z" />
+          <path d="M20.5 22v13M24 22v13M27.5 22v13" />
+        </svg>
+        <span class="dk-file-name">Bin</span>
+      </span>
+      <span class="dk-band" data-dk-band aria-hidden="true"></span>
       <div class="dk-folders" data-dk-folders aria-hidden="true">
         {
           [...groups, { id: 'misc', name: 'To sort: 1' }].map((g) => (
@@ -280,6 +290,35 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
         </div>
       </section>
 
+      {/* ---- Calculator ---- */}
+      <section class="dk-win dk-win-calc" data-win="calc" hidden aria-label="Calculator">
+        <header class="dk-win-bar" data-drag>
+          <span class="dk-win-title"><span class="dk-ico-calc dk-ico-sm" aria-hidden="true"></span>Calculator</span>
+          <button type="button" class="dk-win-x" data-close aria-label="Close Calculator"></button>
+        </header>
+        <div class="dk-calc" data-calc>
+          <output class="dk-calc-out" data-calc-out>0</output>
+          {
+            ['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='].map((k) => (
+              <button type="button" data-key={k} class:list={[/[÷×−+=]/.test(k) && 'is-op', k === '0' && 'is-wide']}>
+                {k}
+              </button>
+            ))
+          }
+        </div>
+      </section>
+
+      {/* ---- a file, opened ---- */}
+      <section class="dk-win dk-win-view" data-win="view" hidden aria-label="Preview">
+        <header class="dk-win-bar" data-drag>
+          <span class="dk-win-title"><img data-view-icon src="/logos/files/docx.svg" width="16" height="16" alt="" /><span data-view-name>Preview</span></span>
+          <button type="button" class="dk-win-x" data-close aria-label="Close preview"></button>
+        </header>
+        <div class="dk-view" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
       {/* ---- Smokeball or Clio ---- */}
       <section class="dk-win dk-win-pms" data-win="pms" hidden aria-label="Practice management">
         <header class="dk-win-bar" data-drag>
@@ -341,6 +380,10 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       <button type="button" class="dk-app" data-open="notes">
         <span class="dk-ico-pad" aria-hidden="true"></span>
         <span>Notes</span>
+      </button>
+      <button type="button" class="dk-app" data-open="calc">
+        <span class="dk-ico-calc" aria-hidden="true"></span>
+        <span>Calculator</span>
       </button>
       <button type="button" class="dk-app" data-open="pms" data-brand="smokeball">
         <img src="/logos/software/smokeball-icon.svg" width="34" height="34" alt="" />
@@ -578,6 +621,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
         if ((e.target as HTMLElement).closest('button') || window.matchMedia('(max-width: 47.99rem)').matches) return;
         const start = { x: e.clientX, y: e.clientY, l: w.offsetLeft, t: w.offsetTop };
         const move = (ev: PointerEvent) => {
+          ev.preventDefault();
           const maxL = desk.clientWidth - 80;
           const maxT = desk.clientHeight - 40;
           w.style.left = `${Math.min(maxL, Math.max(-w.offsetWidth + 80, start.l + ev.clientX - start.x))}px`;
@@ -592,6 +636,133 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
         window.addEventListener('pointerup', up);
       });
     });
+
+    /* ---------------- the desktop: icons you can pick up ---------------- */
+    const band = $('[data-dk-band]')!;
+    const trash = $('[data-dk-trash]')!;
+    const fileOf = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.<HTMLElement>('.dk-file:not(.is-filed)') ?? null;
+    const selectOnly = (f: HTMLElement | null) => $$('.dk-file', filesBox).forEach((x) => x.classList.toggle('is-sel', x === f));
+    const hits = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+    desk.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const target = e.target as HTMLElement;
+      const file = fileOf(target);
+      const box = desk.getBoundingClientRect();
+      if (file) {
+        // pick the icon up
+        e.preventDefault();
+        selectOnly(file);
+        const home = { left: file.style.left, top: file.style.top };
+        const start = { x: e.clientX, y: e.clientY, l: file.offsetLeft, t: file.offsetTop };
+        let moved = false;
+        const move = (ev: PointerEvent) => {
+          const dx = ev.clientX - start.x;
+          const dy = ev.clientY - start.y;
+          if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+          moved = true;
+          file.classList.add('is-held');
+          file.style.left = `${Math.min(box.width - 60, Math.max(-20, start.l + dx))}px`;
+          file.style.top = `${Math.min(box.height - 50, Math.max(0, start.t + dy))}px`;
+          trash.classList.toggle('is-over', hits(file.getBoundingClientRect(), trash.getBoundingClientRect()));
+        };
+        const up = () => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          file.classList.remove('is-held');
+          if (trash.classList.contains('is-over')) {
+            // nothing is thrown away here
+            trash.classList.remove('is-over');
+            file.classList.add('is-back');
+            file.style.left = home.left;
+            file.style.top = home.top;
+            window.setTimeout(() => file.classList.remove('is-back'), 600);
+            say('Careful. That one is discoverable.');
+          }
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        return;
+      }
+      if (target !== desk && target !== filesBox) return;
+      // empty desktop: a selection rectangle
+      selectOnly(null);
+      const sx = e.clientX - box.left;
+      const sy = e.clientY - box.top;
+      const move = (ev: PointerEvent) => {
+        const x = Math.min(box.width, Math.max(0, ev.clientX - box.left));
+        const y = Math.min(box.height, Math.max(0, ev.clientY - box.top));
+        band.style.left = `${Math.min(sx, x)}px`;
+        band.style.top = `${Math.min(sy, y)}px`;
+        band.style.width = `${Math.abs(x - sx)}px`;
+        band.style.height = `${Math.abs(y - sy)}px`;
+        band.classList.add('is-on');
+        const r = band.getBoundingClientRect();
+        $$('.dk-file:not(.is-filed)', filesBox).forEach((f) => f.classList.toggle('is-sel', hits(f.getBoundingClientRect(), r)));
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        band.classList.remove('is-on');
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+    // a double click opens the file
+    desk.addEventListener('dblclick', (e) => {
+      const file = fileOf(e.target);
+      if (!file) return;
+      const type = file.dataset.type ?? 'docx';
+      const icons: Record<string, string> = { pdf: 'pdf', docx: 'docx', xlsx: 'xlsx', zip: 'zip', jpg: 'photo' };
+      $<HTMLImageElement>('[data-view-icon]')!.src = `/logos/files/${icons[type] ?? 'docx'}.svg`;
+      $('[data-view-name]')!.textContent = $('.dk-file-name', file)?.textContent ?? 'Preview';
+      wins.get('view')!.dataset.kind = type;
+      open('view');
+    });
+
+    // the clock in the bar keeps time from 7:58 pm
+    const clockEl = $('[data-dk-clock]');
+    const loaded = Date.now();
+    window.setInterval(() => {
+      const mins = 19 * 60 + 58 + Math.floor((Date.now() - loaded) / 60000);
+      const h = Math.floor(mins / 60) % 24;
+      if (clockEl) clockEl.textContent = `${((h + 11) % 12) + 1}:${String(mins % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+    }, 15000);
+
+    /* ---------------- the calculator ---------------- */
+    const out = $('[data-calc-out]');
+    const calc = { cur: '0', prev: null as number | null, op: '', fresh: true };
+    const show = () => {
+      if (out) out.textContent = calc.cur.length > 12 ? Number(calc.cur).toPrecision(8) : calc.cur;
+    };
+    const apply = (a: number, b: number, op: string) => (op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : op === '÷' ? (b === 0 ? NaN : a / b) : b);
+    const tidy = (n: number) => (Number.isFinite(n) ? String(Math.round(n * 1e8) / 1e8) : 'Error');
+    $$('[data-key]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.key!;
+        if (/\d/.test(k)) {
+          calc.cur = calc.fresh || calc.cur === '0' ? k : calc.cur + k;
+          calc.fresh = false;
+        } else if (k === '.') {
+          if (calc.fresh) calc.cur = '0';
+          if (!calc.cur.includes('.')) calc.cur += '.';
+          calc.fresh = false;
+        } else if (k === 'C') {
+          Object.assign(calc, { cur: '0', prev: null, op: '', fresh: true });
+        } else if (k === '±') {
+          calc.cur = tidy(-Number(calc.cur));
+        } else if (k === '%') {
+          calc.cur = tidy(Number(calc.cur) / 100);
+        } else {
+          const value = Number(calc.cur);
+          if (calc.prev !== null && calc.op && !calc.fresh) calc.cur = tidy(apply(calc.prev, value, calc.op));
+          calc.prev = k === '=' ? null : Number(calc.cur);
+          calc.op = k === '=' ? '' : k;
+          calc.fresh = true;
+        }
+        show();
+      }),
+    );
 
     /* ---------------- the task, by hand ---------------- */
     const done = new Set<number>();
@@ -728,12 +899,12 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       if (reduced.matches || !b.width || !a.width) return Promise.resolve();
       const dx = a.left - b.left;
       const dy = a.top - b.top;
-      const sx = opts.scale === false ? 1 : a.width / b.width;
-      const sy = opts.scale === false ? 1 : a.height / b.height;
-      const mid = `translate(${dx / 2}px, ${dy / 2 - (opts.arc ?? 0)}px) scale(${(1 + sx) / 2}, ${(1 + sy) / 2})`;
+      // one scale for both axes (from the widths), so nothing is ever stretched in flight
+      const k = opts.scale === false ? 1 : Math.min(1.35, Math.max(0.6, a.width / b.width));
+      const mid = `translate(${dx / 2}px, ${dy / 2 - (opts.arc ?? 0)}px) scale(${(1 + k) / 2})`;
       el.style.zIndex = '5';
       return el
-        .animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` }, { transform: mid, offset: 0.5 }, { transform: 'none' }], {
+        .animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: mid, offset: 0.5 }, { transform: 'none' }], {
           duration: opts.dur ?? 720,
           delay: opts.delay ?? 0,
           easing: EASE,
@@ -1086,29 +1257,31 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   .dk {
     --win: var(--color-paper);
   }
+  /* the desktop fills the window under the site header, edge to edge */
   .dk-screen {
     position: relative;
     isolation: isolate;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    height: clamp(40rem, calc(100vh - 8.5rem), 47rem);
+    height: calc(100vh - 69px);
+    height: calc(100dvh - 69px);
+    min-height: 34rem;
     overflow: hidden;
-    border: 0.625rem solid var(--color-green-950);
-    border-radius: 1.5rem;
+    border-bottom: 1px solid var(--color-rule-2);
     background:
       linear-gradient(to bottom, rgb(246 241 231 / 0.86), rgb(239 232 218 / 0.92)),
       url('/images/hero-columns-b-960.webp') right center / cover no-repeat,
       var(--color-cream);
-    box-shadow:
-      0 0 0 1px rgb(196 150 62 / 0.5),
-      0 50px 80px -40px rgb(6 35 26 / 0.6);
     container: dk / inline-size;
+    user-select: none;
     font-size: 0.875rem;
     line-height: 1.45;
     color: var(--color-ink-2);
   }
   .dk-note {
-    margin-top: 1rem;
+    margin: 1rem auto 0;
+    max-width: 44rem;
+    padding-inline: 1.25rem;
     font-size: var(--text-small);
     color: var(--color-ink-3);
     text-align: center;
@@ -1143,18 +1316,91 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   }
 
   /* ---------- files on the desktop ---------- */
-  .dk-file {
+  .dk-file,
+  .dk-trash {
     position: absolute;
     display: grid;
     justify-items: center;
     gap: 0.25rem;
     width: 6.25rem;
+    padding: 0.25rem 0;
+    border-radius: 0.5rem;
     rotate: var(--r, 0deg);
     font-size: 0.6875rem;
     line-height: 1.25;
     text-align: center;
     color: var(--color-ink);
-    transition: rotate 500ms var(--ease-out);
+    transition:
+      rotate 500ms var(--ease-out),
+      scale 200ms var(--ease-out),
+      background-color 150ms ease;
+  }
+  .dk-file {
+    cursor: grab;
+    touch-action: none;
+  }
+  .dk-file :global(img) {
+    pointer-events: none;
+  }
+  .dk-file:not(:global(.is-filed)):hover {
+    background: rgb(255 253 248 / 0.45);
+  }
+  .dk-file:global(.is-sel) {
+    background: rgb(31 107 79 / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(31 107 79 / 0.35);
+  }
+  .dk-file:global(.is-sel) .dk-file-name {
+    background: var(--color-green-800);
+    color: var(--color-paper);
+  }
+  .dk-file:global(.is-held) {
+    z-index: 4;
+    cursor: grabbing;
+    rotate: 0deg;
+    scale: 1.08;
+    filter: drop-shadow(0 12px 14px rgb(15 20 25 / 0.3));
+  }
+  .dk-file:global(.is-back) {
+    transition:
+      left 500ms var(--ease-spring),
+      top 500ms var(--ease-spring),
+      rotate 500ms var(--ease-out);
+  }
+  .dk-trash {
+    right: 1.25rem;
+    bottom: 1rem;
+    width: 4.5rem;
+    color: var(--color-ink-2);
+  }
+  .dk-trash svg {
+    fill: rgb(255 253 248 / 0.7);
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dk-trash-lid {
+    transform-origin: 12px 13px;
+    transition: rotate 260ms var(--ease-pop);
+  }
+  .dk-trash:global(.is-over) {
+    scale: 1.12;
+    color: var(--color-redline-700);
+  }
+  .dk-trash:global(.is-over) .dk-trash-lid {
+    rotate: -18deg;
+  }
+  /* the selection rectangle */
+  .dk-band {
+    position: absolute;
+    z-index: 3;
+    display: none;
+    border: 1px solid rgb(31 107 79 / 0.6);
+    background: rgb(31 107 79 / 0.1);
+    pointer-events: none;
+  }
+  .dk-band:global(.is-on) {
+    display: block;
   }
   .dk-file-name {
     max-width: 100%;
@@ -1165,6 +1411,8 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   }
   .dk-file:global(.is-filed) {
     position: static;
+    padding: 0;
+    cursor: default;
     grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
     align-items: center;
@@ -1379,6 +1627,117 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     width: 56%;
     height: 72%;
   }
+  .dk-win-calc {
+    right: 22%;
+    top: 14%;
+    width: 15rem;
+  }
+  .dk-win-view {
+    left: 30%;
+    top: 9%;
+    width: 24rem;
+    height: 62%;
+  }
+  .dk-calc {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+    padding: 0.75rem;
+    background: var(--color-cream);
+  }
+  .dk-calc-out {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums lining-nums;
+    text-align: right;
+    color: var(--color-ink);
+    overflow: hidden;
+  }
+  .dk-calc button {
+    min-height: 2.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: scale 120ms var(--ease-out);
+  }
+  .dk-calc button:active {
+    scale: 0.94;
+  }
+  .dk-calc button:global(.is-op) {
+    background: var(--color-green-800);
+    border-color: var(--color-green-800);
+    color: var(--color-gold-200);
+  }
+  .dk-calc button:global(.is-wide) {
+    grid-column: span 2;
+  }
+  /* a file, opened: a page with nothing to read (the names are invented) */
+  .dk-view {
+    display: grid;
+    align-content: start;
+    gap: 0.625rem;
+    padding: 1.5rem 1.75rem;
+    overflow: hidden;
+  }
+  .dk-view span {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--color-bone-2);
+  }
+  .dk-view span:nth-child(1) {
+    width: 55%;
+    height: 0.875rem;
+    margin-bottom: 0.5rem;
+    background: var(--color-rule-2);
+  }
+  .dk-view span:nth-child(3n) {
+    width: 82%;
+  }
+  .dk-view span:nth-child(5) {
+    width: 64%;
+    margin-bottom: 0.75rem;
+  }
+  .dk-win-view[data-kind='xlsx'] .dk-view {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .dk-win-view[data-kind='xlsx'] .dk-view span {
+    width: auto;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: 2px;
+  }
+  .dk-win-view[data-kind='jpg'] .dk-view span {
+    display: none;
+  }
+  .dk-win-view[data-kind='jpg'] .dk-view {
+    background: linear-gradient(160deg, var(--color-bone-2), var(--color-manila-300) 60%, var(--color-gold-400));
+  }
+  .dk-ico-calc {
+    display: block;
+    border: 1px solid var(--color-green-900);
+    border-radius: 0.375rem;
+    background:
+      linear-gradient(var(--color-gold-200), var(--color-gold-200)) 50% 18% / 68% 22% no-repeat,
+      radial-gradient(circle, var(--color-paper) 0.125rem, transparent 0.14rem) 0 100% / 33.4% 32% repeat,
+      var(--color-green-800);
+  }
+  .dk-ico-calc.dk-ico-sm {
+    background:
+      linear-gradient(var(--color-gold-200), var(--color-gold-200)) 50% 20% / 64% 26% no-repeat,
+      var(--color-green-800);
+  }
   .dk-win-bar {
     display: flex;
     align-items: center;
@@ -1457,7 +1816,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     font-weight: 400;
   }
   .dk-mail-list {
-    overflow: auto;
+    overflow: hidden auto;
     border-right: 1px solid var(--color-rule);
   }
   .dk-mail-list[hidden] {
@@ -1506,7 +1865,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   }
   .dk-mail-read {
     padding: 0.875rem 1rem;
-    overflow: auto;
+    overflow: hidden auto;
   }
   .dk-mail-read h3 {
     font-family: var(--font-sans);
@@ -1554,7 +1913,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   /* Calendar */
   .dk-cal {
     padding: 0.75rem 0.875rem;
-    overflow: auto;
+    overflow: hidden auto;
   }
   .dk-cal-day {
     margin-bottom: 0.5rem;
@@ -1621,7 +1980,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     color: var(--color-ink);
   }
   .dk-pms-list {
-    overflow: auto;
+    overflow: hidden auto;
   }
   .dk-pms-list button {
     display: block;
@@ -1653,7 +2012,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   }
   .dk-pms-table {
     display: block;
-    overflow: auto;
+    overflow: hidden auto;
     width: 100%;
     border-collapse: collapse;
     font-size: 0.8125rem;
@@ -1742,7 +2101,8 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   }
   .dk-app :global(img),
   .dk-ico-cal,
-  .dk-ico-pad {
+  .dk-ico-pad,
+  .dk-ico-calc {
     width: 2.125rem;
     height: 2.125rem;
   }
@@ -1950,13 +2310,20 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     backdrop-filter: blur(14px);
     opacity: 0;
     transition: opacity 400ms var(--ease-out);
-    overflow: auto;
+    overflow: hidden auto;
   }
   .dk-auto[hidden] {
     display: none;
   }
   .dk-auto:global(.is-on) {
     opacity: 1;
+  }
+  .da-head,
+  .da-stage,
+  .da-ask {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
   }
   .da-head {
     display: flex;
@@ -2825,7 +3192,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     position: relative;
     width: min(100%, 31rem);
     max-height: 100%;
-    overflow: auto;
+    overflow: hidden auto;
     padding: 1.75rem 1.75rem 1.5rem;
     background: var(--color-paper);
     border-radius: var(--radius-xl);
@@ -3017,6 +3384,98 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     }
   }
 
+  /* ---------- a full-width screen: the run is set larger ---------- */
+  @container dk (min-width: 72rem) {
+    .dk-auto {
+      gap: 1.25rem;
+      padding: 1.75rem 2.5rem 1.25rem;
+    }
+    .da-mark {
+      --h: 3.25rem !important;
+    }
+    .da-stage {
+      gap: 2.5rem;
+    }
+    .da-mid::before,
+    .da-mid::after {
+      width: 2.5rem;
+    }
+    .da-tile {
+      padding: 0.875rem 1rem 1rem;
+    }
+    .da-tile-h {
+      font-size: 0.9375rem;
+    }
+    .tk {
+      padding: 0.6875rem 0.875rem;
+      font-size: 0.9375rem;
+    }
+    .tk i {
+      font-size: 0.75rem;
+    }
+    .tk-h {
+      font-size: 1.25rem;
+    }
+    .da-slot {
+      gap: 0.5rem;
+    }
+    .da-panel {
+      gap: 1rem;
+      padding: 1.25rem;
+    }
+    .da-group-tab {
+      padding: 0.3125rem 0.75rem 0.25rem;
+      font-size: 0.6875rem;
+    }
+    .da-group .da-slot {
+      padding: 0.5rem;
+    }
+    .da-tally b {
+      font-size: 2.25rem;
+    }
+    .da-inv {
+      width: min(100%, 30rem);
+      padding: 1.5rem 1.75rem;
+    }
+    .da-inv li {
+      grid-template-columns: minmax(0, 1fr) 2.5rem 5rem;
+      padding: 0.625rem 0;
+      font-size: 0.875rem;
+    }
+    .da-inv-h b {
+      font-size: 1.5rem;
+    }
+    .da-inv-sub b {
+      font-size: 1.75rem;
+    }
+    .da-page {
+      padding: 1rem 1.25rem 1.25rem;
+    }
+    .da-page table,
+    .da-query span,
+    .da-query b {
+      font-size: 0.875rem;
+    }
+    .da-page td {
+      padding: 0.375rem 0.5rem;
+    }
+    .da-finding {
+      padding: 1.25rem 1.5rem;
+    }
+    .da-finding-big b {
+      font-size: 3.5rem;
+    }
+    .da-finding ul {
+      font-size: 0.9375rem;
+    }
+    .da-ask {
+      padding: 1.125rem 1.25rem 1.125rem 1.75rem;
+    }
+    .da-ask p {
+      font-size: 1.3125rem;
+    }
+  }
+
   /* ---------- narrow: windows fill the desktop, fewer files ---------- */
   @container dk (max-width: 47.99rem) {
     .dk-win {
@@ -3082,14 +3541,18 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       padding-inline: 0.375rem;
     }
     .dk-app {
-      min-width: 2.75rem;
-      font-size: 0.5625rem;
+      min-width: 2.5rem;
+      font-size: 0.5rem;
     }
     .dk-app :global(img),
     .dk-ico-cal,
-    .dk-ico-pad {
-      width: 1.75rem;
-      height: 1.75rem;
+    .dk-ico-pad,
+    .dk-ico-calc {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+    .dk-trash {
+      display: none;
     }
     .dk-dock-sep {
       margin-inline: 0.0625rem;
@@ -3101,11 +3564,5 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       display: none;
     }
   }
-  @media (max-width: 47.99rem) {
-    .dk-screen {
-      height: clamp(38rem, calc(100vh - 6rem), 46rem);
-      border-width: 0.375rem;
-      border-radius: 1.125rem;
-    }
-  }
+
 </style>
