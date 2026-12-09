@@ -387,6 +387,22 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       display: none !important;
     }
   }
+  /* between 1024 and 1280 px there is room for six links: the last one (Insights) waits
+     for a wider header; it is in the footer and in the menu sheet at every size */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .hdr-list > li:last-child {
+      display: none;
+    }
+  }
+  /* just over 1024 px the six links need every pixel */
+  @media (min-width: 64rem) and (max-width: 68.74rem) {
+    .hdr-list {
+      gap: 0;
+    }
+    .hdr-link {
+      padding-inline: 0.5rem;
+    }
+  }
   /* the byline fits beside the lockup from 1200 px without crowding the nav */
   @media (min-width: 75rem) {
     .hdr-by {

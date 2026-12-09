@@ -156,6 +156,7 @@ export const mainNav: NavLink[] = [
   { label: 'Integrations', href: routes.integrations },
   { label: 'Results', href: routes.results },
   { label: 'Security', href: routes.security },
+  { label: 'Insights', href: routes.insights },
 ];
 
 export interface FooterLink {
