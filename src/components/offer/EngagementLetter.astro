@@ -1,0 +1,210 @@
+---
+/**
+ * EngagementLetter: the hero figure of /how-it-works/. The terms of a build set out
+ * the way a firm would set out its own engagement: a short letter with four
+ * numbered clauses that are written in one after another when it comes into view,
+ * a signature that is drawn on the line for us, an empty line with a flag for the
+ * firm, and the seal. The clauses are the commercial model from the page itself
+ * (no figures: prices are given on the call).
+ *
+ *   <EngagementLetter slot="figure" />
+ */
+import './offer.css';
+import Seal from '../marks/Seal.astro';
+import SignHere from '../marks/SignHere.astro';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const clauses = [
+  { k: 'Scope', v: 'One workflow per phase, written down before the build.' },
+  { k: 'Fee', v: 'A fixed price per phase, agreed in advance. No hourly billing.' },
+  { k: 'Your data', v: 'Stays on infrastructure your firm controls.' },
+  { k: 'Approval', v: 'Nothing is filed, sent or posted without a person at your firm.' },
+  { k: 'Handover', v: 'You hold the keys. We remove our access.' },
+];
+const STEP = 420;
+---
+
+<figure class:list={['el', className]}>
+  <div class="el-sheet" data-reveal-group>
+    <p class="el-head">
+      <img src="/brand/clerkify-mark-160.png" width="27" height="24" alt="" />
+      <span>Letter of engagement</span>
+    </p>
+    <p class="el-re" data-reveal>Re: a clerk for your firm</p>
+    <ol class="el-clauses">
+      {
+        clauses.map((c, i) => (
+          <li data-reveal data-reveal-delay={String(300 + i * STEP)}>
+            <b>{c.k}.</b> {c.v}
+          </li>
+        ))
+      }
+    </ol>
+    <div class="el-sign">
+      <p class="el-party">
+        <span class="el-line">
+          <svg class="el-sig" viewBox="0 0 150 40" preserveAspectRatio="xMinYMax meet" aria-hidden="true" data-reveal="draw" data-reveal-delay={String(300 + clauses.length * STEP + 200)}>
+            <path d="M6 28 C 12 8 20 6 22 18 C 24 30 30 8 36 18 C 40 25 44 12 50 16 C 58 21 60 9 68 13 C 76 17 80 26 90 16 C 98 9 110 20 126 12" />
+          </svg>
+        </span>
+        <span class="el-who">For Clerkify</span>
+      </p>
+      <p class="el-party el-yours">
+        <SignHere class="el-flag" point="right" rotate={-3} delay={300 + clauses.length * STEP + 900} />
+        <span class="el-line"><span class="el-x">x</span></span>
+        <span class="el-who">For your firm</span>
+      </p>
+    </div>
+    <span class="el-seal" aria-hidden="true">
+      <Seal ring="Fixed scope · Fixed price · Your keys · " size={92} rotate={-12} delay={300 + clauses.length * STEP + 500} id="el-seal" />
+    </span>
+  </div>
+  <figcaption class="sr-only">
+    The terms of a build, set out as a short letter: one workflow per phase, a fixed price per phase agreed in advance, data on infrastructure
+    your firm controls, a person at your firm approving every write, and the keys handed over at the end.
+  </figcaption>
+</figure>
+
+<style>
+  .el {
+    width: 100%;
+    max-width: 27rem;
+  }
+  .el-sheet {
+    position: relative;
+    padding: 1.5rem 1.625rem 1.5rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: 6px;
+    box-shadow:
+      inset 0 3px 0 var(--color-gold-500),
+      0 5px 0 -2px var(--color-paper),
+      0 6px 0 -2px var(--color-rule-2),
+      0 11px 0 -5px var(--color-paper),
+      0 12px 0 -5px var(--color-rule-2),
+      0 34px 50px -30px rgb(60 45 10 / 0.45);
+    rotate: 1.2deg;
+  }
+  .el-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 2px solid var(--color-ink);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .el-re {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    color: var(--color-ink);
+  }
+  .el-clauses {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+    counter-reset: c;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  .el-clauses li {
+    position: relative;
+    padding-left: 1.75rem;
+    counter-increment: c;
+  }
+  .el-clauses li::before {
+    content: counter(c) '.';
+    position: absolute;
+    left: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+  .el-clauses b {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .el-sign {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .el-party {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .el-line {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 2.25rem;
+    border-bottom: 1px solid var(--color-ink-3);
+  }
+  .el-x {
+    margin: 0 0 0.25rem 0.125rem;
+    font-family: var(--font-mono);
+    color: var(--color-ink-3);
+  }
+  .el-sig {
+    position: absolute;
+    left: 0.25rem;
+    bottom: -0.125rem;
+    width: 7.5rem;
+    height: 2.25rem;
+    overflow: visible;
+  }
+  .el-sig path {
+    fill: none;
+    stroke: var(--color-inkblue-700);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .el-sig[data-reveal='draw'] path {
+      transition-duration: 1100ms;
+    }
+  }
+  .el-who {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .el :global(.el-flag) {
+    position: absolute;
+    z-index: 2;
+    left: -3.75rem;
+    bottom: 1.375rem;
+  }
+  .el-seal {
+    position: absolute;
+    right: -2rem;
+    top: 0.875rem;
+  }
+  @media (max-width: 30rem) {
+    .el-sheet {
+      rotate: none;
+    }
+    .el-seal {
+      right: -0.25rem;
+    }
+    .el :global(.el-flag) {
+      display: none;
+    }
+  }
+</style>
