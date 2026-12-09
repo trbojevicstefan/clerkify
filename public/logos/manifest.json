@@ -380,7 +380,7 @@
   {
     "slug": "westlaw",
     "name": "Thomson Reuters Westlaw",
-    "category": "stack",
+    "category": "research",
     "file": "logos/software/thomson-reuters.png",
     "icon": null,
     "width": 390,
@@ -394,7 +394,7 @@
   {
     "slug": "lexisnexis",
     "name": "LexisNexis",
-    "category": "stack",
+    "category": "research",
     "file": "logos/software/lexisnexis.svg",
     "icon": null,
     "width": 166.791,
@@ -628,5 +628,104 @@
     "onLight": true,
     "onDark": true,
     "notes": "Coral mark only, 288x270 transparent PNG. n8nlab.io has no SVG or wordmark file; its header pairs this mark with \"n8n Lab\" set as text. Not an official n8n (n8n GmbH) logo."
+  },
+  {
+    "slug": "cocounsel",
+    "name": "Thomson Reuters CoCounsel",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": "https://legal.thomsonreuters.com/en/products/cocounsel",
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
+  },
+  {
+    "slug": "practical-law",
+    "name": "Practical Law",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": "https://legal.thomsonreuters.com/en/products/practical-law",
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
+  },
+  {
+    "slug": "lexis-protege",
+    "name": "Lexis+ with Protégé",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": "https://www.lexisnexis.com/en-us/products/protege.page",
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
+  },
+  {
+    "slug": "bloomberg-law",
+    "name": "Bloomberg Law",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": "https://pro.bloomberglaw.com/",
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
+  },
+  {
+    "slug": "vlex-fastcase",
+    "name": "vLex Fastcase",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": "https://vlex.com/",
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
+  },
+  {
+    "slug": "pacer",
+    "name": "PACER",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": "https://pacer.uscourts.gov/",
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
+  },
+  {
+    "slug": "courtlistener",
+    "name": "CourtListener",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": "https://www.courtlistener.com/",
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
+  },
+  {
+    "slug": "trellis",
+    "name": "Trellis",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": "https://trellis.law/",
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
+  },
+  {
+    "slug": "county-records",
+    "name": "County land record portals",
+    "category": "research",
+    "file": null,
+    "icon": null,
+    "homepage": null,
+    "onLight": true,
+    "onDark": false,
+    "notes": "No logo file collected: the name is set in text (added 2026-12-10 for the research and records group)."
   }
 ]

@@ -20,7 +20,7 @@ import SystemCard from '../../components/company/SystemCard.astro';
 
 import { routes, standardLines } from '../../data/site';
 import { firms } from '../../data/firms';
-import { softwareGroups } from '../../data/software';
+import { researchGroup, softwareGroups } from '../../data/software';
 import { connectGroups } from '../../data/integrations';
 import { faqs } from '../../data/faq';
 
@@ -39,6 +39,10 @@ const questions = [
   {
     q: 'What does “works the screen” mean?',
     a: 'Some systems have no API, such as many county land record portals. There the clerk uses the site the way a person does and files the result to the matter for review. At VanHook Law Office the county title searches were taught from a recording of the attorney running them. Nothing it finds is written anywhere until a person approves it.',
+  },
+  {
+    q: 'Can the clerk do research in Westlaw or Lexis?',
+    a: 'It can do the fetching. The clerk runs the search you would run in the tools your firm subscribes to, pulls the cases, dockets or records and files them to the matter with a short summary and the trail of where it looked. It does not give legal opinions, and what the research means stays with the attorney. Each vendor’s terms decide what an automated login may do, so we check them with you before we build.',
   },
   ...faqs(['switch-systems']),
 ];
@@ -68,6 +72,39 @@ const questions = [
     <LogoWall class="mt-12" groups={[production!]} columns={7} />
     <LogoWall class="mt-10" groups={[also!]} columns={6} />
     <p class="fine mt-10">{standardLines.disclaimerTrademarks}</p>
+  </Section>
+
+  <!-- Research and records (manila) -->
+  <Section tone="manila" id="research" labelledby="research-title">
+    <SectionHead
+      id="research-title"
+      eyebrow="Research and records"
+      title="The research tools you already pay for, run by the clerk."
+      lead="Westlaw, Lexis, PACER and the county portals stay yours: your subscription, your login. The clerk runs the search you would run and files what it finds to the matter. What it means stays with the attorney."
+    />
+    <ol class="research mt-12" data-reveal-group data-reveal-stagger="160">
+      <li class="research-step" data-reveal>
+        <span class="research-n">1</span>
+        <h3 class="research-title">You ask</h3>
+        <p>A docket, the cases cited in a brief, thirty years of a property’s title.</p>
+      </li>
+      <li class="research-step" data-reveal>
+        <span class="research-n">2</span>
+        <h3 class="research-title">The clerk searches</h3>
+        <p>In the tools your firm subscribes to, the way a paralegal would, keeping the trail of where it looked.</p>
+      </li>
+      <li class="research-step" data-reveal>
+        <span class="research-n">3</span>
+        <h3 class="research-title">You review</h3>
+        <p>Documents filed to the matter, a summary on top, anything odd flagged for you.</p>
+      </li>
+    </ol>
+    <LogoWall class="mt-12" groups={[researchGroup]} columns={6} />
+    <p class="fine mt-10">
+      Each vendor’s terms decide what an automated login may do. Where a vendor offers an API or allows it, the clerk
+      connects that way; where it does not, we build only what your licence permits, and we confirm that with you before
+      we start. County land record searches run in production at {firms['vanhook-law'].name}.
+    </p>
   </Section>
 
   <!-- How the clerk connects (paper) -->
@@ -128,6 +165,57 @@ const questions = [
 </Base>
 
 <style>
+  /* research: three steps on one line */
+  .research {
+    display: grid;
+    gap: 1rem;
+    counter-reset: none;
+  }
+  @media (min-width: 48rem) {
+    .research {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .research-step {
+    position: relative;
+    padding: 1.25rem 1.375rem 1.375rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-manila-500);
+    border-radius: var(--radius-md);
+    box-shadow: 0 14px 24px -18px rgb(60 45 10 / 0.45);
+    color: var(--color-ink-2);
+  }
+  .research-n {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-green-800);
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-gold-200);
+  }
+  .research-title {
+    margin-bottom: 0.25rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1875rem;
+    color: var(--color-ink);
+  }
+  @media (min-width: 48rem) {
+    .research-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 2.25rem;
+      left: calc(100% + 0.125rem);
+      width: 0.75rem;
+      height: 2px;
+      background: var(--color-gold-500);
+    }
+  }
+
   .hero-flow {
     width: 100%;
   }

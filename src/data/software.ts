@@ -144,12 +144,29 @@ export const alsoSlugs = [
   'docusign',
   'netdocuments',
   'imanage',
-  'westlaw',
-  'lexisnexis',
   'ramp',
   'microsoft-teams',
   'zoom',
   'dropbox',
+] as const;
+
+/**
+ * Research tools and court and land records: the subscriptions a firm already holds.
+ * The clerk runs the search a person would run and files what it finds; the reading
+ * stays with the attorney (see /integrations/).
+ */
+export const researchSlugs = [
+  'westlaw',
+  'cocounsel',
+  'practical-law',
+  'lexisnexis',
+  'lexis-protege',
+  'bloomberg-law',
+  'vlex-fastcase',
+  'pacer',
+  'courtlistener',
+  'trellis',
+  'county-records',
 ] as const;
 
 /** The short selection for the home page. */
@@ -178,7 +195,11 @@ export interface SoftwareGroup {
 export const groupTitles = {
   production: 'In production with our client firms',
   also: 'We also build for',
+  research: 'Research, dockets and records',
 } as const;
+
+/** The research group (for /integrations/). */
+export const researchGroup: SoftwareGroup = { title: groupTitles.research, items: softwareBySlug(researchSlugs) };
 
 /** Both groups, complete (for /integrations/). */
 export const softwareGroups: SoftwareGroup[] = [
