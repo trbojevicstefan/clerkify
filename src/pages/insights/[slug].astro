@@ -1,0 +1,206 @@
+---
+/**
+ * /insights/<slug>/: one article. A narrow measure, the article body from its
+ * Markdown file, the standing "not legal advice" line, three more articles from
+ * the same topic and the closing call. Article JSON-LD for search and for the
+ * language models that read the site.
+ */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import { insights, longDate, type Insight } from '../../data/insights';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return insights.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+interface Props {
+  post: Insight;
+}
+const { post } = Astro.props;
+const { Content } = post;
+const more = [...insights.filter((i) => i.slug !== post.slug && i.topic === post.topic), ...insights.filter((i) => i.slug !== post.slug && i.topic !== post.topic)].slice(0, 3);
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.title,
+  description: post.description,
+  datePublished: post.date,
+  dateModified: post.date,
+  articleSection: post.topic,
+  url: `${site.url}${post.href}`,
+  mainEntityOfPage: `${site.url}${post.href}`,
+  author: { '@id': `${site.url}/#organization` },
+  publisher: { '@id': `${site.url}/#organization` },
+  image: `${site.url}${site.ogImage}`,
+};
+---
+
+<Base title={`${post.title} | Clerkify`} description={post.description} jsonLd={[article]}>
+  <article class="art section-paper">
+    <div class="wrap">
+      <Breadcrumbs
+        items={[
+          { label: 'Insights', href: '/insights/' },
+          { label: post.topic, href: `/insights/#${post.topic.toLowerCase().replace(/[^a-z]+/g, '-')}` },
+        ]}
+      />
+      <header class="art-head">
+        <p class="eyebrow">{post.topic}</p>
+        <h1 class="art-title">{post.title}</h1>
+        <p class="art-lead">{post.description}</p>
+        <p class="art-meta">
+          <time datetime={post.date}>{longDate(post.date)}</time> · {post.minutes} min read · Clerkify
+        </p>
+      </header>
+      <div class="art-body prose-doc">
+        <Content />
+      </div>
+      <p class="art-fine">
+        This article describes how we build and what the public sources say. It is not legal or ethics advice. Check the rules and
+        opinions in your jurisdiction.
+      </p>
+      <aside class="art-more" aria-labelledby="more-title">
+        <h2 id="more-title" class="eyebrow">Keep reading</h2>
+        <ul>
+          {more.map((i) => (
+            <li>
+              <a href={i.href}>
+                <span class="art-more-t">{i.title}</span>
+                <span class="art-more-m">{i.topic} · {i.minutes} min</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </article>
+  <ClosingCta />
+</Base>
+
+<style>
+  .art {
+    padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    padding-bottom: clamp(4rem, 3rem + 4vw, 6rem);
+  }
+  .art-head,
+  .art-body,
+  .art-fine,
+  .art-more {
+    max-width: 44rem;
+  }
+  .art-head {
+    margin-top: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  }
+  .art-title {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .art-lead {
+    margin-top: 1.25rem;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+  .art-meta {
+    margin-top: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--color-gold-500);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+  .art-body {
+    margin-top: 2rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .art-body :global(h2) {
+    margin-top: 2.5rem;
+  }
+  .art-body :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--color-gold-500);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--color-gold-100);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  .art-body :global(blockquote p) {
+    margin: 0;
+  }
+  .art-body :global(table) {
+    width: 100%;
+    margin: 1.5rem 0;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .art-body :global(th),
+  .art-body :global(td) {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .art-body :global(th) {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .art-body :global(code) {
+    padding: 0.0625rem 0.3125rem;
+    border-radius: var(--radius-xs);
+    background: var(--color-green-50);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--color-green-800);
+  }
+  .art-fine {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+  .art-more {
+    margin-top: 3rem;
+  }
+  .art-more ul {
+    margin-top: 1rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .art-more a {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    text-decoration: none;
+  }
+  .art-more-t {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .art-more a:hover .art-more-t {
+    color: var(--color-green-800);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .art-more-m {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+</style>

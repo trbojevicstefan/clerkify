@@ -1,0 +1,178 @@
+---
+/**
+ * /insights/: the index of articles, newest first, with a filter by topic
+ * (plain links to anchors: every topic is a section, so it works without JavaScript).
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import Highlight from '../../components/Highlight.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import { insights, longDate, topics } from '../../data/insights';
+import { site } from '../../data/site';
+
+const title = 'Insights: billable time, billing rules and AI for law firms | Clerkify';
+const description =
+  'Short, practical articles for law firm owners: capturing billable time, billing guidelines and UTBMS codes, the ethics opinions on AI, and how an approval-first clerk works.';
+
+const anchor = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, '-');
+const byTopic = topics.map((t) => ({ topic: t, items: insights.filter((i) => i.topic === t) })).filter((g) => g.items.length);
+const blog = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Clerkify Insights',
+  url: `${site.url}/insights/`,
+  publisher: { '@id': `${site.url}/#organization` },
+  blogPost: insights.map((i) => ({ '@type': 'BlogPosting', headline: i.title, url: `${site.url}${i.href}`, datePublished: i.date })),
+};
+---
+
+<Base title={title} description={description} jsonLd={[blog]}>
+  <PageHero
+    eyebrow="Insights"
+    lead="Short, practical notes on the business side of a law practice: where billable time goes, what billing guidelines ask for, what the ethics opinions say about AI, and how an approval-first clerk works."
+  >
+    <Fragment slot="title">Notes for the people who <Highlight draw nowrap>run the firm.</Highlight></Fragment>
+    <nav slot="after" class="in-topics" aria-label="Topics">
+      {byTopic.map((g) => <a href={`#${anchor(g.topic)}`}>{g.topic} <span>{g.items.length}</span></a>)}
+    </nav>
+  </PageHero>
+
+  {
+    byTopic.map((g, gi) => (
+      <Section tone={gi % 2 === 0 ? 'bone' : 'paper'} id={anchor(g.topic)} labelledby={`${anchor(g.topic)}-title`}>
+        <h2 id={`${anchor(g.topic)}-title`} class="in-topic eyebrow">{g.topic}</h2>
+        <ul class="in-list">
+          {g.items.map((i, k) => (
+            <li data-reveal data-reveal-delay={String(Math.min(k, 5) * 70)}>
+              <a class="in-card" href={i.href}>
+                <span class="in-meta">{longDate(i.date)} · {i.minutes} min read</span>
+                <span class="in-title">{i.title}</span>
+                <span class="in-desc">{i.description}</span>
+                <span class="in-more">Read <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    ))
+  }
+
+  <ClosingCta />
+</Base>
+
+<style>
+  .in-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .in-topics a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 999px;
+    background: var(--color-paper);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition:
+      border-color 150ms ease,
+      translate 260ms var(--ease-out);
+  }
+  .in-topics a:hover {
+    border-color: var(--color-green-700);
+    translate: 0 -2px;
+  }
+  .in-topics span {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+  .in-topic {
+    display: flex;
+  }
+  .in-list {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  @media (min-width: 48rem) {
+    .in-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 72rem) {
+    .in-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .in-list li {
+    display: grid;
+  }
+  .in-card {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.5rem 1.5rem 1.25rem;
+    background: linear-gradient(to bottom, var(--color-gold-100), var(--color-paper) 5rem);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    box-shadow:
+      inset 0 3px 0 var(--color-gold-500),
+      0 24px 36px -28px rgb(60 45 10 / 0.45);
+    text-decoration: none;
+    transition:
+      translate 360ms var(--ease-out),
+      box-shadow 360ms var(--ease-out),
+      border-color 200ms ease;
+  }
+  .in-card:hover {
+    translate: 0 -4px;
+    border-color: var(--color-gold-400);
+    box-shadow:
+      inset 0 3px 0 var(--color-gold-500),
+      0 34px 44px -28px rgb(60 45 10 / 0.55);
+  }
+  .in-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+  .in-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.3125rem;
+    line-height: 1.25;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .in-desc {
+    color: var(--color-ink-2);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .in-more {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-green-800);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .in-card,
+    .in-topics a {
+      transition: none;
+    }
+    .in-card:hover,
+    .in-topics a:hover {
+      translate: none;
+    }
+  }
+</style>

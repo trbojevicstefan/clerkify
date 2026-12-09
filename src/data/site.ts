@@ -123,6 +123,7 @@ export const routes = {
   whatWeAutomate: '/what-we-automate/',
   howItWorks: '/how-it-works/',
   demo: '/see-how-it-works/',
+  insights: '/insights/',
   security: '/security/',
   integrations: '/integrations/',
   smokeball: '/integrations/smokeball/',
@@ -201,6 +202,7 @@ export const footerColumns: FooterColumn[] = [
       { label: 'Spencer Law', href: routes.caseSpencerLaw, sub: true },
       { label: 'Dimmich Litigation', href: routes.caseDimmichLitigation, sub: true },
       { label: 'VanHook Law Office', href: routes.caseVanHookLaw, sub: true },
+      { label: 'Insights', href: routes.insights },
       { label: 'About', href: routes.about },
       { label: 'Book a call', href: routes.book },
     ],
@@ -241,6 +243,7 @@ export const sitemapOrder: string[] = [
   routes.privacy,
   routes.terms,
   routes.demo,
+  routes.insights,
 ];
 
 export function batesFor(pathname: string): number | undefined {
