@@ -110,8 +110,70 @@
     translate: none;
   }
 
+  /* redact: the figure sits under a redaction bar that is drawn back, left to right */
+  html.js [data-reveal='redact'] {
+    position: relative;
+    display: inline-block;
+  }
+  html.js [data-reveal='redact']::after {
+    content: '';
+    position: absolute;
+    inset: 6% -0.12em 4%;
+    border-radius: 2px;
+    background: var(--redact, #06110d);
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 760ms var(--ease-in-out) calc(var(--d, 0ms) + 450ms);
+  }
+  html.js [data-reveal='redact'].is-in::after {
+    clip-path: inset(0 0 0 100%);
+  }
+
   /* type: text is held invisible (but laid out) until the typewriter starts */
   html.js [data-reveal='type']:not(.is-in) {
     color: transparent;
+  }
+}
+
+/* The stamp that answers "objection" typed anywhere on the site (scripts/objection.ts) */
+.objection-stamp {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.objection-stamp span {
+  padding: 0.75rem 1.75rem 0.625rem;
+  border: 5px double var(--color-redline-600);
+  border-radius: 10px;
+  background: rgb(255 253 248 / 0.92);
+  box-shadow: 0 30px 60px -20px rgb(15 20 25 / 0.45);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.25rem, 1.5rem + 5vw, 5rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-redline-600);
+  rotate: -7deg;
+  animation: objection-in 320ms var(--ease-thump) both;
+}
+.objection-stamp.is-out span {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+@keyframes objection-in {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .objection-stamp span {
+    animation: none;
   }
 }
