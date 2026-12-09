@@ -223,18 +223,26 @@ const index = clerks.map((c, i) => ({ label: c.name.replace(/ Clerk$/, ''), inde
   :global(.wwa-week) {
     padding-bottom: clamp(4.5rem, 3rem + 6vw, 7rem);
   }
+  /* the six tabs stand on the edge of one folder */
   .wwa-index ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 0.375rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--color-rule);
+    align-items: flex-end;
+    gap: 0.375rem 0;
+    padding: 1.5rem 0 0 0.75rem;
+    border-bottom: 4px solid var(--color-green-800);
+    border-radius: 0 0 3px 3px;
   }
   /* phones: two even rows of three tabs */
   @media (max-width: 47.99rem) {
     .wwa-index ul {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-left: 0;
+    }
+    .wwa-index :global(.tc) {
+      margin-inline: 0.25rem;
+      width: calc(100% - 0.5rem) !important;
     }
     .wwa-index :global(.tc) {
       width: 100%;
@@ -242,10 +250,12 @@ const index = clerks.map((c, i) => ({ label: c.name.replace(/ Clerk$/, ''), inde
       padding-inline: 0.5rem;
     }
   }
-  @media (max-width: 29.99rem) {
-    .wwa-index :global(.tc-index) {
-      display: none;
-    }
+  .wwa-index :global(.tc-index) {
+    display: none;
+  }
+  .wwa-index :global(.tc) {
+    padding-inline: 0.75rem;
+    margin-inline: 0.5rem;
   }
 
   .wwa-not {

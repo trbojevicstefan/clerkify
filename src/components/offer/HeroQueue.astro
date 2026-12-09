@@ -1,0 +1,643 @@
+---
+/**
+ * HeroQueue: the hero figure of /billable-time-capture/. A short approval queue
+ * the visitor works through: four proposed time entries in a small stack, each
+ * with Approve, Edit and Skip. Approve stamps the entry, sends it off to the
+ * "Posted" tally and brings the next one up; Edit lets the narrative be changed
+ * first; Skip drops the entry and nothing posts. A handwritten note points at the
+ * first Approve. At the end the tally stays and the queue can be run again.
+ * Without JavaScript the first entry is shown as a still picture.
+ * Invented names: carries the illustration caption. Codes are real 1997 ABA UTBMS pairs.
+ *
+ *   <HeroQueue slot="figure" />
+ */
+import './offer.css';
+import Stamp from '../marks/Stamp.astro';
+import MarginNote from '../marks/MarginNote.astro';
+import FileIcon from '../marks/FileIcon.astro';
+import { standardLines } from '../../data/site';
+
+interface Props {
+  system?: string;
+  class?: string;
+}
+const { system = 'Smokeball', class: className } = Astro.props;
+
+const entries = [
+  {
+    kind: 'cal',
+    source: 'Calendar · Wed 9:10 am · 18 min',
+    matter: 'Delgado v. Tri-County Transit',
+    narrative: 'Telephone conference with claims adjuster re reserve and mediation dates.',
+    hours: '0.3',
+    meta: '12/02/2026 · JM',
+    codes: 'L160 · A108',
+  },
+  {
+    kind: 'outlook',
+    source: 'Sent email · Tue 7:42 pm',
+    matter: 'Hargrove v. Mercy Regional',
+    narrative: 'Review revised expert disclosure for Dr. Lin and prepare redline to page 3.',
+    hours: '0.4',
+    meta: '12/01/2026 · JM',
+    codes: 'L340 · A104',
+  },
+  {
+    kind: 'docx',
+    source: 'Document · Thu 4:55 pm · 42 min',
+    matter: 'Okafor v. Lakeshore Builders',
+    narrative: 'Draft and revise responses to plaintiff’s first set of interrogatories.',
+    hours: '0.7',
+    meta: '12/03/2026 · JM',
+    codes: 'L310 · A103',
+  },
+  {
+    kind: 'outlook',
+    source: 'Sent email · Tue 9:12 pm',
+    matter: 'Pruitt v. Allied Freight',
+    narrative: 'Email to opposing counsel re deposition schedule.',
+    hours: '0.1',
+    meta: '12/01/2026 · JM',
+    codes: 'L330 · A107',
+  },
+];
+const alt = `Illustration: an approval queue with ${entries.length} proposed time entries, each taken from a sent email, a calendar event or a document. The attorney approves, edits or skips each one; approved entries post to ${system}.`;
+---
+
+<figure class:list={['hq', className]} data-hero-queue>
+  <div class="hq-stage">
+    <p class="hq-tally" aria-live="polite">
+      <span class="hq-tally-k">Posted to {system}</span>
+      <span class="hq-tally-v"><b data-hq-count>0</b> entries <span aria-hidden="true">·</span> <b data-hq-hours>0.0</b> hrs</span>
+    </p>
+
+    <ol class="hq-deck">
+      {
+        entries.map((e, i) => (
+          <li class="hq-card" data-hq-card data-hours={e.hours} style={`--i:${i}`}>
+            <p class="hq-src">
+              {e.kind === 'cal' ? (
+                <span class="hq-cal" aria-hidden="true">
+                  <i>Dec</i>
+                  <b>2</b>
+                </span>
+              ) : (
+                <FileIcon type={e.kind} size={20} />
+              )}
+              <span>{e.source}</span>
+              <span class="hq-n">
+                {i + 1} of {entries.length}
+              </span>
+            </p>
+            <div class="hq-body">
+              <p class="hq-matter">{e.matter}</p>
+              <p class="hq-hrs">
+                <b>{e.hours}</b>
+                <span>hrs</span>
+              </p>
+              <p class="hq-narr" data-hq-narr>{e.narrative}</p>
+              <p class="hq-meta">
+                <span>{e.meta}</span>
+                <span class="hq-chip">{e.codes}</span>
+              </p>
+            </div>
+            <div class="hq-actions">
+              <button type="button" class="hq-b hq-approve" data-hq-approve>Approve</button>
+              <button type="button" class="hq-b hq-edit" data-hq-edit>Edit</button>
+              <button type="button" class="hq-b hq-skip" data-hq-skip>Skip</button>
+            </div>
+            <span class="hq-stamp" aria-hidden="true">
+              <Stamp text="Approved" rotate={-4} size="md" reveal={false} />
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <MarginNote text="your turn: approve it" arrow="up" arrowSize="sm" rotate={-3} delay={900} class="hq-note" />
+
+    <div class="hq-done" data-hq-done hidden>
+      <p class="hq-done-title">That was the whole timesheet.</p>
+      <p class="hq-done-body" data-hq-summary></p>
+      <button type="button" class="hq-again" data-hq-again>Run it again</button>
+    </div>
+  </div>
+  <p class="sr-only">{alt}</p>
+  <figcaption class="hq-cap">{standardLines.illustration}</figcaption>
+</figure>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-hero-queue]').forEach((root) => {
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-hq-card]'));
+    const countEl = root.querySelector<HTMLElement>('[data-hq-count]')!;
+    const hoursEl = root.querySelector<HTMLElement>('[data-hq-hours]')!;
+    const done = root.querySelector<HTMLElement>('[data-hq-done]')!;
+    const summary = root.querySelector<HTMLElement>('[data-hq-summary]')!;
+    const tally = root.querySelector<HTMLElement>('.hq-tally')!;
+    const narratives = cards.map((c) => c.querySelector('[data-hq-narr]')?.textContent ?? '');
+    let top = 0;
+    let posted = 0;
+    let hours = 0;
+    let skipped = 0;
+    let busy = false;
+    root.classList.add('is-live');
+
+    const layout = () => {
+      cards.forEach((c, i) => {
+        const depth = i - top;
+        c.style.setProperty('--d', String(Math.max(0, depth)));
+        c.classList.toggle('is-top', depth === 0);
+        c.classList.toggle('is-gone', depth < 0);
+        c.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.tabIndex = depth === 0 ? 0 : -1));
+        c.setAttribute('aria-hidden', String(depth !== 0));
+      });
+    };
+
+    const finish = () => {
+      summary.textContent =
+        posted === 0
+          ? 'You skipped them all, so nothing posted. That is the point: nothing moves without you.'
+          : `${posted} ${posted === 1 ? 'entry' : 'entries'}, ${hours.toFixed(1)} hours, posted on your approval${skipped ? `. ${skipped} skipped, nothing posted for ${skipped === 1 ? 'it' : 'them'}` : ''}. Nobody typed them.`;
+      done.hidden = false;
+      void done.offsetWidth;
+      done.classList.add('is-in');
+      root.classList.add('is-done');
+    };
+
+    const next = (card: HTMLElement, how: 'post' | 'skip') => {
+      card.classList.add(how === 'post' ? 'is-posting' : 'is-skipped');
+      window.setTimeout(
+        () => {
+          top += 1;
+          busy = false;
+          layout();
+          if (top >= cards.length) finish();
+          else cards[top]?.querySelector<HTMLButtonElement>('[data-hq-approve]')?.focus({ preventScroll: true });
+        },
+        reduced.matches ? 0 : how === 'post' ? 620 : 420,
+      );
+    };
+
+    cards.forEach((card) => {
+      const narr = card.querySelector<HTMLElement>('[data-hq-narr]')!;
+      card.querySelector('[data-hq-approve]')?.addEventListener('click', () => {
+        if (busy) return;
+        busy = true;
+        root.classList.add('is-touched');
+        narr.contentEditable = 'false';
+        card.classList.remove('is-editing');
+        card.classList.add('is-approved');
+        window.setTimeout(
+          () => {
+            posted += 1;
+            hours = Math.round((hours + Number(card.dataset.hours)) * 10) / 10;
+            countEl.textContent = String(posted);
+            hoursEl.textContent = hours.toFixed(1);
+            tally.classList.remove('is-bump');
+            void tally.offsetWidth;
+            tally.classList.add('is-bump');
+            next(card, 'post');
+          },
+          reduced.matches ? 0 : 560,
+        );
+      });
+      card.querySelector('[data-hq-edit]')?.addEventListener('click', () => {
+        if (busy) return;
+        root.classList.add('is-touched');
+        card.classList.add('is-editing');
+        narr.contentEditable = 'true';
+        narr.focus();
+        // caret at the end
+        const range = document.createRange();
+        range.selectNodeContents(narr);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      });
+      narr.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          card.querySelector<HTMLButtonElement>('[data-hq-approve]')?.focus();
+        }
+      });
+      card.querySelector('[data-hq-skip]')?.addEventListener('click', () => {
+        if (busy) return;
+        busy = true;
+        root.classList.add('is-touched');
+        skipped += 1;
+        next(card, 'skip');
+      });
+    });
+
+    root.querySelector('[data-hq-again]')?.addEventListener('click', () => {
+      top = 0;
+      posted = 0;
+      hours = 0;
+      skipped = 0;
+      countEl.textContent = '0';
+      hoursEl.textContent = '0.0';
+      done.classList.remove('is-in');
+      done.hidden = true;
+      root.classList.remove('is-done');
+      cards.forEach((c, i) => {
+        c.classList.remove('is-approved', 'is-posting', 'is-skipped', 'is-editing');
+        const n = c.querySelector<HTMLElement>('[data-hq-narr]');
+        if (n) {
+          n.contentEditable = 'false';
+          n.textContent = narratives[i] ?? '';
+        }
+      });
+      layout();
+      cards[0]?.querySelector<HTMLButtonElement>('[data-hq-approve]')?.focus({ preventScroll: true });
+    });
+
+    layout();
+  });
+</script>
+
+<style>
+  .hq {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 31rem;
+  }
+  .hq-stage {
+    position: relative;
+    padding: 0 0.25rem 3.25rem 0;
+  }
+
+  /* the tally the approved entries land in */
+  .hq-tally {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 0 0 1.125rem auto;
+    padding: 0.625rem 0.9375rem 0.6875rem;
+    border: 1px solid color-mix(in srgb, var(--color-green-600) 30%, transparent);
+    border-left: 3px solid var(--color-green-800);
+    border-radius: var(--radius-md);
+    background: var(--color-green-50);
+  }
+  .hq-tally-k {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-green-800);
+  }
+  .hq-tally-v {
+    font-size: 0.875rem;
+    color: var(--color-ink-2);
+  }
+  .hq-tally-v b {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-green-900);
+  }
+  .hq-tally:global(.is-bump) {
+    animation: hq-bump 620ms var(--ease-out) both;
+  }
+  @keyframes hq-bump {
+    0% {
+      box-shadow: 0 0 0 0 rgb(31 107 79 / 0.5);
+      scale: 1.03;
+    }
+    100% {
+      box-shadow: 0 0 0 14px rgb(31 107 79 / 0);
+      scale: 1;
+    }
+  }
+
+  /* the queue: a small stack, the entry to decide on top */
+  .hq-deck {
+    position: relative;
+    display: grid;
+  }
+  .hq-card {
+    --d: var(--i, 0);
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: calc(5 - var(--d));
+    display: grid;
+    align-content: start;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lift);
+    translate: calc(var(--d) * 0.5rem) calc(var(--d) * 0.625rem);
+    scale: calc(1 - var(--d) * 0.035);
+    transform-origin: 50% 100%;
+    transition:
+      translate 620ms var(--ease-spring),
+      scale 620ms var(--ease-spring),
+      opacity 320ms var(--ease-out),
+      rotate 620ms var(--ease-out);
+  }
+  .hq-card:not(:first-child) {
+    box-shadow: 0 10px 20px -14px rgb(15 20 25 / 0.4);
+  }
+  /* without the script only the first entry is on the page */
+  .hq:not(:global(.is-live)) .hq-card:not(:first-child),
+  .hq:not(:global(.is-live)) .hq-n {
+    display: none;
+  }
+  .hq:global(.is-live) .hq-card:not(:global(.is-top)) > * {
+    opacity: 0;
+  }
+  .hq-card > * {
+    transition: opacity 260ms ease;
+  }
+  .hq-card:global(.is-gone) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* approved: stamped, then off to the tally */
+  .hq-card:global(.is-posting) {
+    translate: 3rem -9rem;
+    scale: 0.5;
+    rotate: 5deg;
+    opacity: 0;
+    transition:
+      translate 620ms var(--ease-in-out),
+      scale 620ms var(--ease-in-out),
+      rotate 620ms var(--ease-in-out),
+      opacity 300ms ease 320ms;
+  }
+  /* skipped: set aside, nothing posts */
+  .hq-card:global(.is-skipped) {
+    translate: -4rem 2rem;
+    rotate: -6deg;
+    opacity: 0;
+    transition:
+      translate 420ms var(--ease-in-out),
+      rotate 420ms var(--ease-in-out),
+      opacity 320ms ease 80ms;
+  }
+
+  .hq-src {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid var(--color-rule);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: var(--color-bone);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-2);
+  }
+  .hq-n {
+    margin-left: auto;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  .hq-cal {
+    flex: none;
+    display: grid;
+    width: 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 3px;
+    background: var(--color-paper);
+    text-align: center;
+    line-height: 1;
+  }
+  .hq-cal i {
+    height: 0.3125rem;
+    background: var(--color-redline-600);
+    font-size: 0;
+  }
+  .hq-cal b {
+    padding: 1px 0;
+    font-family: var(--font-display);
+    font-size: 0.625rem;
+    color: var(--color-ink);
+  }
+  .hq-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.375rem 1rem;
+    align-items: baseline;
+    padding: 0.875rem 0.9375rem 0.9375rem;
+  }
+  .hq-matter {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+  .hq-hrs {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    line-height: 1;
+  }
+  .hq-hrs b {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 2rem;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-ink);
+  }
+  .hq-hrs span {
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+  .hq-narr {
+    grid-column: 1 / -1;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--color-rule-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    border-radius: 2px;
+    outline: none;
+  }
+  .hq-card:global(.is-editing) .hq-narr {
+    background: var(--color-pad-100);
+    box-shadow: 0 0 0 0.375rem var(--color-pad-100), 0 0 0 calc(0.375rem + 1.5px) var(--color-gold-400);
+    cursor: text;
+  }
+  .hq-meta {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+  }
+  .hq-chip {
+    padding: 0 0.375rem;
+    border: 1px solid var(--color-green-100);
+    border-radius: var(--radius-xs);
+    background: var(--color-green-50);
+    font-weight: 500;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--color-green-800);
+    white-space: nowrap;
+  }
+  .hq-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6875rem 0.9375rem 0.75rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .hq-b {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      scale 140ms var(--ease-out);
+  }
+  .hq-b:active {
+    scale: 0.95;
+  }
+  .hq-approve {
+    padding-inline: 1.25rem;
+    background: var(--color-green-800);
+    color: var(--color-paper);
+  }
+  .hq-approve:hover {
+    background: var(--color-green-700);
+  }
+  .hq-edit {
+    border: 1px solid var(--color-rule-2);
+    color: var(--color-ink);
+  }
+  .hq-edit:hover {
+    background: var(--color-bone);
+  }
+  .hq-skip {
+    padding-inline: 0.5rem;
+    color: var(--color-ink-3);
+  }
+  .hq-skip:hover {
+    color: var(--color-ink);
+  }
+  /* until the visitor has done something, the first Approve asks for it */
+  @media (prefers-reduced-motion: no-preference) {
+    .hq:global(.is-live):not(:global(.is-touched)) :global(.is-top) .hq-approve {
+      animation: hq-ask 1900ms var(--ease-out) 1400ms infinite;
+    }
+  }
+  @keyframes hq-ask {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(31 107 79 / 0.55);
+    }
+    60% {
+      box-shadow: 0 0 0 12px rgb(31 107 79 / 0);
+    }
+  }
+  .hq-stamp {
+    position: absolute;
+    right: 1rem;
+    bottom: 3.75rem;
+    opacity: 0;
+    scale: 1.6;
+    pointer-events: none;
+  }
+  .hq-card:global(.is-approved) .hq-stamp,
+  .hq:not(:global(.is-live)) .hq-stamp {
+    opacity: 1 !important;
+    scale: 1;
+    transition:
+      opacity 90ms linear,
+      scale 300ms var(--ease-thump);
+  }
+  .hq-card:global(.is-approved) .hq-approve {
+    background: var(--color-green-700);
+  }
+
+  /* the note that points at Approve; it leaves once the visitor has started */
+  .hq :global(.hq-note) {
+    position: absolute;
+    z-index: 7;
+    left: 1.5rem;
+    bottom: -2.75rem;
+    transition: opacity 300ms ease;
+  }
+  .hq:global(.is-touched) :global(.hq-note),
+  .hq:not(:global(.is-live)) :global(.hq-note) {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  /* the end of the queue */
+  .hq-done {
+    position: absolute;
+    z-index: 4;
+    inset: 4.75rem 0.25rem 3.25rem 0;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.5rem;
+    padding: 1.5rem 1.5rem;
+    border: 1.5px dashed var(--color-rule-2);
+    border-radius: var(--radius-md);
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+  .hq-done[hidden] {
+    display: none;
+  }
+  .hq-done:global(.is-in) {
+    opacity: 1;
+    translate: none;
+    transition:
+      opacity 400ms var(--ease-out) 200ms,
+      translate 600ms var(--ease-out) 200ms;
+  }
+  .hq-done-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+  .hq-done-body {
+    color: var(--color-ink-2);
+  }
+  .hq-again {
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--color-green-800);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .hq-cap {
+    margin-top: 0.75rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hq-card,
+    .hq-card > * {
+      transition: none;
+    }
+  }
+</style>

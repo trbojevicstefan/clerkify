@@ -9,6 +9,7 @@
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import Button from './Button.astro';
+import PracticeIcon from './PracticeIcon.astro';
 import { mainNav, practiceAreas, routes, site } from '../data/site';
 
 const path = Astro.url.pathname;
@@ -58,6 +59,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
                           practiceAreas.map((area) => (
                             <li>
                               <a class:list={['pa-link', isCurrent(area.href) && 'is-current']} href={area.href} aria-current={isCurrent(area.href) ? 'page' : undefined}>
+                                <PracticeIcon slug={area.slug} class="pa-ico" />
                                 <span class="pa-name">{area.name}</span>
                                 <span class="pa-hook">{area.hook}</span>
                               </a>
@@ -109,7 +111,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
                   <ul id="sheet-pa" class="sheet-sub" hidden>
                     {practiceAreas.map((area) => (
                       <li>
-                        <a href={area.href} class="sheet-sublink" aria-current={isCurrent(area.href) ? 'page' : undefined}>{area.name}</a>
+                        <a href={area.href} class="sheet-sublink" aria-current={isCurrent(area.href) ? 'page' : undefined}><PracticeIcon slug={area.slug} bare size={18} class="sheet-ico" />{area.name}</a>
                       </li>
                     ))}
                     <li>
@@ -449,7 +451,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   }
   .pa-link {
     display: grid;
-    gap: 0.125rem;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.125rem 0.875rem;
+    align-items: center;
     padding: 0.6875rem 0.75rem;
     margin-inline: -0.75rem;
     border-radius: var(--radius-sm);
@@ -460,12 +464,24 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   .pa-link.is-current {
     background: var(--color-bone);
   }
+  .pa-link :global(.pa-ico) {
+    grid-row: span 2;
+    transition:
+      scale 300ms var(--ease-pop),
+      background-color 200ms ease;
+  }
+  .pa-link:hover :global(.pa-ico) {
+    scale: 1.08;
+    background: var(--color-green-700);
+  }
   .pa-name {
+    align-self: end;
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--color-ink);
   }
   .pa-hook {
+    align-self: start;
     font-size: var(--text-small);
     line-height: 1.45;
     color: var(--color-ink-3);
@@ -530,11 +546,15 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   .sheet-sublink {
     display: flex;
     align-items: center;
+    gap: 0.75rem;
     min-height: 2.75rem;
     font-size: 1.0625rem;
     color: var(--color-ink-2);
     text-decoration: none;
     border-radius: var(--radius-xs);
+  }
+  .sheet-sublink :global(.sheet-ico) {
+    color: var(--color-green-700);
   }
   .sheet-sublink[aria-current='page'] {
     color: var(--color-ink);

@@ -4,6 +4,7 @@
  * Defaults to all 12 in the order of CONTENT.md section 12.
  */
 import Icon from './Icon.astro';
+import PracticeIcon from './PracticeIcon.astro';
 import { practiceAreas, type PracticeArea } from '../data/site';
 
 interface Props {
@@ -20,6 +21,7 @@ const { areas = practiceAreas, columns = 3, class: className } = Astro.props;
     areas.map((area) => (
       <li class="pal-item">
         <a class="pal-link" href={area.href}>
+          <PracticeIcon slug={area.slug} class="pal-ico" />
           <span class="pal-text">
             <span class="pal-name">{area.name}</span>
             <span class="pal-hook">{area.hook}</span>
@@ -61,8 +63,16 @@ const { areas = practiceAreas, columns = 3, class: className } = Astro.props;
     border-radius: var(--radius-xs);
   }
   .pal-text {
+    flex: 1;
     display: grid;
     gap: 0.25rem;
+  }
+  .pal-link :global(.pal-ico) {
+    margin-top: 0.125rem;
+    transition: scale 300ms var(--ease-pop);
+  }
+  .pal-link:hover :global(.pal-ico) {
+    scale: 1.08;
   }
   .pal-name {
     font-weight: 600;

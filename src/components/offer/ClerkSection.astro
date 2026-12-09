@@ -47,7 +47,7 @@ const rows = [
 <Section tone={tone} id={clerk.anchor} labelledby={headingId} class="cs-section of-anchor">
   <div class:list={['cs', flip && 'cs-flip']}>
     <div class="cs-text">
-      <TabChip label={clerk.name} index={clerk.index} tone={tab} />
+      <p class="cs-tab"><TabChip label={clerk.name} index={clerk.index} tone={tab} /></p>
       <h2 id={headingId} class="cs-title text-h2">{title}</h2>
       <dl class="cs-facts">
         {
@@ -76,6 +76,13 @@ const rows = [
   .cs {
     display: grid;
     gap: 3rem;
+  }
+  /* the clerk's tab on the edge of its folder */
+  .cs-tab {
+    display: flex;
+    padding-left: 0.75rem;
+    border-bottom: 3px solid var(--color-green-800);
+    border-radius: 0 0 2px 2px;
   }
   .cs-title {
     margin-top: 1.5rem;

@@ -1,10 +1,8 @@
 ---
 /**
- * A binder divider tab as a label: rounded top corners, a palette tone, mono
- * uppercase. The same six tones, in the same order, as the clerk binder's
- * index tabs (pad, manila, blue, red, green, bone), so each clerk keeps its
- * colour across the site. With `href` it is a link (the clerk index on
- * /what-we-automate/); without, a plain label at the head of a clerk section.
+ * A folder tab as a label, drawn like the tabs of IndexTabs: manila for a link
+ * (the clerk index on /what-we-automate/), green for a plain label at the head of
+ * a clerk section. `tone` is accepted for older callers and no longer changes the colour.
  *
  *   <TabChip label="Time" index="01" tone="pad" />
  *   <TabChip label="File" index="02" tone="manila" href="#file-clerk" />
@@ -29,56 +27,75 @@ const Tag = href ? 'a' : 'span';
 </Tag>
 
 <style>
+  /* the tab of a manila folder (as IndexTabs): shoulders that flare into the edge below.
+     A link is a closed folder's tab; a plain label is the open one, in green. */
   .tc {
-    --tone: var(--color-pad-300);
+    --bg: #eaddb4;
+    --foot: 0.625rem;
+    position: relative;
     display: inline-flex;
     align-items: baseline;
     gap: 0.5rem;
-    padding: 0.4375rem 0.875rem 0.5rem;
-    background: var(--tone);
-    border: 1px solid rgb(15 20 25 / 0.1);
-    border-bottom-color: rgb(15 20 25 / 0.18);
-    border-radius: 9px 9px 0 0;
+    margin-inline: var(--foot);
+    padding: 0.4375rem 1rem 0.5rem;
+    background: var(--bg);
+    border-radius: 0.75rem 0.75rem 0 0;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
     font-family: var(--font-mono);
     font-weight: 500;
     font-size: var(--text-micro);
     line-height: 1.3;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-ink-2);
+    color: var(--color-manila-700);
     white-space: nowrap;
     text-decoration: none;
   }
+  .tc::before,
+  .tc::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: var(--foot);
+    height: var(--foot);
+  }
+  .tc::before {
+    right: 100%;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--foot) - 0.5px), var(--bg) var(--foot));
+  }
+  .tc::after {
+    left: 100%;
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--foot) - 0.5px), var(--bg) var(--foot));
+  }
+  .tc:not(.tc-link) {
+    --bg: var(--color-green-800);
+    margin-left: 0;
+    color: var(--color-gold-200);
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  }
+  .tc:not(.tc-link)::before {
+    display: none;
+  }
   .tc-index {
-    color: var(--color-ink-3);
+    opacity: 0.7;
     letter-spacing: 0.04em;
   }
   .tc-link {
     min-height: 2.75rem;
     align-items: center;
-    transition: translate 150ms var(--ease-soft);
+    transition:
+      translate 260ms var(--ease-out),
+      color 200ms ease;
+  }
+  .tc-link:nth-child(even),
+  :global(li:nth-child(even)) > .tc-link {
+    --bg: #f0e5c3;
   }
   .tc-link:hover {
-    translate: 0 -2px;
-    color: var(--color-ink);
-  }
-  .tc-pad {
-    --tone: var(--color-pad-300);
-  }
-  .tc-manila {
-    --tone: var(--color-manila-300);
-  }
-  .tc-blue {
-    --tone: var(--color-inkblue-100);
-  }
-  .tc-red {
-    --tone: var(--color-redline-100);
-  }
-  .tc-green {
-    --tone: var(--color-green-100);
-  }
-  .tc-bone {
-    --tone: var(--color-bone-2);
+    --bg: var(--color-green-800);
+    translate: 0 -3px;
+    color: var(--color-gold-200);
   }
   @media (prefers-reduced-motion: reduce) {
     .tc-link {
