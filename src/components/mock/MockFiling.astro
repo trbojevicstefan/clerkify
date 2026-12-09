@@ -1,4 +1,5 @@
 ---
+import FileIcon from '../marks/FileIcon.astro';
 /**
  * An email attachment filed to a matter folder: the file, the matter it was
  * matched to, and the "Filed to" path in mono, with a small green tick.
@@ -45,7 +46,7 @@ const { rows = defaultRows, title = 'Filed from email', elevation = 'card', clas
       rows.map((row) => (
         <li class="f-row">
           <div class="f-file">
-            <span class="f-type">PDF</span>
+            <FileIcon type="pdf" size={18} />
             <span class="f-name">{row.file}</span>
           </div>
           {row.from && <p class="f-from">From {row.from}</p>}

@@ -1,0 +1,57 @@
+---
+/**
+ * A real file-type or app icon, as an <img>: the icons Microsoft ships for Word,
+ * Excel, PDF, ZIP and image files (the ones a firm sees in OneDrive and SharePoint),
+ * and the Outlook app icon. Never a drawn imitation. An unknown type falls back to
+ * its name in mono capitals.
+ *
+ *   <FileIcon type="pdf" />            18 px, sits on the text baseline
+ *   <FileIcon type="docx" size={44} />
+ *   <FileIcon type="outlook" size={20} />
+ *
+ * Sources: res-1.cdn.office.net (Fluent item-types and brand icons), public/logos/files/.
+ */
+interface Props {
+  type: string;
+  size?: number;
+  class?: string;
+}
+
+const { type, size = 18, class: className } = Astro.props;
+const files: Record<string, string> = {
+  pdf: '/logos/files/pdf.svg',
+  docx: '/logos/files/docx.svg',
+  doc: '/logos/files/docx.svg',
+  xlsx: '/logos/files/xlsx.svg',
+  xls: '/logos/files/xlsx.svg',
+  zip: '/logos/files/zip.svg',
+  jpg: '/logos/files/photo.svg',
+  png: '/logos/files/photo.svg',
+  outlook: '/logos/software/outlook-icon.svg',
+};
+const src = files[type.toLowerCase()];
+---
+
+{
+  src ? (
+    <img class:list={['fi', className]} src={src} width={size} height={size} alt="" loading="lazy" decoding="async" />
+  ) : (
+    <span class:list={['fi-text', className]}>{type}</span>
+  )
+}
+
+<style>
+  .fi {
+    display: inline-block;
+    flex: none;
+    vertical-align: -0.24em;
+  }
+  .fi-text {
+    flex: none;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.84em;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-3);
+  }
+</style>

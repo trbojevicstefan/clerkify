@@ -3,8 +3,10 @@
  * RedlineWeek (DESIGN-V2 section 6.2): the reader's week as a marked-up
  * document. Amended clauses: the old task struck in red, the new one inserted
  * in blue. Unchanged clauses (the practice of law) stay plain, bracketed to a
- * margin comment. Clauses strike and insert one after another (140 ms stagger)
- * when the card scrolls into view; the bracket and the comment come last.
+ * margin comment. When the sheet scrolls into view the week is amended in front of
+ * the reader, one clause at a time: the old task (in ink) is struck and turns red,
+ * a change bar marks the line in the margin, and the new task is typed in blue.
+ * The unchanged clauses, the bracket and the comment come last.
  *
  *   <RedlineWeek />                                      the home page clauses
  *   <RedlineWeek clauses={[{ del: '...', ins: '...' }, ..., { text: '...' }]} comment="..." />
@@ -46,12 +48,13 @@ const {
 
 const amended = clauses.filter((c): c is { del: string; ins: string } => 'del' in c);
 const kept = clauses.filter((c): c is { text: string } => 'text' in c);
-const STAGGER = 140;
-const keptDelay = amended.length * STAGGER;
-const lastDelay = (amended.length + kept.length) * STAGGER + 420;
+const STAGGER = 480;
+const KEPT = 160;
+const keptDelay = amended.length * STAGGER + 500;
+const lastDelay = keptDelay + kept.length * KEPT + 420;
 ---
 
-<figure class:list={['rw', className]} data-reveal-group>
+<figure class:list={['rw', 'sc-exhibit', className]} data-reveal-group>
   <figcaption class="rw-head">
     <span class="rw-title">{title}</span>
     <span class="rw-legend" aria-hidden="true">
@@ -64,7 +67,7 @@ const lastDelay = (amended.length + kept.length) * STAGGER + 420;
   <ol class="rw-list">
     {
       amended.map((c, i) => (
-        <li class="rw-clause">
+        <li class="rw-clause rw-amended" style={`--cd: ${i * STAGGER}ms`}>
           <span class="rw-num" aria-hidden="true">
             {i + 1}.
           </span>
@@ -86,7 +89,7 @@ const lastDelay = (amended.length + kept.length) * STAGGER + 420;
                 {amended.length + i + 1}.
               </span>
               <span class="rw-text">
-                <span class="rw-same" data-reveal="fade" data-reveal-delay={String(keptDelay + i * STAGGER)}>
+                <span class="rw-same" data-reveal="fade" data-reveal-delay={String(keptDelay + i * KEPT)}>
                   {c.text}
                 </span>
               </span>
@@ -104,10 +107,61 @@ const lastDelay = (amended.length + kept.length) * STAGGER + 420;
 
 <style>
   .rw {
-    background: var(--color-bone);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-lg);
-    padding: 1.125rem 1.125rem 1.375rem;
+    padding: 1.25rem 1.125rem 1.375rem;
+  }
+  .rw-clause {
+    position: relative;
+  }
+  /* the change bar a word processor puts in the margin beside an amended line */
+  .rw-amended::before {
+    content: '';
+    position: absolute;
+    left: -0.625rem;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--color-ink-3);
+    transform-origin: top;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .rw:not(:global(.is-in)) .rw-amended::before {
+      scale: 1 0;
+    }
+    :global(html.js) .rw:global(.is-in) .rw-amended::before {
+      transition: scale 420ms var(--ease-out) var(--cd, 0ms);
+    }
+    /* the old task is plain ink until its strike is drawn, then it is a deletion */
+    :global(html.js) .rw :global([data-reveal='strike'] del) {
+      color: var(--color-ink);
+      transition:
+        background-size 560ms var(--ease-in-out) var(--d, 0ms),
+        color 380ms ease calc(var(--d, 0ms) + 220ms);
+    }
+    :global(html.js) .rw :global([data-reveal='strike'].is-in del) {
+      color: var(--color-redline-700);
+    }
+    /* the new task is typed in, letter by letter */
+    :global(html.js) .rw :global([data-reveal='strike'] ins) {
+      opacity: 1;
+      translate: none;
+      clip-path: inset(-10% 100% -40% 0);
+      transition: clip-path 760ms steps(26, end) calc(var(--d, 0ms) + 520ms);
+    }
+    :global(html.js) .rw :global([data-reveal='strike'].is-in ins) {
+      clip-path: inset(-10% -1% -40% 0);
+    }
+    /* the bracket is drawn down the three clauses it holds */
+    :global(html.js) .rw .rw-bracket[data-reveal] {
+      translate: none;
+      clip-path: inset(0 0 100% 0);
+      transition:
+        opacity 200ms linear var(--d, 0ms),
+        clip-path 520ms var(--ease-in-out) var(--d, 0ms);
+    }
+    :global(html.js) .rw .rw-bracket[data-reveal]:global(.is-in) {
+      clip-path: inset(0);
+    }
   }
   .rw-head {
     display: flex;

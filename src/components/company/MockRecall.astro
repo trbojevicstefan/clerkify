@@ -1,4 +1,5 @@
 ---
+import FileIcon from '../marks/FileIcon.astro';
 /**
  * Illustration for "memory across matters" (Dimmich Litigation case): a plain
  * request typed on the phone, and the document the assistant found in a
@@ -41,7 +42,7 @@ const alt = `Illustration: a request typed on the phone, “${request}”, and t
     <div class="mr-found" data-reveal>
       <Folder tab={folderTab} size="sm">
         <div class="mr-paper">
-          <p class="mr-file"><span class="mr-type">DOCX</span>{fileName}</p>
+          <p class="mr-file"><FileIcon type="docx" size={18} /> {fileName}</p>
           <p class="mr-path">{path}</p>
         </div>
       </Folder>

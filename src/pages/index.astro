@@ -14,7 +14,6 @@ import FirmsStrip from '../components/FirmsStrip.astro';
 import Calculator from '../components/Calculator.astro';
 import LogoWall from '../components/LogoWall.astro';
 import FirmGrid from '../components/FirmGrid.astro';
-import PointGrid from '../components/PointGrid.astro';
 import PadNote from '../components/PadNote.astro';
 import HeroLoop from '../components/scenes/HeroLoop.astro';
 import RedlineWeek from '../components/scenes/RedlineWeek.astro';
@@ -33,6 +32,7 @@ import StatsBand from '../components/home/StatsBand.astro';
 import StepCards from '../components/home/StepCards.astro';
 import Divider from '../components/home/Divider.astro';
 import Swoosh from '../components/home/Swoosh.astro';
+import PageSlip from '../components/home/PageSlip.astro';
 import { withObjections } from '../components/scenes/objections';
 
 import { routes, site } from '../data/site';
@@ -245,27 +245,28 @@ const website = {
     </div>
     <ApprovalGate class="mt-12" />
     <div class="s9-foot mt-14">
-      <PointGrid
-        size="sm"
-        items={[
-          {
-            title: 'Approval on every write',
-            body: 'Nothing reaches a matter, a client or an invoice until a person approves it.',
-          },
-          {
-            title: 'Infrastructure you control',
-            body: 'Your server, VPS or cloud tenant. At the end you hold the keys.',
-          },
-          {
-            title: 'A login per person and an audit trail',
-            body: 'What was read, who approved it, and when.',
-          },
-          {
-            title: 'No training on client data',
-            body: 'Matter data is used for the task at hand, never to train a model.',
-          },
-        ]}
-      />
+      <ul class="ctl-points">
+        <li class="ctl-point" data-reveal>
+          <span class="ctl-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 8.3 7 10 4.1-1.7 7-5.5 7-10V6Z" /><path d="m9 12 2 2 4-4" /></svg></span>
+          <h3 class="ctl-title">Approval on every write</h3>
+          <p class="ctl-body">Nothing reaches a matter, a client or an invoice until a person approves it.</p>
+        </li>
+        <li class="ctl-point" data-reveal data-reveal-delay="90">
+          <span class="ctl-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="4" width="17" height="7" rx="2" /><rect x="3.5" y="13" width="17" height="7" rx="2" /><path d="M7.5 7.5h.01M7.5 16.5h.01" /></svg></span>
+          <h3 class="ctl-title">Infrastructure you control</h3>
+          <p class="ctl-body">Your server, VPS or cloud tenant. At the end you hold the keys.</p>
+        </li>
+        <li class="ctl-point" data-reveal data-reveal-delay="180">
+          <span class="ctl-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5" /><path d="M17 8h4M17 12h4" /></svg></span>
+          <h3 class="ctl-title">A login per person, an audit trail</h3>
+          <p class="ctl-body">What was read, who approved it, and when.</p>
+        </li>
+        <li class="ctl-point" data-reveal data-reveal-delay="270">
+          <span class="ctl-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg></span>
+          <h3 class="ctl-title">No training on client data</h3>
+          <p class="ctl-body">Matter data is used for the task at hand, never to train a model.</p>
+        </li>
+      </ul>
       <PadNote>
         <p>
           <span class="pad-line">No autonomous filing.</span>
@@ -318,6 +319,7 @@ const website = {
 
   <!-- Closing (dark): the page to sign, with the page's one SignHere flag -->
   <ClosingCta id="closing" photo="/images/closing-hourglass" />
+  <PageSlip href={site.bookingUrl} />
 </Base>
 
 <style>
@@ -679,9 +681,73 @@ const website = {
   @media (min-width: 64rem) {
     .s9-foot {
       grid-template-columns: minmax(0, 1fr) 24.5rem;
-      column-gap: 3rem;
-      align-items: start;
+      column-gap: 2rem;
+      align-items: stretch;
     }
+    .s9-foot :global(.pad-note) {
+      align-self: center;
+      rotate: 1.2deg;
+    }
+  }
+  /* the four guarantees: small cards, each with its mark */
+  .ctl-points {
+    display: grid;
+    gap: 0.875rem;
+  }
+  @media (min-width: 40rem) {
+    .ctl-points {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ctl-point {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 0.875rem;
+    align-content: start;
+    padding: 1.125rem 1.25rem 1.1875rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition:
+      translate 320ms var(--ease-out),
+      box-shadow 320ms var(--ease-out),
+      border-color 200ms ease;
+  }
+  .ctl-point:hover {
+    translate: 0 -3px;
+    border-color: var(--color-gold-400);
+    box-shadow: 0 18px 30px -20px rgb(60 45 10 / 0.45);
+  }
+  .ctl-ico {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-green-800);
+    color: var(--color-gold-200);
+  }
+  .ctl-ico svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ctl-title {
+    align-self: end;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+  .ctl-body {
+    margin-top: 0.25rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-2);
   }
 
   /* § 12 */

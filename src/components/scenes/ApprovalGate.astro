@@ -25,6 +25,7 @@
 import '../../styles/scenes.css';
 import Stamp from '../marks/Stamp.astro';
 import SignHere from '../marks/SignHere.astro';
+import FileIcon from '../marks/FileIcon.astro';
 import { software } from '../../data/software';
 import { fitLogo } from '../../data/logos';
 
@@ -37,10 +38,10 @@ interface Props {
 const { flag = false, caption = true, class: className } = Astro.props;
 
 const rows = [
-  { kind: 'Document to file', text: 'Lin_disclosure_redline.pdf', mono: true, to: 'Matter' },
-  { kind: 'Date', text: 'Hearing · Mar 14 · 9:30 am', mono: false, to: 'Matter' },
-  { kind: 'Draft letter', text: 'Key dates letter to the client', mono: false, to: 'Client' },
-  { kind: 'Time entry', text: '0.4 · Review revised expert disclosure', mono: false, to: 'Invoice' },
+  { kind: 'Document to file', text: 'Lin_disclosure_redline.pdf', mono: true, to: 'Matter', icon: 'pdf' },
+  { kind: 'Date', text: 'Hearing · Mar 14 · 9:30 am', mono: false, to: 'Matter', icon: 'cal' },
+  { kind: 'Draft letter', text: 'Key dates letter to the client', mono: false, to: 'Client', icon: 'docx' },
+  { kind: 'Time entry', text: 'Review revised expert disclosure', mono: false, to: 'Invoice', icon: 'time' },
 ];
 const beat = 1000;
 const at = (i: number, offset: number) => 350 + i * beat + offset;
@@ -57,7 +58,7 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
   const s = software[slug]!;
   return {
     name: s.name,
-    logo: s.logo ? { src: s.logo.src, ...fitLogo(s.logo, { maxWidth: 76, maxHeight: 16, area: 900 }) } : null,
+    logo: s.logo ? { src: s.logo.src, ...fitLogo(s.logo, { maxWidth: 96, maxHeight: 20, area: 1350 }) } : null,
   };
 });
 ---
@@ -68,7 +69,10 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     <p class="ag-h ag-h-in">The clerk proposes</p>
     <p class="ag-h ag-h-gate">
       {flag && <SignHere point="right" rotate={2} delay={150} />}
-      <span>An attorney approves</span>
+      <span class="ag-h-pill">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m4 20 3.2-.8L19 7.4a1.7 1.7 0 0 0 0-2.4l-.1-.1a1.7 1.7 0 0 0-2.4 0L4.8 16.8Z" /><path d="m14.5 7 2.6 2.6" /></svg>
+        An attorney approves
+      </span>
     </p>
     <p class="ag-h ag-h-out">It lands</p>
 
@@ -78,11 +82,27 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
         return (
           <div class="ag-row" style={`--r: ${i + 2}`}>
             <div class="ag-card" data-reveal data-reveal-delay={String(i * 90)}>
-              <p class="sc-label">{r.kind}</p>
-              <p class:list={['ag-text', r.mono && 'ag-mono']}>
-                {/* a file name breaks after an underscore, not mid-word */}
-                {r.text.split('_').map((part, j, all) => (j < all.length - 1 ? <>{part}_<wbr /></> : part))}
-              </p>
+              <span class="ag-ico">
+                {(r.icon === 'pdf' || r.icon === 'docx') && <FileIcon type={r.icon} size={30} />}
+                {r.icon === 'cal' && (
+                  <span class="ag-cal">
+                    <span class="ag-cal-m">Mar</span>
+                    <span class="ag-cal-d">14</span>
+                  </span>
+                )}
+                {r.icon === 'time' && (
+                  <span class="ag-tenths">
+                    0.4<span>hrs</span>
+                  </span>
+                )}
+              </span>
+              <div class="ag-card-text">
+                <p class="sc-label">{r.kind}</p>
+                <p class:list={['ag-text', r.mono && 'ag-mono']}>
+                  {/* a file name breaks after an underscore, not mid-word */}
+                  {r.text.split('_').map((part, j, all) => (j < all.length - 1 ? <>{part}_<wbr /></> : part))}
+                </p>
+              </div>
             </div>
             <span class="ag-line ag-in" data-reveal="wipe" data-reveal-delay={String(at(i, 0))} />
             <span class="ag-run ag-run-in" style={`--d: ${at(i, 0)}ms`}><span class="ag-dot" /></span>
@@ -113,19 +133,37 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     }
 
     <div class="ag-dest ag-dest-matter ag-dest-2" style={landStyle('Matter')}>
-      <p class="ag-dest-name">Matter</p>
-      <p class="ag-logos">
-        {logos.map((l) => (l.logo ? <img src={l.logo.src} width={l.logo.width} height={l.logo.height} alt="" /> : <span>{l.name}</span>))}
+      <p class="ag-dest-name">
+        <svg class="ag-dest-ico" viewBox="0 0 24 24" width="20" height="20"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg>
+        Matter
+      </p>
+      <ul class="ag-logos">
+        {logos.map((l) => (
+          <li>{l.logo ? <img src={l.logo.src} width={l.logo.width} height={l.logo.height} alt="" /> : <span>{l.name}</span>}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="ag-dest ag-dest-client" style={landStyle('Client')}>
+      <p class="ag-dest-name">
+        <svg class="ag-dest-ico" viewBox="0 0 24 24" width="20" height="20"><path d="M3.5 6.5h17v11h-17z" /><path d="m4 7 8 6 8-6" /></svg>
+        Client
       </p>
     </div>
-    <div class="ag-dest ag-dest-client" style={landStyle('Client')}><p class="ag-dest-name">Client</p></div>
-    <div class="ag-dest ag-dest-invoice" style={landStyle('Invoice')}><p class="ag-dest-name">Invoice</p></div>
+    <div class="ag-dest ag-dest-invoice" style={landStyle('Invoice')}>
+      <p class="ag-dest-name">
+        <svg class="ag-dest-ico" viewBox="0 0 24 24" width="20" height="20"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6L8.4 20.5 6 19Z" /><path d="M9 8.5h6M9 12h6" /></svg>
+        Invoice
+      </p>
+    </div>
 
     <span class="ag-reject-box"></span>
     <div class="ag-row ag-reject" style="--r: 7">
       <div class="ag-card" data-reveal data-reveal-delay={String(rows.length * 90)} style={`--shake: ${rejectAt + 620}ms`}>
-        <p class="sc-label">Draft email</p>
-        <p class="ag-text">Reply to opposing counsel</p>
+        <span class="ag-ico"><FileIcon type="outlook" size={28} /></span>
+        <div class="ag-card-text">
+          <p class="sc-label">Draft email</p>
+          <p class="ag-text">Reply to opposing counsel</p>
+        </div>
       </div>
       <span class="ag-line ag-in ag-line-red" data-reveal="wipe" data-reveal-delay={String(rejectAt)} />
       <span class="ag-run ag-run-in ag-run-red" style={`--d: ${rejectAt}ms`}><span class="ag-dot ag-dot-red" /></span>
@@ -155,7 +193,6 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
 <style>
   .ag {
     --ink-line: var(--color-ink-3);
-    max-width: 62rem;
   }
 
   /* ---------- shared parts ---------- */
@@ -182,11 +219,78 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
   }
   .ag-card {
     grid-column: 1;
-    padding: 0.75rem 0.875rem 0.8125rem;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.6875rem 0.875rem 0.75rem;
     background: var(--color-paper);
     border: 1px solid var(--color-rule);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-card);
+  }
+  /* what the item is, at a glance: the real file icon, a calendar leaf, the tenths */
+  .ag-ico {
+    display: grid;
+    place-items: center;
+  }
+  .ag-cal {
+    display: grid;
+    justify-items: center;
+    width: 2rem;
+    overflow: hidden;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 4px;
+    background: var(--color-paper);
+  }
+  .ag-cal-m {
+    width: 100%;
+    padding: 1px 0;
+    background: var(--color-redline-600);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.5625rem;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--color-paper);
+  }
+  .ag-cal-d {
+    padding-bottom: 1px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    color: var(--color-ink);
+  }
+  .ag-tenths {
+    display: grid;
+    justify-items: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-green-800);
+  }
+  .ag-tenths span {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 0.625rem;
+    color: var(--color-ink-3);
+  }
+  .ag-h-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ag-h-pill svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .ag-text {
     margin-top: 0.125rem;
@@ -213,8 +317,8 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
   .ag-gate::before,
   .ag-gate::after {
     content: '';
-    width: 5px;
-    border-inline: 1px solid var(--color-ink);
+    width: 7px;
+    border-inline: 1.5px solid var(--color-green-800);
   }
   .ag-gate::before {
     grid-row: 1;
@@ -528,12 +632,24 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
 
   /* ---------- 768 px and up: three lanes and one gate ---------- */
   @media (min-width: 48rem) {
+    /* the whole diagram sits on one sheet */
     .ag-diagram {
       position: relative;
       grid-template-columns:
-        minmax(12rem, 16.5rem) minmax(1.75rem, 1fr) auto minmax(1.75rem, 1fr)
-        minmax(8.5rem, 11rem);
+        minmax(13rem, 19rem) minmax(2rem, 1fr) auto minmax(2rem, 1fr)
+        minmax(10rem, 14rem);
       grid-template-rows: auto repeat(4, auto) 1.75rem auto;
+      padding: 1.75rem 2rem 2rem;
+      background: linear-gradient(to bottom, var(--color-paper), #fbf7ee);
+      border: 1px solid var(--color-rule-2);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        inset 0 3px 0 var(--color-green-800),
+        0 34px 50px -32px rgb(60 45 10 / 0.42);
+    }
+    .ag-card {
+      background: var(--color-cream);
+      box-shadow: none;
     }
     .ag-legend {
       display: none;
@@ -558,7 +674,14 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
       display: flex;
       align-items: center;
       gap: 0.625rem;
-      color: var(--color-ink);
+      padding-bottom: 0.75rem;
+      color: var(--color-gold-200);
+    }
+    .ag-h-pill {
+      padding: 0.4375rem 0.875rem 0.4375rem 0.75rem;
+      border-radius: 999px;
+      background: var(--color-green-800);
+      box-shadow: 0 6px 14px -8px rgb(6 35 26 / 0.7);
     }
     .ag-h-out {
       grid-column: 5;
@@ -599,16 +722,18 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
     .ag-tick-last {
       display: none;
     }
+    /* where it lands: the systems of record, in the firm's green */
     .ag-dest {
       display: grid;
       align-content: center;
-      gap: 0.5rem;
+      gap: 0.75rem;
       grid-column: 5;
       margin-block: 0.4375rem;
-      padding: 0.75rem 0.875rem;
-      background: var(--color-paper);
-      border: 1px solid var(--color-rule-2);
-      border-radius: var(--radius-sm);
+      padding: 0.875rem 1rem;
+      background: var(--color-green-50);
+      border: 1px solid color-mix(in srgb, var(--color-green-600) 28%, transparent);
+      border-left: 3px solid var(--color-green-800);
+      border-radius: var(--radius-md);
     }
     .ag-dest-matter {
       grid-row: 2 / span 2;
@@ -620,14 +745,31 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
       grid-row: 5;
     }
     .ag-dest-name {
-      font-weight: 600;
-      color: var(--color-ink);
-    }
-    .ag-logos {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem 0.875rem;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      color: var(--color-green-900);
+    }
+    .ag-dest-ico {
+      flex: none;
+      fill: none;
+      stroke: var(--color-green-700);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    /* one system under the other */
+    .ag-logos {
+      display: grid;
+    }
+    .ag-logos li {
+      display: flex;
+      align-items: center;
+      min-height: 2.25rem;
+      border-top: 1px solid color-mix(in srgb, var(--color-green-600) 20%, transparent);
     }
     .ag-logos img {
       display: block;
@@ -638,7 +780,8 @@ const logos = (['smokeball', 'clio'] as const).map((slug) => {
       display: block;
       grid-row: 7;
       grid-column: 1 / -1;
-      margin: -0.25rem -0.875rem;
+      margin: -0.25rem -0.75rem;
+      background: color-mix(in srgb, var(--color-redline-100) 45%, transparent);
       border: 1.5px dashed color-mix(in srgb, var(--color-redline-600) 70%, transparent);
       border-radius: var(--radius-md);
     }

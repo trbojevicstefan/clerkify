@@ -1,7 +1,7 @@
 ---
 /**
- * An exhibit sticker: yellow label, ink border, "EXHIBIT" printed on top and
- * the letter written on the line below. Rotated -4 degrees.
+ * An exhibit label: gold border, a green header with "EXHIBIT" and the letter set
+ * large on cream below. Rotated -4 degrees.
  *
  *   <ExhibitSticker letter="A" corner />                         overlaps the top-left corner of its
  *                                                                 positioned parent (position: relative)
@@ -51,65 +51,82 @@ const sticker = `Exhibit ${letter}`;
 }
 
 <style>
+  /* a court exhibit label in the firm's colours: green header, gold border, the letter
+     set large on cream, a hairline inside the edge like a printed label */
   .ex {
-    --w: 76px;
-    --h: 56px;
+    --w: 82px;
+    --h: 66px;
+    position: relative;
     display: inline-flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
     flex: none;
     width: var(--w);
     height: var(--h);
-    padding: 7px 8px 6px;
-    background: var(--color-pad-300);
-    border: 1.5px solid var(--color-ink);
-    border-radius: 6px;
-    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    background: linear-gradient(to bottom, var(--color-paper), var(--color-gold-100));
+    border: 1.5px solid var(--color-gold-600);
+    border-radius: 9px;
+    box-shadow:
+      0 10px 18px -10px rgb(60 45 10 / 0.55),
+      0 2px 3px rgb(60 45 10 / 0.12);
     rotate: var(--rot);
-    color: var(--color-ink);
+    color: var(--color-green-900);
     user-select: none;
   }
+  .ex::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid rgb(169 124 48 / 0.4);
+    border-radius: 5px;
+    pointer-events: none;
+  }
   .ex-word {
+    flex: none;
+    padding: 6px 0 5px;
+    background: var(--color-green-800);
     font-family: var(--font-mono);
     font-weight: 500;
-    font-size: 10px;
+    font-size: 9.5px;
     line-height: 1;
-    letter-spacing: 0.2em;
-    margin-right: -0.2em;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    text-align: center;
     text-transform: uppercase;
+    color: var(--color-gold-200);
   }
   .ex-letter {
-    min-width: 72%;
-    padding-bottom: 1px;
-    border-bottom: 1px solid var(--color-ink);
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding-bottom: 2px;
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 26px;
-    line-height: 0.95;
+    font-size: 31px;
+    line-height: 1;
     text-align: center;
   }
   .ex-sm {
-    --w: 60px;
-    --h: 44px;
-    padding: 5px 6px 5px;
+    --w: 64px;
+    --h: 52px;
   }
   .ex-sm .ex-word {
+    padding: 5px 0 4px;
     font-size: 8px;
   }
   .ex-sm .ex-letter {
-    font-size: 20px;
+    font-size: 23px;
   }
   .ex-lg {
-    --w: 96px;
-    --h: 70px;
-    padding: 9px 10px 8px;
+    --w: 100px;
+    --h: 80px;
   }
   .ex-lg .ex-word {
-    font-size: 12px;
+    padding: 7px 0 6px;
+    font-size: 11px;
   }
   .ex-lg .ex-letter {
-    font-size: 33px;
+    font-size: 38px;
   }
   .ex-corner {
     position: absolute;

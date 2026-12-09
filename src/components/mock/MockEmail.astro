@@ -1,4 +1,5 @@
 ---
+import FileIcon from '../marks/FileIcon.astro';
 /**
  * A plain email card: From / To / Subject with mono labels, the sent time,
  * a body (slot) with 1 to 3 phrases in <Highlight variant="marker">, and an
@@ -41,7 +42,7 @@ const { from, to, subject, sent, attachment, elevation = 'card', class: classNam
   {
     attachment && (
       <p class="mail-att">
-        <span class="mail-att-type">PDF</span>
+        <FileIcon type="pdf" size={18} />
         <span class="mail-att-name">{attachment}</span>
       </p>
     )

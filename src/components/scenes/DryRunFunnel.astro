@@ -55,7 +55,7 @@ const after = rows.length * step;
       </>
     )
   }
-  <figure class="drf" data-reveal-group>
+  <figure class="drf sc-exhibit" data-reveal-group>
     <ExhibitSticker letter={letter} corner />
     <figcaption class="drf-head">Dry run report · Two days of sent mail · {firm}</figcaption>
 
@@ -112,10 +112,6 @@ const after = rows.length * step;
   .drf {
     position: relative;
     padding: 2.5rem 1.25rem 1.75rem;
-    background: var(--color-paper);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
   }
   @media (min-width: 48rem) {
     .drf {

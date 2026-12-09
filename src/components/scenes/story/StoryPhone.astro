@@ -1,4 +1,5 @@
 ---
+import FileIcon from '../../marks/FileIcon.astro';
 /**
  * StoryScroll part: the sent email, narrow like a phone screen.
  * marks: the two billable phrases highlighted (static). On the stage the
@@ -15,7 +16,7 @@ const { marks = false, chip = false, class: className } = Astro.props;
 ---
 
 <div class:list={['ph', marks && 'marks-on', className]}>
-  <p class="ph-bar"><span>Sent</span><span>Tue 7:42 pm</span></p>
+  <p class="ph-bar"><span class="ph-bar-app"><FileIcon type="outlook" size={14} />Sent</span><span>Tue 7:42 pm</span></p>
   <div class="ph-head">
     <p class="ph-from">J. Marsh</p>
     <p class="ph-subject">RE: Hargrove, revised expert disclosure</p>
@@ -25,7 +26,7 @@ const { marks = false, chip = false, class: className } = Astro.props;
       >redline attached</span
     >.
   </p>
-  <p class="ph-att"><span class="ph-att-type">PDF</span> Lin_disclosure_redline.pdf</p>
+  <p class="ph-att"><FileIcon type="pdf" size={18} /> Lin_disclosure_redline.pdf</p>
   <span class:list={['ph-chip', chip && 'chip-on']}>
     <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg>
     On the allow-list
@@ -43,6 +44,11 @@ const { marks = false, chip = false, class: className } = Astro.props;
     box-shadow: var(--shadow-lift);
     color: var(--color-ink-2);
     overflow: visible;
+  }
+  .ph-bar-app {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
   }
   .ph-bar {
     display: flex;

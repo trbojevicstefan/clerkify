@@ -19,6 +19,7 @@
  * replayButton, id, class.
  */
 import VignetteFrame from './VignetteFrame.astro';
+import FileIcon from '../../marks/FileIcon.astro';
 import Arrow from '../parts/Arrow.astro';
 import Stamp from '../../marks/Stamp.astro';
 import { highlightSegments } from './text';
@@ -85,7 +86,7 @@ const t = { link: after + 620, label: after + 770, slip: after + 970, count: aft
 >
   <div class="vt">
     <div class="vt-mail" data-reveal>
-      <p class="vt-meta"><span class="sc-label">{sourceLabel}</span><span class="vt-when">{sentAt}</span></p>
+      <p class="vt-meta"><span class="sc-label vt-src">{/mail/i.test(sourceLabel) && <FileIcon type="outlook" size={15} />}{sourceLabel}</span><span class="vt-when">{sentAt}</span></p>
       <p class="vt-body">
         {
           segments.map((s) =>
@@ -124,6 +125,11 @@ const t = { link: after + 620, label: after + 770, slip: after + 970, count: aft
 </VignetteFrame>
 
 <style>
+  .vt-src {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
   .vt {
     display: flex;
     flex-direction: column;

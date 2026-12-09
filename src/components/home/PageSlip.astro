@@ -1,0 +1,297 @@
+---
+/**
+ * PageSlip: the one joke on the page, for people who bill in tenths. After a
+ * visitor has spent a little while reading, a proposed time entry for the visit
+ * itself comes up in the corner: "Review Clerkify website re unbilled time", 0.1
+ * hours (it ticks up a tenth every six minutes, the way a timesheet would), with
+ * Approve and Skip. Approve stamps it and offers the call; Skip puts it away.
+ * Nothing is recorded or sent anywhere: it lives in this tab only (sessionStorage
+ * remembers that it was answered). Not shown without JavaScript.
+ *
+ *   <PageSlip href={site.bookingUrl} />
+ */
+import Stamp from '../marks/Stamp.astro';
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<aside class="pslip" data-page-slip hidden aria-label="A time entry for this visit">
+  <div class="pslip-head">
+    <span class="pslip-kind">Proposed time entry</span>
+    <button type="button" class="pslip-x" data-slip-skip aria-label="Dismiss">
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+    </button>
+  </div>
+  <div class="pslip-body">
+    <p class="pslip-matter">In re Unbilled Time</p>
+    <p class="pslip-hrs"><span data-slip-hours>0.1</span><span class="pslip-u">hrs</span></p>
+    <p class="pslip-narr">Review Clerkify website re unbilled time.</p>
+  </div>
+  <div class="pslip-actions" data-slip-ask>
+    <button type="button" class="pslip-btn pslip-approve" data-slip-approve>Approve</button>
+    <button type="button" class="pslip-btn pslip-skip" data-slip-skip>Skip</button>
+    <span class="pslip-fine">Found by reading this tab. Not sent anywhere.</span>
+  </div>
+  <div class="pslip-actions pslip-done" data-slip-done hidden>
+    <a class="pslip-btn pslip-approve" href={href} target="_blank" rel="noopener">Book a 30-minute call<span class="sr-only"> (opens in a new tab)</span></a>
+    <span class="pslip-fine">That was the whole job. The clerk did the rest.</span>
+  </div>
+  <span class="pslip-stamp" data-slip-stamp hidden><Stamp text="Approved" rotate={-5} size="md" reveal={false} /></span>
+</aside>
+
+<script>
+  const KEY = 'clerkify-page-slip';
+  const SHOW_AFTER = 20000;
+
+  document.querySelectorAll<HTMLElement>('[data-page-slip]').forEach((slip) => {
+    let answered = false;
+    try {
+      answered = sessionStorage.getItem(KEY) !== null;
+    } catch {
+      /* private mode: show it once per page load */
+    }
+    if (answered) return;
+
+    const hours = slip.querySelector<HTMLElement>('[data-slip-hours]');
+    const ask = slip.querySelector<HTMLElement>('[data-slip-ask]');
+    const done = slip.querySelector<HTMLElement>('[data-slip-done]');
+    const stamp = slip.querySelector<HTMLElement>('[data-slip-stamp]');
+    const started = performance.now();
+    let seen = 0;
+    let last = performance.now();
+
+    // six-minute increments, rounded up, as on a timesheet
+    const tenths = () => Math.max(1, Math.ceil((performance.now() - started) / 360000));
+    const tick = () => {
+      if (hours) hours.textContent = (tenths() / 10).toFixed(1);
+    };
+
+    const remember = (value: string) => {
+      try {
+        sessionStorage.setItem(KEY, value);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const show = () => {
+      tick();
+      slip.hidden = false;
+      void slip.offsetWidth;
+      slip.classList.add('is-up');
+      window.setInterval(tick, 30000);
+    };
+
+    // count only the time the tab is actually in front of the reader
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      if (!document.hidden) seen += now - last;
+      last = now;
+      if (seen >= SHOW_AFTER) {
+        window.clearInterval(timer);
+        show();
+      }
+    }, 1000);
+
+    slip.querySelectorAll<HTMLElement>('[data-slip-skip]').forEach((b) =>
+      b.addEventListener('click', () => {
+        remember('skipped');
+        slip.classList.remove('is-up');
+        window.setTimeout(() => (slip.hidden = true), 400);
+      }),
+    );
+    slip.querySelector<HTMLElement>('[data-slip-approve]')?.addEventListener('click', () => {
+      remember('approved');
+      if (stamp) stamp.hidden = false;
+      void slip.offsetWidth;
+      slip.classList.add('is-approved');
+      if (ask) ask.hidden = true;
+      if (done) done.hidden = false;
+    });
+  });
+</script>
+
+<style>
+  .pslip {
+    position: fixed;
+    z-index: 40;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    max-width: 22rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    box-shadow:
+      inset 0 3px 0 var(--color-gold-500),
+      0 30px 50px -22px rgb(15 20 25 / 0.5),
+      0 4px 12px rgb(15 20 25 / 0.1);
+    opacity: 0;
+    translate: 0 1.5rem;
+    rotate: -1.2deg;
+    transition:
+      opacity 320ms var(--ease-out),
+      translate 620ms var(--ease-spring),
+      rotate 620ms var(--ease-spring);
+  }
+  .pslip[hidden] {
+    display: none;
+  }
+  .pslip:global(.is-up) {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  .pslip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.5rem 0.375rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .pslip-kind {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .pslip-x {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-ink-3);
+    cursor: pointer;
+  }
+  .pslip-x:hover {
+    background: var(--color-bone);
+    color: var(--color-ink);
+  }
+  .pslip-x path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .pslip-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.125rem 1rem;
+    align-items: baseline;
+    padding: 0.75rem 1rem 0.875rem;
+  }
+  .pslip-matter {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+  .pslip-hrs {
+    grid-row: span 2;
+    align-self: start;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-ink);
+  }
+  .pslip-u {
+    margin-left: 0.25rem;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 0.75rem;
+    color: var(--color-ink-3);
+  }
+  .pslip-narr {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-ink-2);
+  }
+  .pslip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem 0.75rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .pslip-actions[hidden] {
+    display: none;
+  }
+  .pslip-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      scale 150ms var(--ease-out);
+  }
+  .pslip-btn:active {
+    scale: 0.96;
+  }
+  .pslip-approve {
+    background: var(--color-green-800);
+    color: var(--color-paper);
+  }
+  .pslip-approve:hover {
+    background: var(--color-green-700);
+  }
+  .pslip-skip {
+    color: var(--color-ink-3);
+  }
+  .pslip-skip:hover {
+    color: var(--color-ink);
+  }
+  .pslip-fine {
+    flex: 1 1 100%;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-ink-3);
+  }
+  .pslip-stamp {
+    position: absolute;
+    right: 0.875rem;
+    top: 2.5rem;
+    opacity: 0;
+    scale: 1.6;
+  }
+  .pslip-stamp[hidden] {
+    display: none;
+  }
+  .pslip:global(.is-approved) .pslip-stamp {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 90ms linear,
+      scale 300ms var(--ease-thump);
+  }
+  .pslip:global(.is-approved) .pslip-hrs {
+    opacity: 0.25;
+    transition: opacity 200ms linear;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pslip,
+    .pslip:global(.is-approved) .pslip-stamp {
+      transition: none;
+    }
+  }
+  @media print {
+    .pslip {
+      display: none;
+    }
+  }
+</style>

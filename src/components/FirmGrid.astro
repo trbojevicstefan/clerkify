@@ -20,8 +20,8 @@ const { firms = productionFirms, level = 3, showCase = true, class: className } 
 
 <ul class:list={['firm-grid', className]}>
   {
-    firms.map((firm) => (
-      <li>
+    firms.map((firm, i) => (
+      <li data-reveal data-reveal-delay={String(i * 110)}>
         <FirmCard firm={firm} level={level} showCase={showCase} />
       </li>
     ))

@@ -16,6 +16,7 @@
  * replayButton, id, class.
  */
 import VignetteFrame from './VignetteFrame.astro';
+import FileIcon from '../../marks/FileIcon.astro';
 import Folder from '../../marks/Folder.astro';
 
 interface Props {
@@ -60,7 +61,7 @@ const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is fi
 <VignetteFrame kind="file" size={size} caption={caption} replayButton={replayButton} id={id} class={className} alt={altText}>
   <div class="vf">
     <p class="vf-src" data-reveal>
-      <span class="sc-label">{source}</span>
+      <span class="sc-label vf-src-label"><FileIcon type="outlook" size={15} />{source}</span>
       {subject && <span class="vf-subject">{subject}</span>}
       {attachments && <span class="vf-att">{attachments}</span>}
     </p>
@@ -72,14 +73,14 @@ const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is fi
           olderFile && (
             <div class="vf-paper vf-old">
               <p class="vf-file">
-                <span class="vf-pdf">{fileType}</span>
+                <FileIcon type={fileType} size={17} class="vf-pdf" />
                 <span class="vf-name">{olderFile}</span>
               </p>
             </div>
           )
         }
         <div class="vf-paper vf-new" data-reveal="drop" data-reveal-delay="450">
-          <p class="vf-file"><span class="vf-pdf">{fileType}</span><span class="vf-name">{fileName}</span></p>
+          <p class="vf-file"><FileIcon type={fileType} size={17} class="vf-pdf" /><span class="vf-name">{fileName}</span></p>
           <span class="vf-lines"><span></span><span></span><span></span></span>
         </div>
       </div>
@@ -157,6 +158,11 @@ const altText = alt ?? `Illustration: an incoming attachment, ${fileName}, is fi
     align-items: center;
     gap: 0.5em;
     min-width: 0;
+  }
+  .vf-src-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
   }
   .vf-pdf {
     flex: none;

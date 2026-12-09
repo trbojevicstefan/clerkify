@@ -1,9 +1,10 @@
 ---
 /**
- * Binder divider tabs over one white panel. Each tab has its own palette colour
- * (pad, manila, ink blue, redline, green, bone, in that order unless set); the
- * active tab joins the panel. Real tablist semantics with arrow-key navigation
- * (Left/Right, Home/End), automatic activation.
+ * A file folder with index tabs: manila tabs along the top edge, the open one in
+ * green, over one cream front, with the rest of the stack showing under it (after
+ * the folder photograph on the home page). Real tablist semantics with arrow-key
+ * navigation (Left/Right, Home/End), automatic activation. (tone is accepted for
+ * older callers and no longer changes the colour: every folder is manila.)
  * Below 768 px, and without JavaScript, there are no tabs: every panel shows,
  * stacked, each headed by its coloured tab label as a chip. With phoneTabs the
  * tabs stay below 768 px too (with JavaScript): the tab row scrolls sideways to
@@ -151,26 +152,17 @@ const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
 </script>
 
 <style>
+  /* A file folder: manila tabs along the top, the open one in green (the folder in the
+     photograph above the clerks), a cream front, and the rest of the stack under it. */
   .tabs {
-    --tone: var(--color-bone-2);
-  }
-  .tone-pad {
-    --tone: var(--color-pad-300);
-  }
-  .tone-manila {
-    --tone: var(--color-manila-300);
-  }
-  .tone-blue {
-    --tone: var(--color-inkblue-100);
-  }
-  .tone-red {
-    --tone: var(--color-redline-100);
-  }
-  .tone-green {
-    --tone: var(--color-green-100);
-  }
-  .tone-bone {
-    --tone: var(--color-bone-2);
+    --front: #fbf5e4;
+    --front-2: #f7eed8;
+    --edge: var(--color-manila-500);
+    --tab-idle: #eaddb4;
+    --tab-idle-2: #f0e5c3;
+    --tab-on: var(--color-green-800);
+    --tab-h: 2.75rem;
+    --foot: 0.75rem;
   }
 
   /* Stacked (phones, no JavaScript) */
@@ -178,10 +170,10 @@ const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
     display: none;
   }
   .tab-panel {
-    background: var(--color-paper);
-    border: 1px solid var(--color-rule);
-    border-top: 4px solid var(--tone);
-    border-radius: 4px 4px var(--radius-lg) var(--radius-lg);
+    background: linear-gradient(to bottom, var(--front), var(--front-2));
+    border: 1px solid var(--edge);
+    border-top: 4px solid var(--tab-on);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
     padding: 1.25rem 1.25rem 1.5rem;
   }
@@ -193,69 +185,154 @@ const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
     margin-bottom: 0.875rem;
     padding: 0.3125rem 0.625rem;
     border-radius: 4px;
-    background: var(--tone);
+    background: var(--tab-on);
     font-family: var(--font-mono);
     font-weight: 500;
     font-size: var(--text-micro);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-ink);
+    color: var(--color-gold-200);
   }
 
   /* Tabs (768 px and up, with JavaScript) */
+  .tabs[data-mode='tabs'] {
+    position: relative;
+    isolation: isolate;
+  }
+  /* the folder behind: its top edge shows above the front, a finger's width up */
+  .tabs[data-mode='tabs']::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--tab-h) - 0.5625rem);
+    left: 0.625rem;
+    right: 0.5rem;
+    height: 3rem;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--tab-idle);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 1px rgb(125 98 38 / 0.16);
+  }
   .tabs[data-mode='tabs'] .tabs-list {
+    position: relative;
     display: flex;
     align-items: flex-end;
-    gap: 0.25rem;
-    padding-left: 0.75rem;
+    gap: 0;
+    height: var(--tab-h);
+    padding-left: 1.75rem;
+    padding-right: 1.5rem;
+  }
+  /* and that folder's own tab, further along the top edge */
+  .tabs[data-mode='tabs'] .tabs-list::after {
+    content: '';
+    flex: none;
+    width: clamp(4rem, 12%, 8rem);
+    height: 1.75rem;
+    margin-left: auto;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--tab-idle);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 1px rgb(125 98 38 / 0.16);
+    translate: 0 -0.5rem;
+    z-index: -1;
   }
   .tabs[data-mode='tabs'] .tab {
+    --bg: var(--tab-idle-2);
     position: relative;
-    min-height: 2.75rem;
-    padding: 0.5rem 1.125rem 0.625rem;
-    background: var(--tone);
-    border: 1px solid rgb(15 20 25 / 0.1);
-    border-bottom: 0;
-    border-radius: 9px 9px 0 0;
+    flex: none;
+    height: 2.375rem;
+    margin-inline: calc(var(--foot) * 0.5);
+    padding: 0 1.25rem 0.125rem;
+    background: var(--bg);
+    border: 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
     font-family: var(--font-mono);
     font-weight: 500;
     font-size: var(--text-micro);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-ink-2);
+    color: var(--color-manila-700);
     cursor: pointer;
-    translate: 0 5px;
+    translate: 0 0.3125rem;
     transition:
-      translate 180ms var(--ease-soft),
-      color 150ms ease;
+      translate 260ms var(--ease-out),
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+  .tabs[data-mode='tabs'] .tab:nth-child(even) {
+    --bg: var(--tab-idle);
+  }
+  /* the tab's shoulders: it flares into the folder's edge on both sides */
+  .tabs[data-mode='tabs'] .tab::before,
+  .tabs[data-mode='tabs'] .tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: var(--foot);
+    height: var(--foot);
+    transition: inherit;
+  }
+  .tabs[data-mode='tabs'] .tab::before {
+    right: 100%;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--foot) - 0.5px), var(--bg) var(--foot));
+  }
+  .tabs[data-mode='tabs'] .tab::after {
+    left: 100%;
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--foot) - 0.5px), var(--bg) var(--foot));
   }
   .tabs[data-mode='tabs'] .tab:hover {
-    translate: 0 2px;
+    translate: 0 0.125rem;
     color: var(--color-ink);
   }
-  /* inactive tabs tuck behind the panel; the active one sits in front, joined to it */
+  /* the open folder's tab: green, standing proud of the others, joined to the green edge */
   .tabs[data-mode='tabs'] .tab[aria-selected='true'] {
+    --bg: var(--tab-on);
     z-index: 2;
     translate: 0 1px;
-    color: var(--color-ink);
+    color: var(--color-gold-200);
     font-weight: 600;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
   }
   .tabs[data-mode='tabs'] .tab:focus-visible {
     outline-offset: -4px;
+  }
+  .tabs[data-mode='tabs'] .tab[aria-selected='true']:focus-visible {
+    outline-color: var(--color-gold-400);
   }
   .tabs[data-mode='tabs'] .tab-panel {
     position: relative;
     z-index: 1;
     margin-top: 0;
-    border-top-width: 6px;
-    border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+    border-top-width: 5px;
+    border-radius: var(--radius-lg);
     padding: 2rem 2rem 2.25rem;
+    /* the sheets and folders under this one, then the shadow of the stack */
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 4px 0 -1px var(--front-2),
+      0 5px 0 -1px var(--edge),
+      0 9px 0 -3px var(--tab-idle-2),
+      0 10px 0 -3px var(--edge),
+      0 14px 0 -6px var(--tab-idle),
+      0 15px 0 -6px var(--edge),
+      0 34px 44px -26px rgb(60 45 10 / 0.4);
   }
   .tabs[data-mode='tabs'] .tab-chip {
     display: none;
   }
   .tabs[data-mode='tabs'] .tab-panel:focus-visible {
     outline-offset: 3px;
+  }
+  /* opening a folder: its contents come up into place */
+  @media (prefers-reduced-motion: no-preference) {
+    .tabs[data-mode='tabs'] .tab-panel:not([hidden]) .tab-body {
+      animation: tab-open 520ms var(--ease-out) both;
+    }
+  }
+  @keyframes tab-open {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
   }
   @media (min-width: 64rem) {
     .tabs[data-mode='tabs'] .tab-panel {
@@ -267,22 +344,28 @@ const toneOf = (t: Tab, i: number) => t.tone ?? tones[i % tones.length]!;
   @media (max-width: 47.99rem) {
     .tabs[data-mode='tabs'] .tabs-list {
       overflow-x: auto;
+      overflow-y: hidden;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
+      height: calc(var(--tab-h) + 0.375rem);
       margin-right: calc(-1 * clamp(1.25rem, 4vw, 2.5rem));
-      padding-left: 0.5rem;
+      padding-left: 1.25rem;
       padding-right: 1rem;
       padding-top: 0.375rem;
     }
     .tabs[data-mode='tabs'] .tabs-list::-webkit-scrollbar {
       display: none;
     }
+    .tabs[data-mode='tabs'] .tabs-list::after {
+      display: none;
+    }
+    .tabs[data-mode='tabs']::before {
+      top: calc(var(--tab-h) - 0.1875rem);
+    }
     .tabs[data-mode='tabs'] .tab {
-      flex: none;
       padding-inline: 0.875rem;
     }
     .tabs[data-mode='tabs'] .tab-panel {
-      border-top-width: 5px;
       padding: 1.375rem 1.25rem 1.5rem;
     }
   }
