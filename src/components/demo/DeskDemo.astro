@@ -148,6 +148,18 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
 ---
 
 <div class="dk" data-desk data-total={total} data-count={count}>
+  <div class="dk-mac">
+  {/* the laptop: a front-on render of a 3D model, the desktop sits exactly on its display */}
+  <img
+    class="dk-mac-img"
+    src="/images/macbook-1600.webp"
+    srcset="/images/macbook-1600.webp 1600w, /images/macbook-3200.webp 3200w"
+    sizes="(min-width: 64rem) 118vw, 1px"
+    width="3200"
+    height="2785"
+    alt=""
+    decoding="async"
+  />
   <div class="dk-screen">
     <div class="dk-bar" aria-hidden="true">
       <span class="dk-bar-l"><b>Marsh Whitfield LLP</b><span>File</span><span>Edit</span><span>View</span></span>
@@ -574,8 +586,11 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     </div>
   </div>
 
+  </div>
+
   <p class="dk-note">
     A demonstration with invented names and matters. In production the clerk runs inside your own systems, and nothing is posted or sent without your approval.
+    <span class="dk-credit">Laptop model: <a href="https://sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4" target="_blank" rel="noopener">MacBook Pro 16 by jackbaeten</a>, CC BY 4.0.</span>
   </p>
 </div>
 
@@ -1256,6 +1271,57 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   /* ---------- the monitor ---------- */
   .dk {
     --win: var(--color-paper);
+    overflow-x: clip;
+  }
+  .dk-mac-img {
+    display: none;
+  }
+  .dk-credit {
+    display: none;
+  }
+  /* 1024 px and up: the desktop is the display of a laptop. The picture is a render of
+     the 3D model taken square to the glass, so the display is an exact rectangle:
+     left 9.069%, top 1.684%, 81.893% wide and 60.904% high of the picture. The laptop is
+     as large as lets the whole display fit in the window; the keyboard is below it. */
+  @media (min-width: 64rem) {
+    .dk-mac {
+      --mw: min(calc((100dvh - 69px - 2.75rem) / 0.53), 118vw);
+      position: relative;
+      left: 50%;
+      width: var(--mw);
+      aspect-ratio: 3175 / 2763;
+      margin-top: 1.25rem;
+      translate: -50% 0;
+    }
+    .dk-mac-img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 2.5rem 2.25rem rgb(15 20 25 / 0.28));
+    }
+    .dk-mac .dk-screen {
+      position: absolute;
+      left: 9.069%;
+      top: 1.684%;
+      width: 81.893%;
+      height: 60.904%;
+      min-height: 0;
+      border: 0;
+      border-radius: 0.75rem 0.75rem 0.25rem 0.25rem;
+    }
+    .dk-credit {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.75rem;
+    }
+    .dk-credit a {
+      color: inherit;
+    }
   }
   /* the desktop fills the window under the site header, edge to edge */
   .dk-screen {
@@ -1268,10 +1334,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     min-height: 34rem;
     overflow: hidden;
     border-bottom: 1px solid var(--color-rule-2);
-    background:
-      linear-gradient(to bottom, rgb(246 241 231 / 0.86), rgb(239 232 218 / 0.92)),
-      url('/images/hero-columns-b-960.webp') right center / cover no-repeat,
-      var(--color-cream);
+    background: var(--color-green-900) url('/images/desk-wallpaper.svg') center / cover no-repeat;
     container: dk / inline-size;
     user-select: none;
     font-size: 0.875rem;
@@ -1293,11 +1356,10 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     align-items: center;
     gap: 1rem;
     padding: 0.3125rem 0.875rem;
-    background: rgb(255 253 248 / 0.72);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgb(15 61 44 / 0.1);
+    background: rgb(6 35 26 / 0.42);
+    backdrop-filter: blur(14px);
     font-size: 0.75rem;
-    color: var(--color-ink-2);
+    color: rgb(255 253 248 / 0.86);
     white-space: nowrap;
   }
   .dk-bar-l {
@@ -1308,7 +1370,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   }
   .dk-bar-l b {
     font-weight: 600;
-    color: var(--color-ink);
+    color: var(--color-paper);
   }
   .dk-desk {
     position: relative;
@@ -1329,7 +1391,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     font-size: 0.6875rem;
     line-height: 1.25;
     text-align: center;
-    color: var(--color-ink);
+    color: var(--color-paper);
     transition:
       rotate 500ms var(--ease-out),
       scale 200ms var(--ease-out),
@@ -1343,15 +1405,16 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     pointer-events: none;
   }
   .dk-file:not(:global(.is-filed)):hover {
-    background: rgb(255 253 248 / 0.45);
+    background: rgb(255 253 248 / 0.1);
   }
   .dk-file:global(.is-sel) {
-    background: rgb(31 107 79 / 0.14);
-    box-shadow: inset 0 0 0 1px rgb(31 107 79 / 0.35);
+    background: rgb(255 253 248 / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(255 253 248 / 0.4);
   }
   .dk-file:global(.is-sel) .dk-file-name {
-    background: var(--color-green-800);
-    color: var(--color-paper);
+    background: var(--color-gold-400);
+    color: var(--color-green-950);
+    text-shadow: none;
   }
   .dk-file:global(.is-held) {
     z-index: 4;
@@ -1370,10 +1433,10 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     right: 1.25rem;
     bottom: 1rem;
     width: 4.5rem;
-    color: var(--color-ink-2);
+    color: rgb(255 253 248 / 0.9);
   }
   .dk-trash svg {
-    fill: rgb(255 253 248 / 0.7);
+    fill: rgb(255 253 248 / 0.14);
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linecap: round;
@@ -1385,7 +1448,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   }
   .dk-trash:global(.is-over) {
     scale: 1.12;
-    color: var(--color-redline-700);
+    color: var(--color-gold-400);
   }
   .dk-trash:global(.is-over) .dk-trash-lid {
     rotate: -18deg;
@@ -1395,8 +1458,8 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     position: absolute;
     z-index: 3;
     display: none;
-    border: 1px solid rgb(31 107 79 / 0.6);
-    background: rgb(31 107 79 / 0.1);
+    border: 1px solid rgb(255 253 248 / 0.7);
+    background: rgb(255 253 248 / 0.14);
     pointer-events: none;
   }
   .dk-band:global(.is-on) {
@@ -1406,8 +1469,16 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     max-width: 100%;
     padding: 0 0.25rem;
     border-radius: 3px;
-    background: rgb(255 253 248 / 0.7);
+    font-weight: 500;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
     overflow-wrap: anywhere;
+  }
+  .dk-file:global(.is-filed) {
+    color: var(--color-ink);
+  }
+  .dk-file:global(.is-filed) .dk-file-name {
+    font-weight: 400;
+    text-shadow: none;
   }
   .dk-file:global(.is-filed) {
     position: static;
@@ -1863,7 +1934,17 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   .dk-mail-row-idle {
     opacity: 0.7;
   }
+  /* what you would copy from: the message, your notes, the entries */
+  .dk-mail-read,
+  .dk-mail-row,
+  .dk-notes,
+  .dk-cal,
+  .dk-pms-table,
+  .dk-calc-out {
+    user-select: text;
+  }
   .dk-mail-read {
+    cursor: text;
     padding: 0.875rem 1rem;
     overflow: hidden auto;
   }
@@ -2077,9 +2158,9 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     gap: 0.5rem;
     margin: 0 0.75rem 0.625rem;
     padding: 0.5rem 0.75rem 0.375rem;
-    background: rgb(255 253 248 / 0.78);
+    background: rgb(255 253 248 / 0.9);
     backdrop-filter: blur(12px);
-    border: 1px solid rgb(196 150 62 / 0.35);
+    border: 1px solid rgb(196 150 62 / 0.45);
     border-radius: 1.125rem;
     box-shadow: 0 18px 30px -18px rgb(15 20 25 / 0.5);
   }
@@ -2277,13 +2358,13 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     max-width: 14rem;
     padding: 0.5rem 0.75rem;
     border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
-    background: var(--color-green-800);
-    box-shadow: 0 14px 22px -12px rgb(6 35 26 / 0.7);
+    background: var(--color-paper);
+    box-shadow: 0 16px 26px -12px rgb(0 0 0 / 0.6);
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.35;
     text-align: left;
-    color: var(--color-paper);
+    color: var(--color-green-900);
     opacity: 0;
     scale: 0.8;
     transform-origin: 90% 100%;

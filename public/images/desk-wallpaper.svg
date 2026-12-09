@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11483a"/>
+      <stop offset="0.55" stop-color="#0b3326"/>
+      <stop offset="1" stop-color="#051d15"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.16" r="0.62">
+      <stop offset="0" stop-color="#2a8a6b" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#1d6a52" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#0b3326" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7d5a1f"/>
+      <stop offset="0.4" stop-color="#b8893a"/>
+      <stop offset="0.68" stop-color="#ecd08a"/>
+      <stop offset="0.86" stop-color="#d4aa58"/>
+      <stop offset="1" stop-color="#a27631"/>
+    </linearGradient>
+    <linearGradient id="w1" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#15503e"/>
+      <stop offset="1" stop-color="#1d6a52"/>
+    </linearGradient>
+    <linearGradient id="w2" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#0f3d2c"/>
+      <stop offset="1" stop-color="#15503e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#base)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <path d="M0 560 C 280 470 600 700 960 590 C 1240 504 1440 360 1600 310 L1600 1000 L0 1000Z" fill="url(#w1)" opacity="0.55"/>
+  <path d="M0 660 C 320 580 680 800 1040 690 C 1300 610 1470 500 1600 450 L1600 1000 L0 1000Z" fill="url(#w2)" opacity="0.9"/>
+  <path d="M0 772 C 380 700 760 900 1120 792 C 1360 720 1500 632 1600 600 L1600 648 C 1500 682 1370 766 1130 836 C 770 944 390 746 0 818 Z" fill="url(#gold)"/>
+  <path d="M0 818 C 390 746 770 944 1130 836 C 1370 766 1500 682 1600 648 L1600 1000 L0 1000Z" fill="#06231a" opacity="0.92"/>
+  <path d="M0 900 C 420 850 820 1010 1180 920 C 1400 864 1520 800 1600 770 L1600 1000 L0 1000Z" fill="#0b3326" opacity="0.75"/>
+</svg>
