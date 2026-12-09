@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import Stamp from '../components/marks/Stamp.astro';
 import { routes, site } from '../data/site';
 
 const links = [
@@ -19,6 +20,7 @@ const links = [
 >
   <section class="nf section-paper" aria-labelledby="nf-title">
     <div class="wrap">
+      <span class="nf-stamp" aria-hidden="true"><Stamp text="Not filed" ink="red" rotate={-6} size="lg" delay={350} /></span>
       <p class="exhibit nf-code">Error 404 · No such page</p>
       <h1 id="nf-title" class="nf-title text-h1">This page was not filed.</h1>
       <p class="nf-lead text-lead">The address may be out of date or mistyped. Start again from one of these.</p>
@@ -47,6 +49,21 @@ const links = [
 <style>
   .nf {
     padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+  }
+  .nf .wrap {
+    position: relative;
+  }
+  .nf-stamp {
+    position: absolute;
+    top: -1rem;
+    right: clamp(1.25rem, 8vw, 10rem);
+  }
+  @media (max-width: 47.99rem) {
+    .nf-stamp {
+      position: static;
+      display: block;
+      margin-bottom: 1.5rem;
+    }
   }
   .nf-title {
     margin-top: 1rem;

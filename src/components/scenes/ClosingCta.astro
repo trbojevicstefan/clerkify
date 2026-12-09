@@ -73,7 +73,14 @@ import Swoosh from '../home/Swoosh.astro';
 
       <div class:list={['cc-sign', !flag && 'cc-noflag']}>
         {flag && <SignHere class="cc-flag" point="right" rotate={2} delay={250} />}
-        <span class="cc-rule" aria-hidden="true"><span class="cc-x">x</span></span>
+        <span class="cc-rule" aria-hidden="true">
+          <span class="cc-x">x</span>
+          {/* the line signs itself while the pointer is on the button: a flourish, nobody's name */}
+          <svg class="cc-sig" viewBox="0 0 150 40" preserveAspectRatio="xMinYMax meet" focusable="false">
+            <path pathLength="1" d="M6 27 C 11 6 17 4 19 17 C 21 31 27 5 33 16 C 37 24 40 9 46 14 C 52 19 53 27 60 17 C 66 8 71 6 74 15 C 77 25 84 20 90 14 C 96 8 102 22 112 15 C 120 10 128 13 140 8" />
+            <path pathLength="1" d="M10 33 C 46 37 96 29 144 32" />
+          </svg>
+        </span>
         <span class="cc-action">
           {
             href ? (
@@ -230,6 +237,40 @@ import Swoosh from '../home/Swoosh.astro';
     align-items: flex-end;
     height: 2.25rem;
     border-bottom: 1px solid var(--color-ink-3);
+  }
+  .cc-rule {
+    position: relative;
+  }
+  .cc-sig {
+    position: absolute;
+    left: 1.25rem;
+    bottom: -0.125rem;
+    width: min(9.5rem, calc(100% - 1.5rem));
+    height: 2.5rem;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .cc-sig path {
+    fill: none;
+    stroke: var(--color-inkblue-700);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 380ms var(--ease-in-out);
+  }
+  .cc-sign:has(.cc-action :is(:hover, :focus-visible)) .cc-sig path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1100ms var(--ease-in-out);
+  }
+  .cc-sign:has(.cc-action :is(:hover, :focus-visible)) .cc-sig path + path {
+    transition: stroke-dashoffset 420ms var(--ease-out) 1000ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-sig path {
+      transition: none !important;
+    }
   }
   .cc-x {
     margin: 0 0 0.3125rem 0.25rem;

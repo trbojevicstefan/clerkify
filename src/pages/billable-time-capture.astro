@@ -21,6 +21,7 @@ import PostedStream from '../components/scenes/PostedStream.astro';
 import AskedAndAnswered from '../components/scenes/AskedAndAnswered.astro';
 import ClosingCta from '../components/scenes/ClosingCta.astro';
 import HeroQueue from '../components/offer/HeroQueue.astro';
+import Transcript from '../components/scenes/Transcript.astro';
 import LeakCard from '../components/offer/LeakCard.astro';
 import PreBill from '../components/offer/PreBill.astro';
 import OpinionQuote from '../components/offer/OpinionQuote.astro';
@@ -122,6 +123,19 @@ const questions = [
           back. The calls and the quick replies mostly do not.
         </p>
       </LeakCard>
+    </div>
+  </Section>
+
+  <!-- On the record (manila): the transcript -->
+  <Section tone="manila" id="on-the-record" labelledby="record-title">
+    <div class="btc-record">
+      <SectionHead
+        id="record-title"
+        eyebrow="On the record"
+        title="Ask any attorney under oath."
+        lead="The work was real. The record of it exists. Only the entry is missing, and that is the one part a clerk can write."
+      />
+      <Transcript />
     </div>
   </Section>
 
@@ -402,6 +416,17 @@ const questions = [
     }
   }
 
+  .btc-record {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .btc-record {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 3.5rem;
+      align-items: center;
+    }
+  }
   /* Leaks: stacked, three across from 1024 */
   .btc-leaks {
     display: grid;

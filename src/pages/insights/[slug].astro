@@ -8,6 +8,7 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import Stamp from '../../components/marks/Stamp.astro';
 import { insights, longDate, type Insight } from '../../data/insights';
 import { site } from '../../data/site';
 
@@ -21,6 +22,12 @@ interface Props {
 const { post } = Astro.props;
 const { Content } = post;
 const more = [...insights.filter((i) => i.slug !== post.slug && i.topic === post.topic), ...insights.filter((i) => i.slug !== post.slug && i.topic !== post.topic)].slice(0, 3);
+// Pleading paper: line numbers 1 to 28 down the margin, on the body's own line height
+// (17 px type at 1.7 = 28.9 px), as one repeating picture.
+const LINE = 28.9;
+const railSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="${(LINE * 28).toFixed(1)}">${Array.from({ length: 28 }, (_, i) => `<text x="34" y="${(i * LINE + 19).toFixed(1)}" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" fill="#8d948e">${i + 1}</text>`).join('')}</svg>`;
+const rail = `url("data:image/svg+xml,${encodeURIComponent(railSvg)}")`;
+const filed = new Date(`${post.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
 const article = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -38,6 +45,7 @@ const article = {
 ---
 
 <Base title={`${post.title} | Clerkify`} description={post.description} jsonLd={[article]}>
+  <span class="art-progress" aria-hidden="true"></span>
   <article class="art section-paper">
     <div class="wrap">
       <Breadcrumbs
@@ -47,6 +55,7 @@ const article = {
         ]}
       />
       <header class="art-head">
+        <span class="art-filed" aria-hidden="true"><Stamp text="Filed" date={filed} ink="blue" rotate={4} size="sm" delay={500} /></span>
         <p class="eyebrow">{post.topic}</p>
         <h1 class="art-title">{post.title}</h1>
         <p class="art-lead">{post.description}</p>
@@ -54,8 +63,11 @@ const article = {
           <time datetime={post.date}>{longDate(post.date)}</time> · {post.minutes} min read · Clerkify
         </p>
       </header>
-      <div class="art-body prose-doc">
-        <Content />
+      <div class="art-sheet">
+        <span class="art-rail" aria-hidden="true" style={`background-image:${rail}`}></span>
+        <div class="art-body prose-doc">
+          <Content />
+        </div>
       </div>
       <p class="art-fine">
         This article describes how we build and what the public sources say. It is not legal or ethics advice. Check the rules and
@@ -91,7 +103,74 @@ const article = {
     max-width: 44rem;
   }
   .art-head {
+    position: relative;
     margin-top: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  }
+  /* filed, with its date, like anything else that reaches the record */
+  .art-filed {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .art-filed {
+      position: absolute;
+      top: -0.5rem;
+      right: 0;
+      display: block;
+    }
+    .art-head .eyebrow {
+      padding-right: 8rem;
+    }
+  }
+  /* how far through the article the reader is: a gold rule under the header */
+  .art-progress {
+    position: fixed;
+    z-index: 40;
+    top: 69px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--color-gold-500);
+    transform-origin: left;
+    scale: 0 1;
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .art-progress {
+      animation: art-read linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+  @keyframes art-read {
+    to {
+      scale: 1 1;
+    }
+  }
+  /* pleading paper: numbered lines and a double rule down the left margin */
+  .art-sheet {
+    position: relative;
+    max-width: 44rem;
+  }
+  .art-rail {
+    display: none;
+  }
+  @media (min-width: 72rem) {
+    .art-rail {
+      position: absolute;
+      top: 2.125rem;
+      bottom: 0;
+      left: -4.25rem;
+      display: block;
+      width: 3.25rem;
+      border-right: 3px double color-mix(in srgb, var(--color-redline-600) 55%, transparent);
+      background-repeat: repeat-y;
+      background-position: 0 0;
+    }
+    .art-head,
+    .art-sheet,
+    .art-fine,
+    .art-more {
+      margin-left: 4.25rem;
+    }
   }
   .art-title {
     margin-top: 1rem;

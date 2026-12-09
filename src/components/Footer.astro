@@ -60,7 +60,7 @@ const path = Astro.url.pathname;
       <p>{standardLines.disclaimerTrademarks}</p>
       <p class="ftr-copy">
         <span>© {year} Clerkify</span>
-        {bates && <Bates number={bates} class="ftr-bates" />}
+        {bates && <span class="ftr-bates-wrap" data-reveal="thump"><Bates number={bates} class="ftr-bates" /></span>}
       </p>
     </div>
   </div>
