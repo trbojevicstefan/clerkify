@@ -28,18 +28,21 @@ const sizeToken = size ?? (level === 1 ? 'h1' : level === 3 ? 'h3' : 'h2');
 const sizeClass = { display: 'text-display', h1: 'text-h1', h2: 'text-h2', h3: 'text-h3' }[sizeToken];
 const hasTitle = Boolean(title) || Astro.slots.has('title');
 const hasLead = Boolean(lead) || Astro.slots.has('lead');
+// Section heads below the hero arrive in order: label, title, lead, actions.
+const rv = level === 1 ? {} : { 'data-reveal': '' };
+const group = level === 1 ? {} : { 'data-reveal-group': '', 'data-reveal-stagger': '90' };
 ---
 
-<div class:list={['section-head', align === 'center' && 'is-center', className]}>
+<div class:list={['section-head', align === 'center' && 'is-center', className]} {...group}>
   {
     (mark || eyebrow) &&
       (hasTitle ? (
-        <p class="eyebrow">
+        <p class="eyebrow" {...rv}>
           {mark && <span class="mark">{mark}</span>}
           {eyebrow && <span>{eyebrow}</span>}
         </p>
       ) : (
-        <Tag class="eyebrow" id={id}>
+        <Tag class="eyebrow" id={id} {...rv}>
           {mark && <span class="mark">{mark}</span>}
           {eyebrow && <span>{eyebrow}</span>}
         </Tag>
@@ -47,19 +50,19 @@ const hasLead = Boolean(lead) || Astro.slots.has('lead');
   }
   {
     hasTitle && (
-      <Tag id={id} class:list={['section-title', sizeClass]}>
+      <Tag id={id} class:list={['section-title', sizeClass]} {...rv}>
         {Astro.slots.has('title') ? <slot name="title" /> : title}
       </Tag>
     )
   }
   {
     hasLead && (
-      <p class="section-lead text-lead">{Astro.slots.has('lead') ? <slot name="lead" /> : lead}</p>
+      <p class="section-lead text-lead" {...rv}>{Astro.slots.has('lead') ? <slot name="lead" /> : lead}</p>
     )
   }
   {
     Astro.slots.has('default') && (
-      <div class="section-actions">
+      <div class="section-actions" {...rv}>
         <slot />
       </div>
     )
