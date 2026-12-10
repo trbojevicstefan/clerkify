@@ -5,6 +5,7 @@
  * the site's own (docs/CONTENT.md): exact vocabulary, no statistic that is not
  * cleared for use, every outside fact with its source, no prices, no legal advice.
  */
+import { existsSync } from 'node:fs';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
 export type Topic = 'Billable time' | 'Billing rules' | 'AI and ethics' | 'How it works' | 'Practice';
@@ -22,6 +23,8 @@ export interface InsightMeta {
 export interface Insight extends InsightMeta {
   slug: string;
   href: string;
+  /** Cover picture, path without extension (…-800.webp and ….webp exist). */
+  cover?: string;
   Content: AstroComponentFactory;
 }
 
@@ -35,7 +38,8 @@ const files = import.meta.glob<MdModule>('../content/insights/*.md', { eager: tr
 export const insights: Insight[] = Object.entries(files)
   .map(([file, mod]) => {
     const slug = file.split('/').pop()!.replace(/\.md$/, '');
-    return { ...mod.frontmatter, slug, href: `/insights/${slug}/`, Content: mod.Content };
+    const cover = existsSync(`public/images/insights/${slug}.webp`) ? `/images/insights/${slug}` : undefined;
+    return { ...mod.frontmatter, slug, href: `/insights/${slug}/`, cover, Content: mod.Content };
   })
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
 

@@ -9,6 +9,7 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ClosingCta from '../../components/scenes/ClosingCta.astro';
 import Stamp from '../../components/marks/Stamp.astro';
+import InsightCover from '../../components/InsightCover.astro';
 import { insights, longDate, type Insight } from '../../data/insights';
 import { site } from '../../data/site';
 
@@ -40,7 +41,7 @@ const article = {
   mainEntityOfPage: `${site.url}${post.href}`,
   author: { '@id': `${site.url}/#organization` },
   publisher: { '@id': `${site.url}/#organization` },
-  image: `${site.url}${site.ogImage}`,
+  image: `${site.url}${post.cover ? `${post.cover}.webp` : site.ogImage}`,
 };
 ---
 
@@ -63,6 +64,13 @@ const article = {
           <time datetime={post.date}>{longDate(post.date)}</time> · {post.minutes} min read · Clerkify
         </p>
       </header>
+      {
+        post.cover && (
+          <figure class="art-cover">
+            <InsightCover cover={post.cover} sizes="(min-width: 48rem) 44rem, 92vw" eager />
+          </figure>
+        )
+      }
       <div class="art-sheet">
         <span class="art-rail" aria-hidden="true" style={`background-image:${rail}`}></span>
         <div class="art-body prose-doc">
@@ -79,8 +87,11 @@ const article = {
           {more.map((i) => (
             <li>
               <a href={i.href}>
-                <span class="art-more-t">{i.title}</span>
-                <span class="art-more-m">{i.topic} · {i.minutes} min</span>
+                <span class="art-more-pic"><InsightCover cover={i.cover} sizes="7rem" /></span>
+                <span class="art-more-txt">
+                  <span class="art-more-t">{i.title}</span>
+                  <span class="art-more-m">{i.topic} · {i.minutes} min</span>
+                </span>
               </a>
             </li>
           ))}
@@ -98,9 +109,31 @@ const article = {
   }
   .art-head,
   .art-body,
+  .art-cover,
   .art-fine,
   .art-more {
     max-width: 44rem;
+  }
+  /* the cover, mounted on a paper mat like a print */
+  .art-cover {
+    margin-top: 1.75rem;
+    padding: 0.4375rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.7) inset,
+      0 30px 44px -30px rgb(60 45 10 / 0.5);
+  }
+  .art-cover :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: calc(var(--radius-md) - 5px);
+    outline: 1px solid rgb(60 45 10 / 0.1);
+    outline-offset: -1px;
   }
   .art-head {
     position: relative;
@@ -167,6 +200,7 @@ const article = {
     }
     .art-head,
     .art-sheet,
+    .art-cover,
     .art-fine,
     .art-more {
       margin-left: 4.25rem;
@@ -263,10 +297,33 @@ const article = {
   }
   .art-more a {
     display: grid;
-    gap: 0.125rem;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
     padding: 0.875rem 0;
     border-bottom: 1px solid var(--color-rule);
     text-decoration: none;
+  }
+  .art-more-pic {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-sm);
+    background: #efe6d3;
+  }
+  .art-more-pic :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 700ms var(--ease-out);
+  }
+  .art-more a:hover .art-more-pic :global(img) {
+    scale: 1.06;
+  }
+  .art-more-txt {
+    display: grid;
+    gap: 0.125rem;
   }
   .art-more-t {
     font-weight: 600;

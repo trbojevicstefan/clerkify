@@ -38,6 +38,7 @@ import { withObjections } from '../components/scenes/objections';
 import { routes, site } from '../data/site';
 import { homeSoftwareGroups } from '../data/software';
 import { faqs, homeFaqIds } from '../data/faq';
+import InsightCover from '../components/InsightCover.astro';
 import { insights, longDate } from '../data/insights';
 
 const title = 'Clerkify | AI clerks for law firms on Smokeball and Clio';
@@ -330,6 +331,7 @@ const website = {
         insights.slice(0, 3).map((n, k) => (
           <li data-reveal data-reveal-delay={String(k * 110)}>
             <a class="note" href={n.href}>
+              <span class="note-pic"><InsightCover cover={n.cover} sizes="(min-width: 56rem) 23rem, 92vw" /></span>
               <span class="note-meta">{n.topic} · {n.minutes} min</span>
               <span class="note-title">{n.title}</span>
               <span class="note-date">{longDate(n.date)}</span>
@@ -793,16 +795,16 @@ const website = {
     display: grid;
   }
   .note {
+    position: relative;
     display: grid;
     align-content: start;
     gap: 0.625rem;
-    padding: 1.5rem 1.5rem 1.25rem;
-    background: linear-gradient(to bottom, var(--color-gold-100), var(--color-paper) 5rem);
+    overflow: hidden;
+    padding: 0 1.5rem 1.25rem;
+    background: var(--color-paper);
     border: 1px solid var(--color-rule-2);
     border-radius: var(--radius-md);
-    box-shadow:
-      inset 0 3px 0 var(--color-gold-500),
-      0 24px 36px -28px rgb(60 45 10 / 0.45);
+    box-shadow: 0 24px 36px -28px rgb(60 45 10 / 0.45);
     text-decoration: none;
     transition:
       translate 360ms var(--ease-out),
@@ -811,6 +813,31 @@ const website = {
   .note:hover {
     translate: 0 -4px;
     border-color: var(--color-gold-400);
+  }
+  .note::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 3px;
+    background: var(--color-gold-500);
+  }
+  .note-pic {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    margin: 0 -1.5rem 0.625rem;
+    background: #efe6d3;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .note-pic :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 900ms var(--ease-out);
+  }
+  .note:hover .note-pic :global(img) {
+    scale: 1.045;
   }
   .note-meta,
   .note-date {
