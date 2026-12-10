@@ -356,21 +356,6 @@ const jsonLd = [
 </Base>
 
 <style>
-  /* the cover photograph keeps its subject at the far right: the file card sits lower and
-     further left, over the empty part of the picture, so both can be seen */
-  @media (min-width: 80rem) {
-    :global(.pa-hero.has-cover .page-hero-grid) {
-      min-height: 35rem;
-    }
-    :global(.pa-hero.has-cover .page-hero-copy) {
-      grid-column: 1 / span 6;
-    }
-    :global(.pa-hero.has-cover .page-hero-figure) {
-      grid-column: 7 / span 5;
-      align-self: end;
-      translate: -3rem 2rem;
-    }
-  }
   /* long practice headlines break into even lines */
   :global(.pa-hero .page-hero-title) {
     text-wrap: balance;

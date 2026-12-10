@@ -716,6 +716,16 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
         // pick the icon up
         e.preventDefault();
         selectOnly(file);
+        if (file.classList.contains('dk-sticky') && !file.style.left) {
+          // notes are placed from the right and the bottom in CSS: pin them by left and top
+          // before they move, or the bottom edge stays where it was and the note stretches
+          const l = file.offsetLeft;
+          const t = file.offsetTop;
+          file.style.right = 'auto';
+          file.style.bottom = 'auto';
+          file.style.left = l + 'px';
+          file.style.top = t + 'px';
+        }
         const home = { left: file.style.left, top: file.style.top };
         const start = { x: e.clientX, y: e.clientY, l: file.offsetLeft, t: file.offsetTop };
         let moved = false;
