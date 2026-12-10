@@ -227,7 +227,12 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     z-index: 50;
     background: var(--color-cream);
     border-bottom: 1px solid transparent;
-    transition: border-color 150ms ease;
+    transition:
+      border-color 150ms ease,
+      box-shadow 300ms ease;
+  }
+  .hdr[data-scrolled] {
+    box-shadow: 0 14px 28px -24px rgb(60 45 10 / 0.55);
   }
   .hdr[data-scrolled],
   .hdr[data-panel-open],
@@ -294,9 +299,29 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     border-radius: var(--radius-xs);
     white-space: nowrap;
     transition: color 150ms ease;
+    position: relative;
   }
   .hdr-link:hover {
     color: var(--color-ink);
+  }
+  .hdr-link::after {
+    content: '';
+    position: absolute;
+    left: 0.625rem;
+    right: 0.625rem;
+    bottom: 0.5625rem;
+    height: 1.5px;
+    background: var(--color-gold-500);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale 320ms var(--ease-out);
+  }
+  .hdr-link:hover::after,
+  .hdr-trigger[aria-expanded='true']::after {
+    scale: 1 1;
+  }
+  .hdr-link.is-current::after {
+    display: none;
   }
   .hdr-link.is-current {
     color: var(--color-ink);

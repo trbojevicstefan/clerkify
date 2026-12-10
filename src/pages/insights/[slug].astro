@@ -238,6 +238,20 @@ const article = {
   .art-body :global(h2) {
     margin-top: 2.5rem;
   }
+  /* each part opens with its section sign, as in the rules the articles cite */
+  .art-body :global(h2)::before {
+    content: '§';
+    margin-right: 0.4em;
+    font-weight: 400;
+    color: var(--color-gold-600);
+  }
+  /* the opening line reads a size up, like the first line of a brief */
+  .art-body > :global(p:first-child) {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
   .art-body :global(blockquote) {
     margin: 1.5rem 0;
     padding: 1rem 1.25rem;

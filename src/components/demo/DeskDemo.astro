@@ -198,6 +198,14 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
         <span class="dk-file-name">Bin</span>
       </span>
       <span class="dk-band" data-dk-band aria-hidden="true"></span>
+      {/* right click on the desktop */}
+      <div class="dk-menu" data-dk-menu role="menu" hidden>
+        <button type="button" role="menuitem" data-menu="folder">New folder</button>
+        <button type="button" role="menuitem" data-menu="sort">Sort by statute of limitations</button>
+        <button type="button" role="menuitem" data-menu="priv">Mark all as privileged</button>
+        <span class="dk-menu-rule" aria-hidden="true"></span>
+        <button type="button" role="menuitem" data-menu="bin">Empty the bin</button>
+      </div>
       <div class="dk-folders" data-dk-folders aria-hidden="true">
         {
           [...groups, { id: 'misc', name: 'To sort: 1' }].map((g) => (
@@ -776,8 +784,47 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       open('view');
     });
 
+    // right click on the desktop: a menu only a law firm would have
+    const menu = $('[data-dk-menu]')!;
+    const menuLines: Record<string, string> = {
+      folder: 'Another folder. I will remember where it is.',
+      sort: 'Nothing on this desktop expires today. I checked twice.',
+      priv: 'Marked. What goes on the privilege log is still your call.',
+      bin: 'That would be spoliation. The bin stays as it is.',
+    };
+    desk.addEventListener('contextmenu', (e) => {
+      if ((e.target as HTMLElement).closest('.dk-win, .dk-task, .dk-dock')) return;
+      e.preventDefault();
+      menu.hidden = false;
+      const d = desk.getBoundingClientRect();
+      const m = menu.getBoundingClientRect();
+      menu.style.left = `${Math.max(8, Math.min(e.clientX - d.left, d.width - m.width - 8))}px`;
+      menu.style.top = `${Math.max(8, Math.min(e.clientY - d.top, d.height - m.height - 8))}px`;
+      menu.classList.remove('is-in');
+      void menu.offsetWidth;
+      menu.classList.add('is-in');
+    });
+    const closeMenu = () => (menu.hidden = true);
+    window.addEventListener('pointerdown', (e) => {
+      if (!menu.hidden && !menu.contains(e.target as Node)) closeMenu();
+    });
+    window.addEventListener('keydown', (e) => e.key === 'Escape' && closeMenu());
+    $$('[data-menu]', menu).forEach((b) =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.menu!;
+        closeMenu();
+        if (k === 'priv') $$('.dk-file', filesBox).forEach((f, i) => window.setTimeout(() => f.classList.add('is-priv'), i * 60));
+        if (k === 'bin') {
+          trash.classList.add('is-over');
+          window.setTimeout(() => trash.classList.remove('is-over'), 900);
+        }
+        say(menuLines[k] ?? '');
+      }),
+    );
+
     // the clock in the bar keeps time from 7:58 pm
     const clockEl = $('[data-dk-clock]');
+    clockEl?.parentElement?.addEventListener('click', () => say('You said you would leave at six.'));
     const loaded = Date.now();
     window.setInterval(() => {
       const mins = 19 * 60 + 58 + Math.floor((Date.now() - loaded) / 60000);
@@ -1633,6 +1680,76 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     transition:
       left 500ms var(--ease-spring),
       top 500ms var(--ease-spring);
+  }
+  /* the right-click menu */
+  .dk-menu {
+    position: absolute;
+    z-index: 30;
+    display: grid;
+    min-width: 15rem;
+    padding: 0.3125rem;
+    background: rgb(255 253 248 / 0.94);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border: 1px solid rgb(60 45 10 / 0.18);
+    border-radius: 0.625rem;
+    box-shadow:
+      0 24px 40px -18px rgb(0 0 0 / 0.55),
+      0 2px 6px rgb(0 0 0 / 0.18);
+    font-size: 0.8125rem;
+    transform-origin: 0 0;
+  }
+  .dk-menu[hidden] {
+    display: none;
+  }
+  .dk-menu:global(.is-in) {
+    animation: dk-menu-in 160ms var(--ease-out);
+  }
+  @keyframes dk-menu-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  .dk-menu button {
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
+    text-align: left;
+    color: var(--color-ink);
+    cursor: default;
+  }
+  .dk-menu button:hover,
+  .dk-menu button:focus-visible {
+    background: var(--color-green-800);
+    color: var(--color-paper);
+    outline: none;
+  }
+  .dk-menu-rule {
+    height: 1px;
+    margin: 0.25rem 0.5rem;
+    background: var(--color-rule-2);
+  }
+  /* marked privileged: a red tag on the corner of every file */
+  .dk-file:global(.is-priv)::after {
+    content: 'PRIV';
+    position: absolute;
+    top: -0.25rem;
+    right: 0.375rem;
+    padding: 0.0625rem 0.25rem;
+    border-radius: 2px;
+    background: var(--color-redline-600);
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
+    color: #fff;
+    rotate: 8deg;
+    animation: dk-priv 260ms var(--ease-thump);
+  }
+  @keyframes dk-priv {
+    from {
+      opacity: 0;
+      scale: 1.8;
+    }
   }
   /* the selection rectangle */
   .dk-band {

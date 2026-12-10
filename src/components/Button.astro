@@ -92,7 +92,44 @@ const classes = ['btn', `btn-${variant}`, !isLink && `btn-${size}`, block && 'bt
       background-color 150ms ease,
       border-color 150ms ease,
       color 150ms ease,
-      text-decoration-color 150ms ease;
+      text-decoration-color 150ms ease,
+      box-shadow 260ms var(--ease-out),
+      translate 260ms var(--ease-out),
+      scale 140ms var(--ease-out);
+  }
+  /* solid buttons sit on the page like a pressed seal: a lit top edge, a soft shadow, a small lift */
+  .btn-primary,
+  .btn-secondary,
+  .btn-on-dark {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .btn-on-dark:hover {
+    translate: 0 -1px;
+  }
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-on-dark:active,
+  .btn-ghost-on-dark:active {
+    translate: none;
+    scale: 0.975;
+  }
+  /* one slow pass of light across the primary on hover */
+  .btn-primary::after,
+  .btn-on-dark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.16) 50%, transparent 65%);
+    translate: -110% 0;
+    pointer-events: none;
+  }
+  .btn-primary:hover::after,
+  .btn-on-dark:hover::after {
+    translate: 110% 0;
+    transition: translate 900ms var(--ease-out);
   }
   .btn-lg {
     min-height: 52px;
@@ -115,11 +152,21 @@ const classes = ['btn', `btn-${variant}`, !isLink && `btn-${size}`, block && 'bt
   }
 
   .btn-primary {
-    background: var(--color-green-800);
+    background: linear-gradient(to bottom, #134a36, var(--color-green-800));
     color: var(--color-paper);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 -1px 0 rgb(0 0 0 / 0.28),
+      0 1px 2px rgb(11 51 38 / 0.3),
+      0 10px 18px -12px rgb(11 51 38 / 0.6);
   }
   .btn-primary:hover {
-    background: var(--color-green-700);
+    background: linear-gradient(to bottom, var(--color-green-700), #114432);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      inset 0 -1px 0 rgb(0 0 0 / 0.28),
+      0 1px 2px rgb(11 51 38 / 0.3),
+      0 16px 24px -12px rgb(11 51 38 / 0.6);
   }
   .btn-primary:active {
     background: var(--color-green-900);
@@ -129,14 +176,25 @@ const classes = ['btn', `btn-${variant}`, !isLink && `btn-${size}`, block && 'bt
     background: var(--color-paper);
     border-color: var(--color-rule-2);
     color: var(--color-ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 1px 2px rgb(60 45 10 / 0.08);
   }
   .btn-secondary:hover {
-    background: var(--color-bone);
+    background: var(--color-paper);
+    border-color: var(--color-gold-500);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 10px 18px -12px rgb(60 45 10 / 0.4);
   }
 
   .btn-on-dark {
     background: var(--color-pad-300);
     color: var(--color-ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -1px 0 rgb(122 91 0 / 0.25),
+      0 12px 22px -14px rgb(0 0 0 / 0.7);
   }
   .btn-on-dark:hover {
     background: var(--color-pad-400);
@@ -202,9 +260,17 @@ const classes = ['btn', `btn-${variant}`, !isLink && `btn-${size}`, block && 'bt
     transition: transform 150ms ease;
   }
   .btn:hover :global(.btn-arrow) {
-    transform: translateX(2px);
+    transform: translateX(3px);
   }
   @media (prefers-reduced-motion: reduce) {
+    .btn:hover,
+    .btn:active {
+      translate: none;
+      scale: none;
+    }
+    .btn::after {
+      display: none;
+    }
     .btn,
     .btn-link .btn-label,
     :global(.btn-arrow) {

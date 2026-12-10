@@ -1,0 +1,162 @@
+---
+/**
+ * CalcTape: an adding-machine tape for the calculator hero. It prints the page's own
+ * default example line by line (0.4 hours a day, 21 working days, 4 timekeepers,
+ * $362 an hour, 83% billed and collected), so the arithmetic is seen before the
+ * sliders are touched. The figures match the calculator's defaults exactly.
+ */
+const lines = [
+  { t: 'Reply to the adjuster', v: '0.1' },
+  { t: 'Email to co-counsel', v: '0.1' },
+  { t: 'Call, 9 minutes', v: '0.2' },
+  { t: 'Unrecorded, per day', v: '0.4', rule: true },
+  { t: '× 21 working days', v: '8.4' },
+  { t: '× 4 timekeepers', v: '33.6' },
+  { t: '× $362, 83% collected', v: '' },
+];
+---
+
+<figure class="tape" data-reveal>
+  <span class="tape-slot" aria-hidden="true"></span>
+  <div class="tape-paper">
+    <p class="tape-head">Example tape · one month</p>
+    <ol class="tape-lines">
+      {
+        lines.map((l, i) => (
+          <li class:list={[l.rule && 'is-sum']} style={`--i:${i}`}>
+            <span>{l.t}</span>
+            <span class="tape-v">{l.v}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="tape-total" style={`--i:${lines.length}`}>
+      <span>Found, per month</span>
+      <b>$10,095</b>
+    </p>
+    <p class="tape-foot" style={`--i:${lines.length + 1}`}>Example figures. Yours go in below.</p>
+  </div>
+</figure>
+
+<style>
+  .tape {
+    position: relative;
+    width: 19.5rem;
+    margin-inline: auto;
+    rotate: 2deg;
+  }
+  /* the slot the tape feeds out of */
+  .tape-slot {
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 0.875rem;
+    margin-inline: -0.875rem;
+    border-radius: 0.4375rem;
+    background: linear-gradient(to bottom, var(--color-green-700), var(--color-green-900));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      inset 0 -2px 3px rgb(0 0 0 / 0.4),
+      0 10px 16px -10px rgb(11 51 38 / 0.7);
+  }
+  .tape-paper {
+    margin-top: -0.25rem;
+    padding: 1.25rem 1.125rem 1.75rem;
+    background:
+      linear-gradient(to bottom, rgb(60 45 10 / 0.12), transparent 0.875rem),
+      var(--color-paper);
+    box-shadow: 0 30px 40px -26px rgb(60 45 10 / 0.55);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+    /* torn off along the bottom */
+    --tooth: 0.4375rem;
+    -webkit-mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+      conic-gradient(from -45deg at 50% 100%, transparent 90deg, #000 0) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+      conic-gradient(from -45deg at 50% 100%, transparent 90deg, #000 0) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+  }
+  .tape-head {
+    padding-bottom: 0.625rem;
+    border-bottom: 1px dashed var(--color-rule-2);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .tape-lines {
+    margin-top: 0.625rem;
+  }
+  .tape-lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.1875rem 0;
+  }
+  .tape-v {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  .tape-lines li.is-sum {
+    margin-top: 0.3125rem;
+    padding-top: 0.4375rem;
+    border-top: 1px solid var(--color-ink-3);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .tape-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-top: 0.625rem;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--color-ink-3);
+    color: var(--color-ink);
+  }
+  /* the accountant's double rule under the total */
+  .tape-total b {
+    padding-bottom: 0.1875rem;
+    border-bottom: 3px double var(--color-gold-600);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-green-800);
+  }
+  .tape-foot {
+    margin-top: 0.875rem;
+    font-size: 0.6875rem;
+    color: var(--color-ink-3);
+  }
+
+  /* printed line by line: the paper feeds out of the slot, each line inks in */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .tape[data-reveal] {
+      opacity: 1;
+      translate: none;
+    }
+    :global(html.js) .tape .tape-paper {
+      clip-path: inset(0 0 100% 0);
+    }
+    :global(html.js) .tape:global(.is-in) .tape-paper {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 2600ms steps(11, end) 300ms;
+    }
+    :global(html.js) .tape .tape-lines li,
+    :global(html.js) .tape .tape-total,
+    :global(html.js) .tape .tape-foot {
+      opacity: 0;
+    }
+    :global(html.js) .tape:global(.is-in) .tape-lines li,
+    :global(html.js) .tape:global(.is-in) .tape-total,
+    :global(html.js) .tape:global(.is-in) .tape-foot {
+      opacity: 1;
+      transition: opacity 160ms linear calc(700ms + var(--i) * 230ms);
+    }
+  }
+</style>

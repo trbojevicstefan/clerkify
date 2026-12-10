@@ -10,6 +10,7 @@ import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Highlight from '../components/Highlight.astro';
+import CalcTape from '../components/calc/CalcTape.astro';
 import Button from '../components/Button.astro';
 import Calculator from '../components/Calculator.astro';
 import DryRunFunnel from '../components/scenes/DryRunFunnel.astro';
@@ -110,6 +111,7 @@ const tables = [
   >
     <Fragment slot="title">What is your <Highlight draw nowrap>inbox hiding?</Highlight></Fragment>
     <Button href="#assumptions" variant="link">Read the assumptions</Button>
+    <div slot="figure" class="calc-tape"><CalcTape /></div>
   </PageHero>
 
   <Section tone="paper" space="flush" class="calc-band" labelledby="calc-title">
@@ -221,6 +223,16 @@ const tables = [
 </Base>
 
 <style>
+  /* the tape is a desktop figure: on smaller screens the calculator itself comes first */
+  @media (max-width: 79.99rem) {
+    :global(.calc-hero .page-hero-figure) {
+      display: none;
+    }
+  }
+  .calc-tape {
+    margin-top: -0.5rem;
+    margin-bottom: -6rem;
+  }
   :global(.page-hero.calc-hero.calc-hero) {
     padding-bottom: clamp(2.5rem, 2rem + 2vw, 3.5rem);
   }

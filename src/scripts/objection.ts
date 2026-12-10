@@ -1,9 +1,18 @@
 /**
- * A small thing for the people this site is for. Type the word "objection" anywhere
- * on the site (not in a form field) and a stamp answers: OVERRULED. Type "sustained"
- * and it says so. It lasts a second and a half and changes nothing.
+ * Small things for the people this site is for. Type "objection" anywhere on the site
+ * (not in a form field) and a stamp answers: OVERRULED. A few other courtroom words
+ * get an answer too. It lasts a second and a half and changes nothing. And a tab left
+ * in the background says what every lawyer knows about a clock.
  */
-const words: Record<string, string> = { objection: 'Overruled', sustained: 'So ordered', hearsay: 'Noted for the record' };
+const words: Record<string, string> = {
+  objection: 'Overruled',
+  sustained: 'So ordered',
+  hearsay: 'Noted for the record',
+  privileged: 'Redacted',
+  recess: 'Back in ten',
+  billable: 'That is a 0.1',
+  adjourned: 'So adjourned',
+};
 const longest = Math.max(...Object.keys(words).map((w) => w.length));
 let typed = '';
 let showing = false;
@@ -36,4 +45,10 @@ document.addEventListener('keydown', (e) => {
       break;
     }
   }
+});
+
+// Leave the tab and the title reminds you; come back and it is as it was.
+const title = document.title;
+document.addEventListener('visibilitychange', () => {
+  document.title = document.hidden ? 'The clock is still running · Clerkify' : title;
 });

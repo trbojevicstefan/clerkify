@@ -157,6 +157,15 @@ const path = Astro.url.pathname;
   .ftr-links a[aria-current='page'] {
     color: var(--color-paper);
   }
+  .ftr-links a {
+    background: linear-gradient(var(--color-gold-500), var(--color-gold-500)) 0 100% / 0 1px no-repeat;
+    transition:
+      color 150ms ease,
+      background-size 320ms var(--ease-out);
+  }
+  .ftr-links a:hover {
+    background-size: 100% 1px;
+  }
   .ftr-links a[aria-current='page'] {
     text-decoration: underline;
     text-underline-offset: 4px;

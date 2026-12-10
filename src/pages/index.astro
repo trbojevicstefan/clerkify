@@ -576,15 +576,25 @@ const website = {
     align-items: center;
   }
   .photo {
+    display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    border-radius: var(--radius-lg);
-    box-shadow: 0 30px 60px -36px rgb(23 33 28 / 0.4);
+    border-radius: calc(var(--radius-lg) - 5px);
+    outline: 1px solid rgb(60 45 10 / 0.1);
+    outline-offset: -1px;
   }
+  /* mounted on a paper mat, like a print in a frame */
   .photo-frame {
     display: block;
+    padding: 0.4375rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 34px 56px -34px rgb(60 45 10 / 0.55);
   }
   .photo.photo-wide {
     aspect-ratio: 16 / 9;
