@@ -13,6 +13,7 @@ import Highlight from '../components/Highlight.astro';
 import Button from '../components/Button.astro';
 import PadNote from '../components/PadNote.astro';
 import RedlineWeek from '../components/scenes/RedlineWeek.astro';
+import Redactor from '../components/scenes/Redactor.astro';
 import ClosingCta from '../components/scenes/ClosingCta.astro';
 import VignetteTime from '../components/scenes/vignettes/VignetteTime.astro';
 import VignetteFile from '../components/scenes/vignettes/VignetteFile.astro';
@@ -184,6 +185,21 @@ const index = clerks.map((c, i) => ({ label: c.name.replace(/ Clerk$/, ''), inde
   >
     <VignetteRecords />
   </ClerkSection>
+
+  <!-- Redaction (manila): proposed by the clerk, decided by the attorney -->
+  <Section tone="manila" id="redaction" labelledby="redaction-title" class="of-anchor">
+    <SectionHead
+      id="redaction-title"
+      eyebrow="Also: redaction"
+      title="Personal identifiers found and covered, before the page leaves the firm."
+      lead="Before a production or a filing, the clerk reads every page and marks what should not go out: Social Security numbers, birth dates, account numbers, the names of minors. You look at each one. Nothing is produced until you approve it."
+    />
+    <Redactor class="mt-12" />
+    <p class="of-fine mt-10">
+      The clerk proposes redactions of personal identifiers. Privilege, relevance and what a protective order requires are legal
+      judgments, and they stay with the attorney.
+    </p>
+  </Section>
 
   <!-- What we do not automate (bone) -->
   <Section tone="bone" id="not-automated" labelledby="not-title">
