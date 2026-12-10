@@ -162,8 +162,16 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   />
   <div class="dk-screen">
     <div class="dk-bar" aria-hidden="true">
-      <span class="dk-bar-l"><b>Marsh Whitfield LLP</b><span>File</span><span>Edit</span><span>View</span></span>
-      <span class="dk-bar-r">Tue Dec 1 · <span data-dk-clock>7:58 pm</span></span>
+      <span class="dk-bar-l">
+        <img class="dk-bar-mark" src="/brand/clerkify-mark-160.png" width="16" height="14" alt="" />
+        <b>Marsh Whitfield LLP</b><span>File</span><span>Edit</span><span>View</span><span>Matters</span>
+      </span>
+      <span class="dk-bar-r">
+        <span class="dk-bar-meter" title="Time on admin that nobody can bill"><i></i>Not billable: <b data-dk-meter>0.0</b> hrs</span>
+        <svg class="dk-bar-ico" viewBox="0 0 20 14" width="17" height="12"><path d="M1.5 5.2a12 12 0 0 1 17 0M4.3 8a8 8 0 0 1 11.4 0M7.2 10.8a4 4 0 0 1 5.6 0" /></svg>
+        <svg class="dk-bar-ico" viewBox="0 0 26 12" width="22" height="10"><rect x="0.75" y="0.75" width="21" height="10.5" rx="2.5" /><rect class="dk-bar-fill" x="2.5" y="2.5" width="13" height="7" rx="1" /><path d="M24 4v4" /></svg>
+        <span>Tue Dec 1 · <span data-dk-clock>7:58 pm</span></span>
+      </span>
     </div>
 
     <div class="dk-desk" data-dk-desk>
@@ -177,6 +185,9 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
           ))
         }
       </div>
+      {/* what every desk has */}
+      <span class="dk-sticky dk-sticky-a" data-sticky="timesheet">Timesheet.<br />Friday.<br />Really this time.</span>
+      <span class="dk-sticky dk-sticky-b" data-sticky="call">Call back the adjuster<br />re: reserve</span>
       {/* the bin: nothing goes in it (see the script) */}
       <span class="dk-trash" data-dk-trash aria-hidden="true">
         <svg viewBox="0 0 48 48" width="40" height="40">
@@ -327,6 +338,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
           <button type="button" class="dk-win-x" data-close aria-label="Close preview"></button>
         </header>
         <div class="dk-view" aria-hidden="true">
+          <p class="dk-view-priv">Privileged &amp; confidential · Attorney work product</p>
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
       </section>
@@ -495,6 +507,16 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
             </span>
           </div>
 
+          <div class="da-panel da-redact" data-panel="redact" hidden>
+            <div class="da-doc" data-da-doc>
+              <p class="da-doc-h"><span>Production set · page 3 of 41</span><span>DEF-000317</span></p>
+              <p>Employee: Daniel Rask. Social Security number <span class="da-pii"><i>912-40-</i>7716</span>.</p>
+              <p>Date of birth <span class="da-pii"><i>03/14/</i>1971</span>. Direct deposit to account <span class="da-pii"><i>4417 2209 </i>8831</span>.</p>
+              <p>Supervisor’s note: reviewed with employee, no changes requested.</p>
+              <span class="da-doc-stamp" data-da-doc-stamp><Stamp text="Redacted" rotate={-5} size="sm" reveal={false} /></span>
+            </div>
+          </div>
+
           <div class="da-panel da-research" data-panel="research" hidden>
             <div class="da-browser">
               <p class="da-tabs"><b class="is-on" data-da-tab>Land records</b><b data-da-tab>Lien index</b></p>
@@ -626,10 +648,28 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       w.classList.remove('is-open');
       void w.offsetWidth;
       w.classList.add('is-open');
+      running();
+    };
+    // a dot under every app that has a window open
+    const running = () =>
+      $$('.dk-app[data-open]').forEach((b) => {
+        const w = wins.get(b.dataset.open!);
+        const mine = !b.dataset.brand || b.dataset.brand === brand;
+        b.classList.toggle('is-running', Boolean(w && !w.hidden && mine));
+      });
+    // things the clerk says once, when the visitor earns them
+    const said = new Set<string>();
+    const once = (key: string, text: string) => {
+      if (said.has(key) || clerk.classList.contains('is-working')) return;
+      said.add(key);
+      say(text);
     };
     wins.forEach((w) => {
       w.addEventListener('pointerdown', () => focus(w));
-      $('[data-close]', w)?.addEventListener('click', () => (w.hidden = true));
+      $('[data-close]', w)?.addEventListener('click', () => {
+        w.hidden = true;
+        running();
+      });
       // drag by the title bar
       const bar = $('[data-drag]', w);
       bar?.addEventListener('pointerdown', (e) => {
@@ -655,7 +695,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     /* ---------------- the desktop: icons you can pick up ---------------- */
     const band = $('[data-dk-band]')!;
     const trash = $('[data-dk-trash]')!;
-    const fileOf = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.<HTMLElement>('.dk-file:not(.is-filed)') ?? null;
+    const fileOf = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.<HTMLElement>('.dk-file:not(.is-filed), .dk-sticky') ?? null;
     const selectOnly = (f: HTMLElement | null) => $$('.dk-file', filesBox).forEach((x) => x.classList.toggle('is-sel', x === f));
     const hits = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
@@ -692,7 +732,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
             file.style.left = home.left;
             file.style.top = home.top;
             window.setTimeout(() => file.classList.remove('is-back'), 600);
-            say('Careful. That one is discoverable.');
+            say(file.classList.contains('dk-sticky') ? 'That note has been there since March.' : 'Careful. That one is discoverable.');
           }
         };
         window.addEventListener('pointermove', move);
@@ -726,7 +766,8 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     // a double click opens the file
     desk.addEventListener('dblclick', (e) => {
       const file = fileOf(e.target);
-      if (!file) return;
+      if (!file || file.classList.contains('dk-sticky')) return;
+      if (/final/i.test(file.textContent ?? '')) once('final', 'Two files on this desktop are called final. Neither is.');
       const type = file.dataset.type ?? 'docx';
       const icons: Record<string, string> = { pdf: 'pdf', docx: 'docx', xlsx: 'xlsx', zip: 'zip', jpg: 'photo' };
       $<HTMLImageElement>('[data-view-icon]')!.src = `/logos/files/${icons[type] ?? 'docx'}.svg`;
@@ -755,6 +796,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     $$('[data-key]').forEach((b) =>
       b.addEventListener('click', () => {
         const k = b.dataset.key!;
+        if (k === '=') once('calc', 'Rounded up to the nearest tenth, I assume.');
         if (/\d/.test(k)) {
           calc.cur = calc.fresh || calc.cur === '0' ? k : calc.cur + k;
           calc.fresh = false;
@@ -793,6 +835,13 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       ticking = window.setInterval(() => {
         elapsed = performance.now() - started;
         timerEl.textContent = clock(elapsed);
+        // in the demo a minute of fumbling counts as a tenth, so the meter moves while you watch
+        const meter = $('[data-dk-meter]');
+        const tenths = Math.max(1, Math.ceil(elapsed / 60000));
+        if (meter && meter.textContent !== (tenths / 10).toFixed(1)) {
+          meter.textContent = (tenths / 10).toFixed(1);
+          meter.parentElement?.classList.add('is-on');
+        }
       }, 500);
     };
     const mark = (n: number) => {
@@ -833,7 +882,9 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     );
     // Notes
     $<HTMLTextAreaElement>('[data-notes]')?.addEventListener('input', (e) => {
-      if ((e.target as HTMLTextAreaElement).value.trim().length >= 10) mark(2);
+      const n = (e.target as HTMLTextAreaElement).value.trim().length;
+      if (n >= 10) mark(2);
+      if (n >= 70) once('notes', 'That is a narrative. I write those.');
     });
     // Calendar
     $$('[data-event]').forEach((b) =>
@@ -845,6 +896,7 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     // Smokeball or Clio
     function setBrand(next: 'smokeball' | 'clio') {
       brand = next;
+      window.setTimeout(running, 0);
       const name = next === 'clio' ? 'Clio' : 'Smokeball';
       $$<HTMLImageElement>('[data-pms-icon]').forEach((i) => (i.src = `/logos/software/${next}-icon.svg`));
       $$('[data-pms-name]').forEach((n) => (n.textContent = name));
@@ -1126,6 +1178,26 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       }
       if (!alive()) return;
 
+      // 6b. the redaction
+      const redact = await ask('A production goes out tomorrow. Page 3 has a Social Security number and a birth date on it. Shall I redact them?', 'Yes, redact them', 'Not now');
+      if (!alive()) return;
+      if (redact) {
+        panel('redact');
+        say2('Marking the personal identifiers on page 3.');
+        const doc = A('[data-da-doc]');
+        doc.classList.add('is-in');
+        await wait(900);
+        doc.classList.add('is-found');
+        await wait(1100);
+        if (!alive()) return;
+        doc.classList.add('is-redacted');
+        say2('Covered: last four digits and the year kept, the way a filing wants them.');
+        await wait(1300);
+        A('[data-da-doc-stamp]').classList.add('is-in');
+        await wait(1500);
+      }
+      if (!alive()) return;
+
       // 7. the research
       const research = await ask('You started a title search on Friday and did not finish it. Shall I finish it?', 'Yes, finish it', 'Not now');
       if (!alive()) return;
@@ -1372,6 +1444,73 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     font-weight: 600;
     color: var(--color-paper);
   }
+  .dk-bar-l,
+  .dk-bar-r {
+    align-items: center;
+  }
+  .dk-bar-mark {
+    flex: none;
+    width: auto;
+    height: 0.875rem;
+    filter: brightness(0) invert(1);
+    opacity: 0.92;
+  }
+  .dk-bar-r {
+    display: flex;
+    gap: 0.875rem;
+  }
+  .dk-bar-ico {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    opacity: 0.85;
+  }
+  .dk-bar-fill {
+    fill: currentColor;
+    stroke: none;
+  }
+  /* the meter nobody wants: admin time, in tenths */
+  .dk-bar-meter {
+    display: none;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(255 253 248 / 0.12);
+  }
+  .dk-bar-meter:global(.is-on) {
+    display: inline-flex;
+    animation: dk-meter 700ms var(--ease-out);
+  }
+  .dk-bar-meter i {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-redline-600);
+    animation: dk-rec 1400ms ease-in-out infinite;
+  }
+  .dk-bar-meter b {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-gold-200);
+  }
+  @keyframes dk-meter {
+    from {
+      background: var(--color-gold-500);
+    }
+  }
+  @keyframes dk-rec {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dk-bar-meter i,
+    .dk-bar-meter:global(.is-on) {
+      animation: none;
+    }
+  }
   .dk-desk {
     position: relative;
     min-height: 0;
@@ -1452,6 +1591,48 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
   }
   .dk-trash:global(.is-over) .dk-trash-lid {
     rotate: -18deg;
+  }
+  /* sticky notes: every desk has them, and they can be moved */
+  .dk-sticky {
+    position: absolute;
+    z-index: 1;
+    width: 8.5rem;
+    padding: 0.75rem 0.75rem 1rem;
+    background: linear-gradient(to bottom, #f6e27a, #f1d85c);
+    box-shadow:
+      0 14px 18px -12px rgb(0 0 0 / 0.55),
+      inset 0 -1.25rem 1rem -1rem rgb(0 0 0 / 0.08);
+    font-family: var(--font-hand);
+    font-size: 1.1875rem;
+    line-height: 1.15;
+    color: #2b2612;
+    cursor: grab;
+    touch-action: none;
+    transition:
+      rotate 300ms var(--ease-out),
+      scale 200ms var(--ease-out);
+  }
+  .dk-sticky-a {
+    right: 7.5rem;
+    bottom: 6.5rem;
+    rotate: -4deg;
+  }
+  .dk-sticky-b {
+    right: 17.5rem;
+    bottom: 3rem;
+    rotate: 3deg;
+    background: linear-gradient(to bottom, #f3c9a0, #eeb98a);
+  }
+  .dk-sticky:global(.is-held) {
+    z-index: 4;
+    cursor: grabbing;
+    rotate: 0deg;
+    scale: 1.06;
+  }
+  .dk-sticky:global(.is-back) {
+    transition:
+      left 500ms var(--ease-spring),
+      top 500ms var(--ease-spring);
   }
   /* the selection rectangle */
   .dk-band {
@@ -1755,6 +1936,20 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     grid-column: span 2;
   }
   /* a file, opened: a page with nothing to read (the names are invented) */
+  .dk-view-priv {
+    margin-bottom: 0.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-redline-700);
+  }
+  .dk-win-view[data-kind='jpg'] .dk-view-priv,
+  .dk-win-view[data-kind='xlsx'] .dk-view-priv {
+    grid-column: 1 / -1;
+  }
   .dk-view {
     display: grid;
     align-content: start;
@@ -1825,9 +2020,34 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    margin-left: 2.75rem;
     font-weight: 600;
     font-size: 0.8125rem;
     color: var(--color-ink);
+  }
+  /* three lights on the left, as on a Mac: the first one closes the window */
+  .dk-win-bar {
+    justify-content: flex-start !important;
+    background: linear-gradient(to bottom, #f4eddf, var(--color-bone)) !important;
+  }
+  .dk-win-x {
+    order: -1;
+    flex: none;
+  }
+  .dk-win-x::after {
+    content: '';
+    position: absolute;
+    left: calc(100% - 0.0625rem);
+    top: 0.3125rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--color-gold-400);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      1.1875rem 0 0 var(--color-green-500),
+      1.1875rem 0 0 1px rgb(0 0 0 / 0.1);
+    pointer-events: none;
   }
   .dk-win-x {
     position: relative;
@@ -2175,10 +2395,30 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
     font-size: 0.625rem;
     color: var(--color-ink-2);
     cursor: pointer;
-    transition: translate 260ms var(--ease-out);
+    transform-origin: 50% 100%;
+    transition:
+      translate 260ms var(--ease-out),
+      scale 260ms var(--ease-out);
   }
   .dk-app:hover {
     translate: 0 -0.375rem;
+    scale: 1.08;
+  }
+  .dk-app::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.3125rem;
+    width: 0.25rem;
+    height: 0.25rem;
+    margin-left: -0.125rem;
+    border-radius: 50%;
+    background: var(--color-green-800);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .dk-app:global(.is-running)::after {
+    opacity: 1;
   }
   .dk-app :global(img),
   .dk-ico-cal,
@@ -2962,6 +3202,88 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       scale 800ms var(--ease-in-out),
       translate 800ms var(--ease-in-out);
   }
+  /* redaction */
+  .da-doc {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 30rem);
+    padding: 1.125rem 1.375rem 1.5rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: 6px;
+    box-shadow: var(--shadow-lift);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    line-height: 1.9;
+    color: var(--color-ink);
+    opacity: 0;
+    translate: 0 1rem;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 700ms var(--ease-spring);
+  }
+  .da-doc:global(.is-in) {
+    opacity: 1;
+    translate: none;
+  }
+  .da-doc-h {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    color: var(--color-ink-3);
+  }
+  .da-pii {
+    border-radius: 2px;
+    white-space: nowrap;
+    transition:
+      background-color 300ms ease,
+      box-shadow 300ms ease;
+  }
+  .da-pii i {
+    position: relative;
+    display: inline-block;
+    font-style: normal;
+  }
+  .da-pii i::after {
+    content: '';
+    position: absolute;
+    inset: 12% -1px 8%;
+    background: #0d0f0e;
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale 460ms var(--ease-in-out);
+  }
+  .da-doc:global(.is-found) .da-pii {
+    background: var(--color-pad-200);
+    box-shadow: 0 0 0 1.5px var(--color-gold-500);
+  }
+  .da-doc:global(.is-redacted) .da-pii {
+    background: none;
+    box-shadow: none;
+  }
+  .da-doc:global(.is-redacted) .da-pii i::after {
+    scale: 1 1;
+  }
+  .da-doc-stamp {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.625rem;
+    opacity: 0;
+    scale: 1.6;
+  }
+  .da-doc-stamp:global(.is-in) {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 90ms linear,
+      scale 300ms var(--ease-thump);
+  }
   /* research */
   .da-research {
     grid-template-columns: minmax(0, 1fr);
@@ -3632,7 +3954,10 @@ const markLayers = ['p1', 'p2', 'p3', 'bar2', 'bar1'];
       width: 1.625rem;
       height: 1.625rem;
     }
-    .dk-trash {
+    .dk-trash,
+    .dk-sticky,
+    .dk-bar-ico,
+    .dk-bar-mark {
       display: none;
     }
     .dk-dock-sep {
