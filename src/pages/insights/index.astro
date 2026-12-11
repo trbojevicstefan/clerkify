@@ -12,9 +12,9 @@ import InsightCover from '../../components/InsightCover.astro';
 import { insights, longDate, topics } from '../../data/insights';
 import { site } from '../../data/site';
 
-const title = 'Insights: billable time, billing rules and AI for law firms | Clerkify';
+const title = 'Law Firm Billing and AI Insights | Clerkify';
 const description =
-  'Short, practical articles for law firm owners: capturing billable time, billing guidelines and UTBMS codes, the ethics opinions on AI, and how an approval-first clerk works.';
+  'Read guides on billable time, legal billing rules, UTBMS and LEDES, AI ethics, and how approval-first workflows fit into a law firm\'s daily work.';
 
 const anchor = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, '-');
 const byTopic = topics.map((t) => ({ topic: t, items: insights.filter((i) => i.topic === t) })).filter((g) => g.items.length);

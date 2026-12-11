@@ -4,6 +4,8 @@ description: "Expert correspondence, records by the box and a full inbox. What o
 date: "2026-11-17"
 topic: "Practice"
 minutes: 2
+seoTitle: "Billable Time Capture for Malpractice Defense"
+seoDescription: "See how reviewing two days of sent email at a medical malpractice defense firm uncovered 26.5 hours of work that had not been recorded."
 ---
 
 Malpractice defense runs on email. Experts, carriers, co-counsel, the client's risk manager, records vendors. A partner can answer forty messages in a day and remember three of them at the end of the week.

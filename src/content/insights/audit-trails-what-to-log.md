@@ -4,6 +4,8 @@ description: "A log is only useful if it answers real questions. The five things
 date: "2026-10-28"
 topic: "How it works"
 minutes: 2
+seoTitle: "Audit Trails for Law Firm Automation"
+seoDescription: "See five details an audit trail should capture so your firm can trace what an automation read, proposed, changed and who approved the action."
 ---
 
 Six weeks after an invoice goes out, a client questions a line: 0.3 on a Tuesday night. What was that?

@@ -4,6 +4,8 @@ description: "Courts and clients trust time that was recorded when the work happ
 date: "2026-12-10"
 topic: "Billable time"
 minutes: 3
+seoTitle: "Contemporaneous Time Records for Lawyers"
+seoDescription: "Learn what a contemporaneous time record is and how sent email, calendars and document history can help reconstruct when legal work happened."
 ---
 
 A contemporaneous time record is an entry made when the work is done, or close to it, by the person who did the work. It says who worked, on what date, for how long and on what task. The opposite is a reconstructed record: a timesheet rebuilt later from memory, from a calendar, or from the size of the file.

@@ -4,6 +4,8 @@ description: "Court reporters, experts and records services all send invoices to
 date: "2026-11-23"
 topic: "Practice"
 minutes: 2
+seoTitle: "Matching Vendor Invoices to Legal Matters"
+seoDescription: "See how a clerk can match expert, court reporter and records invoices to the right legal matter and route uncertain matches for review."
 ---
 
 A litigation firm receives a steady stream of invoices that are not its own bills: court reporters, expert witnesses, records retrieval services, process servers. Each one belongs to a matter. Very few say so in a way the accounting system understands.

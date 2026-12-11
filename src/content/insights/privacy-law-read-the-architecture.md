@@ -4,6 +4,8 @@ description: "A privacy practice will ask about data location, access and loggin
 date: "2026-11-09"
 topic: "Practice"
 minutes: 2
+seoTitle: "AI Deployment for Privacy Law Firms"
+seoDescription: "Review the questions privacy and data protection firms ask about data location, access and logging before an AI tool handles advisory email."
 ---
 
 A privacy lawyer evaluating a tool reads the data flow before the feature list. So this note starts there.

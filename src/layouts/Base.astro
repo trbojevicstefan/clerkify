@@ -24,11 +24,12 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { batesFor, site } from '../data/site';
+import { canonicalPageUrl, isNoindexPage } from '../lib/seo-policy.mjs';
 
 interface Props {
   /** Full title tag, e.g. "Security | Clerkify". Unique per page. */
   title: string;
-  /** Meta description, 140 to 160 characters. Unique per page. */
+  /** Page-specific meta description. Aim for 120–160 characters. */
   description: string;
   /** Open Graph / Twitter title if different from the title tag. */
   ogTitle?: string;
@@ -36,15 +37,15 @@ interface Props {
   ogImage?: string;
   /** Extra JSON-LD objects (Service, BreadcrumbList, ...). Organization is always included. */
   jsonLd?: Record<string, unknown>[];
-  noindex?: boolean;
   /** Override the canonical path (defaults to the current URL). */
   canonicalPath?: string;
   /** Bates number shown in the footer (pages are numbered in site-map order; see docs/COMPONENTS.md). */
   bates?: number;
 }
 
-const { title, description, ogTitle, ogImage = site.ogImage, jsonLd = [], noindex = false, canonicalPath, bates } = Astro.props;
-const canonical = new URL(canonicalPath ?? Astro.url.pathname, site.url).href;
+const { title, description, ogTitle, ogImage = site.ogImage, jsonLd = [], canonicalPath, bates } = Astro.props;
+const canonical = canonicalPageUrl(canonicalPath ?? Astro.url.pathname);
+const noindex = isNoindexPage(new URL(canonical).pathname);
 const ogImageUrl = new URL(ogImage, site.url).href;
 
 const organization = {

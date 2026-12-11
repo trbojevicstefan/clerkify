@@ -297,9 +297,9 @@ export interface PracticePage {
   /** One-line card text, exactly CONTENT.md section 12 (and site.ts `practiceAreas`). */
   hook: string;
   meta: {
-    /** Max 60 characters, including " | Clerkify". */
+    /** Aim for about 45–65 characters, including " | Clerkify". */
     title: string;
-    /** Max 155 characters. */
+    /** Aim for about 120–160 characters. */
     description: string;
   };
   hero: {

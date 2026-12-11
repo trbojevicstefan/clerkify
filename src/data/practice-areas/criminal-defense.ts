@@ -7,9 +7,9 @@ export const criminalDefense: PracticePage = {
   feeModel: 'flat',
   hook: 'Every court date on the calendar the day the notice arrives.',
   meta: {
-    title: 'AI clerks for criminal defense practices | Clerkify',
+    title: 'Court Date Workflows for Criminal Defense | Clerkify',
     description:
-      'Clerkify reads every e-filing notice and court email, stages each setting and reset on your calendar for confirmation, and files discovery to the matter.',
+      'See how a clerk stages court settings and resets from e-filing notices and emails for confirmation, and routes discovery to the correct matter.',
   },
   hero: {
     eyebrow: 'For criminal defense firms',

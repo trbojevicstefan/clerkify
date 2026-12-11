@@ -4,6 +4,8 @@ description: "Your server, a VPS or your cloud tenant: what each option is, who 
 date: "2026-10-27"
 topic: "How it works"
 minutes: 2
+seoTitle: "Firm-Controlled Hosting for Legal AI Tools"
+seoDescription: "Compare a firm's own server, a VPS and its cloud tenant, including who pays for the infrastructure and what happens at vendor handover."
 ---
 
 Most software a firm uses runs on the vendor's computers. You log in to their system, your data lives in their account, and you pay them a subscription. That model is convenient, and for a great deal of software it is fine.

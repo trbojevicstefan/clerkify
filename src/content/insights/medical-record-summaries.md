@@ -4,6 +4,8 @@ description: "Hundreds of pages, one timeline. What a records summary is for, wh
 date: "2026-11-21"
 topic: "Practice"
 minutes: 2
+seoTitle: "Medical Record Summaries for Lawyers"
+seoDescription: "See how a clerk can prepare a timeline from records already in a matter, what the summary is useful for and what still needs attorney review."
 ---
 
 In injury, malpractice and FELA work, the file fills with medical records long before anyone has time to read them. Six hundred pages from four providers, in no useful order, with the same visit recorded three times.

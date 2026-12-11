@@ -4,6 +4,8 @@ description: "Fee-shifting cases are won twice: on the merits and on the hours. 
 date: "2026-11-13"
 topic: "Practice"
 minutes: 2
+seoTitle: "Time Records for Employment Law Fee Petitions"
+seoDescription: "Learn what makes legal time records easier to review for a fee petition and how recording work as it happens reduces Friday reconstruction."
 ---
 
 In employment litigation the fee petition is its own contest. The statute shifts fees. The other side opposes the hours. A court reads the entries line by line.

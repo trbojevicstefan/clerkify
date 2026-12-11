@@ -4,6 +4,8 @@ description: "Low rates, strict guidelines and e-billing rejections. What carrie
 date: "2026-11-11"
 topic: "Practice"
 minutes: 2
+seoTitle: "Insurance Defense Billing Guidelines for Time Entries"
+seoDescription: "See how carrier guidelines shape insurance defense time entries, from one task per line to the codes and details a reviewer expects."
 ---
 
 Insurance defense is hourly work under someone else's rules. The carrier sets the rate. The billing guidelines set the format. The e-billing system enforces both, and a reviewer reads what gets through.

@@ -4,6 +4,8 @@ description: "What the L and A codes are, who maintains them, how a coded entry 
 date: "2026-12-08"
 topic: "Billing rules"
 minutes: 2
+seoTitle: "UTBMS Codes for Law Firms, Explained"
+seoDescription: "Understand the difference between UTBMS task and activity codes, how they appear on a legal time entry and why clients ask for them."
 ---
 
 UTBMS stands for Uniform Task-Based Management System. It is a set of standard codes that say what kind of legal work a time entry is. The litigation code set was published in 1997 by the American Bar Association with corporate counsel and a consulting firm, and the codes are maintained today by the [LEDES Oversight Committee](https://ledes.org/).

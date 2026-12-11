@@ -4,9 +4,11 @@
  * reachable from here, so page builders never touch the header or footer.
  */
 
+import { SITE_ORIGIN } from '../lib/seo-policy.mjs';
+
 export const site = {
   name: 'Clerkify',
-  url: 'https://clerkify.io',
+  url: SITE_ORIGIN,
   tagline: 'AI clerks for law firms',
   description:
     'Clerkify builds AI clerks into Smokeball, Clio and Outlook. Billable work that never reached a timesheet gets found, written up and posted, with attorney approval on every entry.',
@@ -128,6 +130,7 @@ export const routes = {
   integrations: '/integrations/',
   smokeball: '/integrations/smokeball/',
   clio: '/integrations/clio/',
+  mycase: '/integrations/mycase/',
   results: '/results/',
   caseCampbellHuber: '/results/campbell-huber/',
   caseSpencerLaw: '/results/spencer-law/',
@@ -245,6 +248,7 @@ export const sitemapOrder: string[] = [
   routes.terms,
   routes.demo,
   routes.insights,
+  routes.mycase,
 ];
 
 export function batesFor(pathname: string): number | undefined {

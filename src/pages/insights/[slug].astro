@@ -45,7 +45,7 @@ const article = {
 };
 ---
 
-<Base title={`${post.title} | Clerkify`} description={post.description} jsonLd={[article]}>
+<Base title={`${post.seoTitle ?? post.title} | Clerkify`} description={post.seoDescription ?? post.description} jsonLd={[article]}>
   <span class="art-progress" aria-hidden="true"></span>
   <article class="art section-paper">
     <div class="wrap">
@@ -53,6 +53,10 @@ const article = {
         items={[
           { label: 'Insights', href: '/insights/' },
           { label: post.topic, href: `/insights/#${post.topic.toLowerCase().replace(/[^a-z]+/g, '-')}` },
+        ]}
+        schemaItems={[
+          { label: 'Insights', href: '/insights/' },
+          { label: post.title, href: post.href },
         ]}
       />
       <header class="art-head">

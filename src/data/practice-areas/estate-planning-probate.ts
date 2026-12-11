@@ -7,9 +7,9 @@ export const estatePlanningProbate: PracticePage = {
   feeModel: 'hourly',
   hook: 'Questionnaire in, matter and first drafts staged for review.',
   meta: {
-    title: 'AI clerks for estate planning and probate | Clerkify',
+    title: 'Estate Planning Intake and Probate Automation | Clerkify',
     description:
-      'Clerkify reads the intake questionnaire, fills the matter and stages first drafts from your templates, then catches probate dates and unbilled time.',
+      'Use intake questionnaires to populate matters and stage drafts from firm templates, with support for probate dates and time capture during administration.',
   },
   hero: {
     eyebrow: 'For estate planning and probate firms',

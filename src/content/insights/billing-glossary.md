@@ -4,6 +4,8 @@ description: "Thirty terms a new office manager, a new associate or a software v
 date: "2026-11-03"
 topic: "Billing rules"
 minutes: 3
+seoTitle: "Law Firm Billing Glossary"
+seoDescription: "Find plain-English definitions of 30 law firm billing terms for office managers, lawyers and the teams building their timekeeping software."
 ---
 
 A working glossary. Definitions are the everyday sense in a small or mid-size US firm, not a legal authority.

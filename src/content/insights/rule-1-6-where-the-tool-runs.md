@@ -4,6 +4,8 @@ description: "Model Rule 1.6(c) asks for reasonable efforts to prevent unauthori
 date: "2026-11-07"
 topic: "AI and ethics"
 minutes: 2
+seoTitle: "ABA Model Rule 1.6 and AI Confidentiality"
+seoDescription: "Explore why data location and access controls matter when applying Model Rule 1.6(c)'s confidentiality framework to software that handles client data."
 ---
 
 Most worry about AI and confidentiality is about one picture: a lawyer pasting a client's facts into a public chatbot. That picture is real, and it is the easy case. The harder questions are about tools a firm adopts on purpose.

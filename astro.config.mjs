@@ -2,9 +2,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { isSitemapPage, SITE_ORIGIN } from './src/lib/seo-policy.mjs';
 
 export default defineConfig({
-  site: 'https://clerkify.io',
+  site: SITE_ORIGIN,
   trailingSlash: 'always',
   build: {
     format: 'directory',
@@ -13,10 +14,7 @@ export default defineConfig({
   compressHTML: true,
   devToolbar: { enabled: false },
   integrations: [
-    sitemap({
-      // 404 and the private /dev/ test routes stay out of the sitemap
-      filter: (page) => !page.endsWith('/404/') && !page.endsWith('/404') && !page.includes('/dev/'),
-    }),
+    sitemap({ filter: isSitemapPage }),
   ],
   vite: {
     plugins: [tailwindcss()],

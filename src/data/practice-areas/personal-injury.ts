@@ -7,9 +7,9 @@ export const personalInjury: PracticePage = {
   feeModel: 'contingency',
   hook: 'Records chased, summarized and filed while you work the case.',
   meta: {
-    title: 'AI clerks for personal injury firms | Clerkify',
+    title: 'Records Workflows for Personal Injury Firms | Clerkify',
     description:
-      'A Records Clerk for contingency firms: provider requests logged and chased, records and bills filed to the case, summaries drafted for your review.',
+      'Track provider requests, file records and bills to the right case, and prepare medical record summaries for review at a contingency practice.',
   },
   hero: {
     eyebrow: 'For personal injury firms',

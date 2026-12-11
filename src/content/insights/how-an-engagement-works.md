@@ -4,6 +4,8 @@ description: "What happens on the 30-minute call, what a blueprint is, how long 
 date: "2026-11-02"
 topic: "How it works"
 minutes: 2
+seoTitle: "Four Steps in a Law Firm Automation Build"
+seoDescription: "See what happens from the first 30-minute call through the blueprint, the build on the firm's data and the handover of access and documentation."
 ---
 
 A clerk is a custom build inside the systems your firm already runs. It is not a product you sign up for. So the first questions firms ask are sensible ones: what happens, in what order, and who does what.

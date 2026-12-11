@@ -4,6 +4,8 @@ description: "What a LEDES file is, why insurers and corporate legal departments
 date: "2026-11-05"
 topic: "Billing rules"
 minutes: 2
+seoTitle: "LEDES 1998B Billing Format Explained"
+seoDescription: "Learn what a LEDES 1998B file contains, why legal e-billing systems ask for it and how accurate time entries support a clean export."
 ---
 
 If your firm bills an insurer or a corporate legal department, the invoice is often not a PDF. It is a file. The client's e-billing system reads it, checks it against the billing guidelines and accepts or rejects each line.

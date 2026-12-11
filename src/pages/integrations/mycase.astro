@@ -1,0 +1,156 @@
+---
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import Highlight from '../../components/Highlight.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ReadWrite from '../../components/company/ReadWrite.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import VignetteTime from '../../components/scenes/vignettes/VignetteTime.astro';
+import { routes } from '../../data/site';
+import { serviceSchema } from '../../lib/schema';
+
+const title = 'MyCase Workflow Automation for Law Firms | Clerkify';
+const description =
+  'Custom MyCase workflows for law firms. See how an Outlook email can become a proposed time entry for attorney review, with API access confirmed first.';
+const apiGuide = 'https://supportcenter.mycase.com/en/articles/9370198-open-api';
+const demo = {
+  email: 'Reviewed the revised lease and sent the client our comments.',
+  matter: 'Harbor Street lease review',
+  narrative: 'Review revised lease and send comments to client.',
+  hours: '0.3',
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[serviceSchema({ name: 'Custom MyCase workflow automation', description, path: routes.mycase })]}
+>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Integrations', href: routes.integrations },
+      { label: 'MyCase', href: routes.mycase },
+    ]}
+    eyebrow="For firms on 8am MyCase"
+    lead="Clerkify builds custom workflows around the cases your firm already manages in MyCase. Start with one job: turn work from an approved Outlook mailbox into proposed time entries for attorney review."
+  >
+    <Fragment slot="title">Custom workflows for <Highlight draw nowrap>MyCase.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#demo-workflow" variant="link">See the demo workflow</Button>
+    <VignetteTime
+      slot="figure"
+      id="mycase-time-demo"
+      sourceLabel="Sent mail"
+      sentAt="Tue 4:18 pm"
+      emailLine={demo.email}
+      highlight={['Reviewed the revised lease', 'sent the client our comments']}
+      clerkLabel="Draft for MyCase"
+      matter={demo.matter}
+      narrative={demo.narrative}
+      tenths={demo.hours}
+      codes={false}
+      stampText="For review"
+      alt={`Fictional demo: a sent email becomes a proposed ${demo.hours}-hour time entry for ${demo.matter}, awaiting attorney review.`}
+      caption="Illustrative demo. Fictional data."
+      replayButton
+    />
+  </PageHero>
+
+  <Section tone="bone" id="demo-workflow" labelledby="demo-title">
+    <SectionHead
+      id="demo-title"
+      eyebrow="Illustrative demo · Fictional data"
+      title="From sent email to a time entry for review."
+      lead="An illustrative workflow for a fictional matter. The duration below is a sample value for the attorney to verify."
+    />
+    <ol class="demo-steps mt-10">
+      <li>
+        <h3 class="text-h3">Find the case</h3>
+        <p>Read the sent email from a mailbox the firm has approved. Match it to the existing MyCase case using the references the firm trusts.</p>
+      </li>
+      <li>
+        <h3 class="text-h3">Draft the entry</h3>
+        <p>Show the original email alongside the proposed case, description and {demo.hours} hours. An attorney can approve, edit or discard the proposal.</p>
+      </li>
+      <li>
+        <h3 class="text-h3">Record approved time</h3>
+        <p>With write access confirmed, an approved entry can be recorded against the matched case. An unclear match stays in the review queue.</p>
+      </li>
+    </ol>
+  </Section>
+
+  <Section tone="paper" id="controls" labelledby="controls-title">
+    <SectionHead
+      id="controls-title"
+      title="Your firm sets the rules for the workflow."
+      lead="We agree which mailboxes and case fields the workflow can use, who reviews the drafts and what to do when a case match is uncertain."
+    />
+    <ReadWrite
+      class="mt-10"
+      system="MyCase"
+      reads={[
+        { term: 'Sent email', note: 'From the mailboxes your firm allows.' },
+        { term: 'Case references', note: 'From the MyCase records your firm authorizes for matching.' },
+      ]}
+      writes={[
+        { term: 'Approved time entries', note: 'Recorded against the existing case once the necessary write access is confirmed.' },
+      ]}
+    />
+    <div class="section-links mt-8">
+      <a href={routes.billableTime}>More about billable time capture</a>
+      <a href={routes.security}>How approvals and access work</a>
+    </div>
+  </Section>
+
+  <Section tone="manila" id="access" labelledby="access-title">
+    <SectionHead
+      id="access-title"
+      eyebrow="Getting connected"
+      title="Confirm MyCase API access before we build."
+      lead="MyCase offers its Open API on the Advanced plan. Your firm requests access through MyCase Support. We confirm the records, fields and read or write permissions needed for the workflow before implementation."
+    >
+      <a href={apiGuide}>Read the official MyCase Open API requirements</a>
+    </SectionHead>
+    <p class="fine mt-6">Clerkify builds custom workflows independently. 8am MyCase is a third-party platform.</p>
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+
+<style>
+  .demo-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem 2rem;
+    list-style: decimal inside;
+    color: var(--color-ink-2);
+  }
+  .demo-steps li {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .demo-steps li::marker {
+    font-family: var(--font-mono);
+    color: var(--color-green-700);
+  }
+  .demo-steps h3 {
+    display: inline;
+    color: var(--color-ink);
+  }
+  .demo-steps p {
+    margin-top: 0.75rem;
+    max-width: 34ch;
+  }
+  .section-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+  .fine {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-ink-3);
+  }
+</style>

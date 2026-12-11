@@ -7,9 +7,9 @@ export const familyLaw: PracticePage = {
   feeModel: 'hourly',
   hook: 'The 9 pm client email, logged before you forget it.',
   meta: {
-    title: 'AI clerks for family law firms | Clerkify',
+    title: 'Time Capture and Filing for Family Law Firms | Clerkify',
     description:
-      'Clerkify turns the client emails you answer at night into time entries for approval, files disclosure documents and flags low retainers early.',
+      'See how a clerk turns after-hours client emails into proposed time entries, files disclosure documents and flags low retainers for family law teams.',
   },
   hero: {
     eyebrow: 'For family law firms',

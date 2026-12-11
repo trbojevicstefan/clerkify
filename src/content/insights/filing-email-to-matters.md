@@ -4,6 +4,8 @@ description: "An attachment saved as scan0012.pdf is lost. What a consistent fil
 date: "2026-10-26"
 topic: "Practice"
 minutes: 2
+seoTitle: "Filing Emails and Attachments to Legal Matters"
+seoDescription: "Learn how consistent file names and matter references make email attachments easier to find and file in a law firm's existing system."
 ---
 
 Every firm has a matter folder somewhere that contains `scan0012.pdf`, `Doc1 (2).docx` and `FINAL_final_v3.docx`. Everybody knows it is a problem. Nobody has an afternoon to fix it.

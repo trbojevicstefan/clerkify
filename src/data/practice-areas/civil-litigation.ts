@@ -7,9 +7,9 @@ export const civilLitigation: PracticePage = {
   feeModel: 'hourly',
   hook: 'Sent mail turned into time entries, matter by matter.',
   meta: {
-    title: 'AI clerks for civil litigation firms | Clerkify',
+    title: 'Billable Time Capture for Civil Litigation | Clerkify',
     description:
-      'Clerkify reads a litigator’s sent mail, drafts one coded time entry per task on the right matter, and posts it to Smokeball or Clio once you approve it.',
+      'Turn a litigator\'s sent email into proposed matter-matched and coded time entries for attorney approval before posting to Smokeball or Clio.',
   },
   hero: {
     eyebrow: 'For civil litigation firms',

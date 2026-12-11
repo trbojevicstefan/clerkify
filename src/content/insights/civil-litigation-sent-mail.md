@@ -4,6 +4,8 @@ description: "Many matters, a full inbox and a week rebuilt on Friday. How a lit
 date: "2026-11-10"
 topic: "Practice"
 minutes: 2
+seoTitle: "Capturing Litigation Time from Sent Email"
+seoDescription: "See how litigation teams can use sent email to match billable work to matters and capture small tasks before they disappear from the timesheet."
 ---
 
 A litigator's day is spread across matters. A discovery dispute on one, a scheduling order on another, a client update on a third, all before lunch and mostly by email. Each message belongs to a different file. The timesheet wants them sorted.

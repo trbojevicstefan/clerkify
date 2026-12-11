@@ -4,6 +4,8 @@ description: "The limits matter more than the features. A short list of what sta
 date: "2026-10-29"
 topic: "AI and ethics"
 minutes: 2
+seoTitle: "Seven Limits on AI Clerks in Law Firms"
+seoDescription: "See seven decisions and actions that stay under attorney control when an AI clerk helps with a law firm's administrative work."
 ---
 
 Any list of what software can do for a law firm should be read next to a list of what it must not. Here is ours. Each item is a line we build to, and a question worth asking of any tool.

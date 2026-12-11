@@ -4,6 +4,8 @@ description: "The duty to keep up with the benefits and risks of relevant techno
 date: "2026-11-06"
 topic: "AI and ethics"
 minutes: 2
+seoTitle: "Technology Competence Under Comment 8"
+seoDescription: "See what Comment 8 to ABA Model Rule 1.1 asks lawyers to know about technology benefits and risks, with practical questions to ask a vendor."
 ---
 
 In 2012 the American Bar Association added a sentence to the comments on Model Rule 1.1, the rule on competence. To stay competent, comment 8 says, a lawyer

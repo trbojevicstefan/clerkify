@@ -4,6 +4,8 @@ description: "Before a firm builds anything, it can measure. How a dry run works
 date: "2026-11-29"
 topic: "Billable time"
 minutes: 2
+seoTitle: "What a Law Firm Time Capture Dry Run Shows"
+seoDescription: "Learn how a two-day mailbox dry run measures potential unrecorded time before a build, with a real example and limits on what it proves."
 ---
 
 Every claim about unbilled time runs into the same objection: that may be true of other firms, but we are careful. The only good reply is to measure the firm's own record of work.

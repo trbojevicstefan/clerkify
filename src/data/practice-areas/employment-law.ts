@@ -7,9 +7,9 @@ export const employmentLaw: PracticePage = {
   feeModel: 'hourly',
   hook: 'Time records a fee petition can stand on.',
   meta: {
-    title: 'AI clerks for employment law firms | Clerkify',
+    title: 'Time Capture for Employment Law Firms | Clerkify',
     description:
-      'Clerkify drafts each time entry from the day’s email, documents and calendar for same-day approval, so the record exists before the fee petition is due.',
+      'Prepare same-day time entries for review from email, documents and calendars, so employment counsel can keep records before a fee petition is due.',
   },
   hero: {
     eyebrow: 'For employment law firms',

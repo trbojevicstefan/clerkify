@@ -4,6 +4,8 @@ description: "A date in a notice has to reach the matter and the calendar the da
 date: "2026-11-01"
 topic: "How it works"
 minutes: 2
+seoTitle: "Staging Hearing Dates from Email for Review"
+seoDescription: "See how dates stated in court notices can reach a matter and calendar for confirmation, while rule-based deadline calculation stays with the lawyer."
 ---
 
 There are two different jobs hidden in the word "docketing", and it is worth pulling them apart.

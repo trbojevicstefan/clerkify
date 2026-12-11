@@ -4,6 +4,8 @@ description: "Many county land record sites connect to nothing. How a clerk can 
 date: "2026-11-24"
 topic: "Practice"
 minutes: 2
+seoTitle: "County Title Searches Without an API"
+seoDescription: "See how a clerk can run a firm's approved process on county land record portals and bring the search results back to a matter for review."
 ---
 
 Real estate attorneys know the routine. Open the county recorder's site. Search by name, then by parcel. Open each instrument. Note the grantor, the grantee, the date and the book and page. Follow the chain back. Check for open mortgages and liens. Then do it again in the next county, on a different site that works differently.

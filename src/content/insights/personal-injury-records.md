@@ -4,6 +4,8 @@ description: "In a contingency practice the cost is staff hours spent chasing pr
 date: "2026-11-18"
 topic: "Practice"
 minutes: 2
+seoTitle: "Medical Records Workflows for Personal Injury Firms"
+seoDescription: "See how a clerk can track provider requests, organize incoming records and prepare summaries for review in a contingency practice."
 ---
 
 A personal injury file is built from other people's paper. Treatment records from four providers. Bills that do not match the records. Lien letters. A client who wants to know where things stand.

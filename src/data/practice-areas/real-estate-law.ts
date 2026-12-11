@@ -7,9 +7,9 @@ export const realEstateLaw: PracticePage = {
   feeModel: 'flat',
   hook: 'Contract in, matter open, key dates out.',
   meta: {
-    title: 'AI clerks for real estate closing practices | Clerkify',
+    title: 'Real Estate Closing Workflow Automation | Clerkify',
     description:
-      'Clerkify reads the contract from the realtor’s email, opens the matter, stages the key dates letter and keeps every closing date for you to confirm.',
+      'See how a realtor\'s email can start a closing matter, populate contract details and stage a key dates letter and calendar entries for review.',
   },
   hero: {
     eyebrow: 'For real estate firms',

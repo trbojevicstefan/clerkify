@@ -4,6 +4,8 @@ description: "The difference between software that acts and software that propos
 date: "2026-12-02"
 topic: "How it works"
 minutes: 2
+seoTitle: "Approval-First AI Workflows for Law Firms"
+seoDescription: "See where a proposed action waits for review, who authorizes the write and what the audit trail records after an attorney approves it."
 ---
 
 Approval-first is a rule about order. The clerk does the reading, the matching and the writing. Then it stops. A person at the firm decides what happens next.

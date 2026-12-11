@@ -4,6 +4,8 @@ description: "Some systems offer a proper connection and some do not. What each 
 date: "2026-11-30"
 topic: "How it works"
 minutes: 2
+seoTitle: "API vs. Screen Integration for Law Firm Software"
+seoDescription: "Compare API access and screen-based workflows, what the software vendor needs to authorize and how attorney approval fits either approach."
 ---
 
 A clerk has to get information out of your systems and put approved work back in. There are two ways to do that, and an honest answer about your software starts with which one applies.

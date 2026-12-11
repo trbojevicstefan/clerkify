@@ -7,9 +7,9 @@ export const insuranceDefense: PracticePage = {
   feeModel: 'hourly',
   hook: 'Coded, guideline-ready entries written as the work happens.',
   meta: {
-    title: 'AI clerks for insurance defense firms | Clerkify',
+    title: 'Time Entry Automation for Insurance Defense | Clerkify',
     description:
-      'Clerkify writes one task per entry with UTBMS task and activity codes, from the email or document behind it, for approval before the pre-bill.',
+      'Prepare one task per time entry with UTBMS task and activity codes, based on the source email or document, for attorney approval before pre-bill review.',
   },
   hero: {
     eyebrow: 'For insurance defense firms',

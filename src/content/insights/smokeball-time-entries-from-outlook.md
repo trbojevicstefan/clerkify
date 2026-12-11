@@ -4,6 +4,8 @@ description: "The path one sent email takes at a firm on Smokeball: read, matche
 date: "2026-10-31"
 topic: "How it works"
 minutes: 2
+seoTitle: "Time Entries from Outlook to Smokeball"
+seoDescription: "Follow a sent email from Outlook through matter matching, a proposed time narrative, attorney approval and a single entry posted to Smokeball."
 ---
 
 Firms on Smokeball often ask the same thing first: is this a plug-in, or does it change how we use Smokeball? Neither. The clerk works beside Smokeball and writes to it through Smokeball's own API, after a person approves.

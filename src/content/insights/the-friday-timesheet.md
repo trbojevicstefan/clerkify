@@ -4,6 +4,8 @@ description: "Long tasks survive until Friday. Short ones do not. What the sent 
 date: "2026-11-28"
 topic: "Billable time"
 minutes: 2
+seoTitle: "Why Rebuilding Timesheets on Friday Misses Work"
+seoDescription: "See why short legal tasks disappear from a weekly timesheet and how sent mail, calendars and document history help recover the record."
 ---
 
 Most attorneys do not record time as they work. They mean to. Then the client calls, the hearing moves, and the timesheet waits for a quiet hour that arrives on Friday afternoon, or at the end of the month.
