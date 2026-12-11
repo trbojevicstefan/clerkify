@@ -30,9 +30,9 @@ import { clerk, clerks } from '../data/clerks';
 import { firms } from '../data/firms';
 import { serviceSchema } from '../lib/schema';
 
-const title = 'Law Firm Workflow Automation | Clerkify';
+const title = 'AI Automations for Law Firms | Clerkify';
 const description =
-  'Explore six AI clerks for law firm time capture, filing, intake, docketing, invoicing and records, with approval before each write.';
+  'Explore workflow automation for law firms across time capture, filing, intake, docketing, invoicing and records, with approval before each write.';
 
 const tabTones = ['pad', 'manila', 'blue', 'red', 'green', 'bone'] as const;
 const index = clerks.map((c, i) => ({ label: c.name.replace(/ Clerk$/, ''), index: c.index, href: `#${c.anchor}`, tone: tabTones[i]! }));
@@ -41,12 +41,12 @@ const index = clerks.map((c, i) => ({ label: c.name.replace(/ Clerk$/, ''), inde
 <Base
   title={title}
   description={description}
-  jsonLd={[serviceSchema({ name: 'AI clerks for law firm administration', description, path: routes.whatWeAutomate })]}
+  jsonLd={[serviceSchema({ name: 'AI automations for law firms', description, path: routes.whatWeAutomate })]}
 >
   <!-- Hero (paper), with the clerk index -->
   <PageHero
     eyebrow="What we automate"
-    lead="Each clerk is built into the systems your firm already runs and does one job a person at your firm does by hand today. Most firms start with one."
+    lead="Each AI clerk automates one job in the systems your firm already uses. Most firms start with one workflow."
     class="wwa-hero"
   >
     <Fragment slot="title">Six jobs your firm does by hand. <Highlight draw nowrap>One clerk for each.</Highlight></Fragment>

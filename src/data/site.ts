@@ -9,9 +9,9 @@ import { SITE_ORIGIN } from '../lib/seo-policy.mjs';
 export const site = {
   name: 'Clerkify',
   url: SITE_ORIGIN,
-  tagline: 'AI clerks for law firms',
+  tagline: 'AI agents for law firms',
   description:
-    'Clerkify builds AI clerks into Smokeball, Clio and Outlook. Billable work that never reached a timesheet gets found, written up and posted, with attorney approval on every entry.',
+    'Clerkify builds custom AI agents for law firms. They work in tools like Smokeball, Clio and Outlook to find missed billable work and prepare time entries for attorney approval.',
   /** The line we draw, repeated in the footer of every page. */
   statement:
     'We build AI for the business of a law practice. We do not build AI for the legal work.',

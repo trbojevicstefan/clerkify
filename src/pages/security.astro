@@ -32,9 +32,9 @@ import { faqs } from '../data/faq';
 import { withObjections } from '../components/scenes/objections';
 import { serviceSchema } from '../lib/schema';
 
-const title = 'AI Clerk Security and Attorney Approval | Clerkify';
+const title = 'AI Infrastructure for Law Firms | Clerkify';
 const description =
-  'See how Clerkify keeps law firm data on firm-controlled infrastructure and uses approval gates, least access and audit trails.';
+  'See how Clerkify runs AI agents on firm-controlled infrastructure with scoped access, attorney approval before writes and traceable audit logs.';
 
 const calbarGuidance = 'https://www.calbar.ca.gov/Portals/0/documents/ethics/Generative-AI-Practical-Guidance.pdf';
 
@@ -79,13 +79,13 @@ const questions = [
 <Base
   title={title}
   description={description}
-  jsonLd={[serviceSchema({ name: 'Approval-first AI clerks for law firms', description, path: routes.security })]}
+  jsonLd={[serviceSchema({ name: 'Firm-controlled AI infrastructure and attorney approval', description, path: routes.security })]}
 >
   <!-- Hero (paper), with the approval gate as its figure -->
   <PageHero
     class="sec-hero"
     eyebrow="Security and approval"
-    lead="Nothing reaches a matter, a client or an invoice until a person at your firm approves it. The clerk runs on infrastructure your firm controls, sees only what you allow and logs everything it does."
+    lead="Nothing reaches a matter, a client or an invoice until a person at your firm approves it. Your AI agent runs on infrastructure your firm controls, sees only what you allow and logs everything it does."
   >
     <Fragment slot="title">The clerk drafts. <Highlight draw>The attorney decides.</Highlight></Fragment>
     <Button book size="lg" />

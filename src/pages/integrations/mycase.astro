@@ -11,9 +11,9 @@ import VignetteTime from '../../components/scenes/vignettes/VignetteTime.astro';
 import { routes } from '../../data/site';
 import { serviceSchema } from '../../lib/schema';
 
-const title = 'MyCase Workflow Automation for Law Firms | Clerkify';
+const title = 'AI Agent for MyCase Time Entries | Clerkify';
 const description =
-  'Custom MyCase workflows for law firms. See how an Outlook email can become a proposed time entry for attorney review, with API access confirmed first.';
+  'See a fictional AI agent demo that turns sent Outlook email into a proposed MyCase time entry for attorney review. API access is confirmed before any build.';
 const apiGuide = 'https://supportcenter.mycase.com/en/articles/9370198-open-api';
 const demo = {
   email: 'Reviewed the revised lease and sent the client our comments.',
@@ -26,7 +26,7 @@ const demo = {
 <Base
   title={title}
   description={description}
-  jsonLd={[serviceSchema({ name: 'Custom MyCase workflow automation', description, path: routes.mycase })]}
+  jsonLd={[serviceSchema({ name: 'Custom AI agent workflows for MyCase time entries', description, path: routes.mycase })]}
 >
   <PageHero
     breadcrumbs={[
