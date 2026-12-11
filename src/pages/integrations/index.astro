@@ -2,8 +2,8 @@
 /**
  * /integrations/ (CONTENT.md section 11; DESIGN-V2 section 8: a flow diagram
  * with real logos). The full logo wall in two honest groups, the connection
- * table (statuses only from HIGH-confidence research), links to the Smokeball
- * and Clio pages, and the independence statement.
+ * table (statuses only from HIGH-confidence research), platform detail links,
+ * and the independence statement.
  */
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -24,9 +24,9 @@ import { researchGroup, softwareGroups } from '../../data/software';
 import { connectGroups } from '../../data/integrations';
 import { faqs } from '../../data/faq';
 
-const title = 'Integrations: Smokeball, Clio and Outlook | Clerkify';
+const title = 'Legal Practice Management Integrations | Clerkify';
 const description =
-  'The clerk works inside Smokeball, Clio and Outlook. Every system we build for, and how each connects: through its API, or through the screen with approval.';
+  'Explore Clerkify workflows for Clio and Smokeball, a fictional MyCase demo, and how custom integrations connect to your firm\'s existing software.';
 
 const [production, also] = softwareGroups;
 
@@ -123,13 +123,12 @@ const questions = [
     </p>
   </Section>
 
-  <!-- The two detail pages (manila) -->
+  <!-- Practice management detail pages (manila) -->
   <Section tone="manila" id="systems" labelledby="systems-title">
     <SectionHead
       id="systems-title"
-      eyebrow="Smokeball and Clio"
-      title="Two systems in production, a page for each."
-      lead="What the clerk reads, what it writes once you approve, and the client firms where it runs."
+      title="Practice management workflows by platform."
+      lead="See live workflows in Smokeball and Clio, and an illustrative custom workflow for MyCase."
     />
     <ul class="systems mt-12">
       <li>
@@ -148,6 +147,14 @@ const questions = [
           title="For firms on Clio"
           body="Email and attachments filed to the right Clio matter, time entries posted with task and activity code, and bills built in Clio."
           firms={[firms['vanhook-law']]}
+        />
+      </li>
+      <li>
+        <SystemCard
+          slug="mycase"
+          href={routes.mycase}
+          title="For firms on MyCase"
+          body="See how a custom workflow could turn sent email into MyCase time entries for attorney review."
         />
       </li>
     </ul>
@@ -237,6 +244,11 @@ const questions = [
   @media (min-width: 48rem) {
     .systems {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 75rem) {
+    .systems {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   .faq-grid {

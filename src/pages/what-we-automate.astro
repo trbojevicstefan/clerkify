@@ -30,9 +30,9 @@ import { clerk, clerks } from '../data/clerks';
 import { firms } from '../data/firms';
 import { serviceSchema } from '../lib/schema';
 
-const title = 'What we automate: six AI clerks for law firms | Clerkify';
+const title = 'Law Firm Workflow Automation | Clerkify';
 const description =
-  'Time entries, filing, intake, dates, invoices and records work: six AI clerks built into the systems your firm runs, with a person approving every write.';
+  'Explore six AI clerks for law firm time capture, filing, intake, docketing, invoicing and records, with approval before each write.';
 
 const tabTones = ['pad', 'manila', 'blue', 'red', 'green', 'bone'] as const;
 const index = clerks.map((c, i) => ({ label: c.name.replace(/ Clerk$/, ''), index: c.index, href: `#${c.anchor}`, tone: tabTones[i]! }));

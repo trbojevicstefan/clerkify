@@ -46,6 +46,7 @@ export function GET() {
     `- [How an engagement works](${url(routes.howItWorks)}): call, blueprint, build, handover.`,
     `- [Security and approval](${url(routes.security)}): the approval gate, allow-lists, where data lives, what we do not claim.`,
     `- [Integrations](${url(routes.integrations)}): the software the clerk works in, and how each connects.`,
+    `- [MyCase workflow automation](${url(routes.mycase)}): an illustrative time-entry workflow with fictional data, and the MyCase Open API prerequisites.`,
     `- [Results](${url(routes.results)}): the four firms and the exhibits.`,
     `- [Calculator](${url(routes.calculator)}): arithmetic on your own inputs.`,
     `- [Book a 30-minute call](${url(routes.book)})`,

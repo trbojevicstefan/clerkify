@@ -4,6 +4,8 @@ description: "One sentence from the State Bar of California's practical guidance
 date: "2026-12-04"
 topic: "AI and ethics"
 minutes: 2
+seoTitle: "California Bar Guidance on Agentic AI"
+seoDescription: "See how California Bar guidance addresses human review before an AI system sends emails, filings or data outside a law firm."
 ---
 
 The State Bar of California publishes [Practical Guidance for the Use of Generative AI in the Practice of Law](https://www.calbar.ca.gov/Portals/0/documents/ethics/Generative-AI-Practical-Guidance.pdf). The 2026 revision addresses a newer kind of tool: an agentic system, meaning software that takes actions and does not only produce text for a person to read.

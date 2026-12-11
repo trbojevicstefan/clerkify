@@ -4,6 +4,8 @@ description: "Resets, continuances and e-filing notices arrive by email all day.
 date: "2026-11-14"
 topic: "Practice"
 minutes: 2
+seoTitle: "Court Date Tracking for Criminal Defense Firms"
+seoDescription: "See how a defense firm can turn emailed court notices, resets and continuances into case and calendar updates for a person to confirm."
 ---
 
 In a criminal defense practice the calendar is the practice. A missed appearance is not an inconvenience. And the dates do not arrive in an orderly way: a reset from the clerk's office, a continuance by agreed order, an e-filing notice at 4:50 pm for a setting next week.

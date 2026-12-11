@@ -4,6 +4,8 @@ description: "Time entries, filing, intake, dates, invoices and records. What ea
 date: "2026-11-25"
 topic: "Practice"
 minutes: 2
+seoTitle: "Six Law Firm Workflows You Can Automate"
+seoDescription: "Explore six administrative workflows for a law firm: time capture, filing, intake, docketing, invoices and records, with attorney approval."
 ---
 
 There is a useful way to divide the work of a small firm. On one side is the practice of law: advising the client, deciding what goes to the court and to opposing counsel, deciding what gets billed. On the other side is everything that has to happen so that work can be done and paid for.

@@ -4,6 +4,8 @@ description: "Social Security numbers, birth dates, account numbers and the name
 date: "2026-12-10"
 topic: "How it works"
 minutes: 3
+seoTitle: "Redaction Review Before Filing or Production"
+seoDescription: "See how a clerk can flag sensitive information for review before a filing or document production, with redaction decisions left to the attorney."
 ---
 
 Redaction has a clerical half and a legal half. Most of the hours go to the first one.

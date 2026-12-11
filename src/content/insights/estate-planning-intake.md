@@ -4,6 +4,8 @@ description: "Flat fee for the plan, hourly for the administration. Where names 
 date: "2026-11-16"
 topic: "Practice"
 minutes: 2
+seoTitle: "Intake Automation for Estate Planning Firms"
+seoDescription: "See how an intake questionnaire can feed a matter and firm templates, and where hourly probate administration work tends to go unrecorded."
 ---
 
 An estate plan begins with a questionnaire. The family fills it in: names, dates of birth, children, assets, who should serve and in what order. Then someone at the firm types all of it again, into the matter and into each document.

@@ -4,6 +4,8 @@ description: "The duty to supervise nonlawyer assistance reaches outside the fir
 date: "2026-11-08"
 topic: "AI and ethics"
 minutes: 2
+seoTitle: "ABA Model Rule 5.3 and AI Supervision"
+seoDescription: "See how ABA Model Rule 5.3 and Formal Opinion 512 inform the way firms supervise AI tools, with examples of review and approval in a workflow."
 ---
 
 Lawyers have always worked with help that is not a lawyer: paralegals, assistants, investigators, outside vendors. The Model Rules do not forbid it. They make the lawyer responsible for it.

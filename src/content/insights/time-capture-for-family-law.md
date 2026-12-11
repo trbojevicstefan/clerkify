@@ -4,6 +4,8 @@ description: "Family clients write at all hours and read every line of the bill.
 date: "2026-11-20"
 topic: "Practice"
 minutes: 2
+seoTitle: "Billable Time Capture for Family Law Firms"
+seoDescription: "See how after-hours client emails can become clear time entries for review and why a contemporaneous record helps explain the bill."
 ---
 
 Family clients do not keep office hours. The message comes at 9 pm, it is about their children or their house, and it gets an answer. The answer is work. It is also the entry most likely to be missing on Friday.

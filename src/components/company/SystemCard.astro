@@ -1,8 +1,7 @@
 ---
 /**
  * A linked card for one practice management system's detail page
- * (/integrations/smokeball/, /integrations/clio/): the vendor's logo as an
- * <img>, a title, what the page shows, and the client firms running it.
+ * with the vendor's logo, a title and the production firms or demo status.
  * The whole card is one link; the arrow moves 2 px on hover.
  */
 import Icon from '../Icon.astro';
@@ -11,11 +10,11 @@ import { fitLogo } from '../../data/logos';
 import type { Firm } from '../../data/firms';
 
 interface Props {
-  slug: 'smokeball' | 'clio';
+  slug: 'smokeball' | 'clio' | 'mycase';
   href: string;
   title: string;
   body: string;
-  firms: Firm[];
+  firms?: Firm[];
   level?: 2 | 3;
   class?: string;
 }
@@ -39,8 +38,8 @@ const logo = brand.logo ? { src: brand.logo.src, ...fitLogo(brand.logo, { maxWid
   <Tag class="sys-title">{title}</Tag>
   <p class="sys-body">{body}</p>
   <p class="sys-firms">
-    <span class="sys-firms-label">In production at</span>
-    <span>{firms.map((f) => f.name).join(' · ')}</span>
+    <span class="sys-firms-label">{firms ? 'In production at' : 'Illustrative demo'}</span>
+    <span>{firms ? firms.map((f) => f.name).join(' · ') : 'Fictional data'}</span>
   </p>
   <span class="sys-more">
     <span class="sys-more-label">Read the {brand.name} page</span>

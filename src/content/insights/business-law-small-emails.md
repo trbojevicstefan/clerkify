@@ -4,6 +4,8 @@ description: "Outside general counsel work is a stream of short answers. Why the
 date: "2026-11-12"
 topic: "Practice"
 minutes: 2
+seoTitle: "Capturing Billable Email in Business Law"
+seoDescription: "Learn why brief answers from outside general counsel go unbilled and how to capture time from email without interrupting client work."
 ---
 
 A business client does not send a matter. It sends a question. Can we sign this. Does the notice period apply. Is the new hire's offer letter fine. The answer goes back within the hour, in a few lines, and both sides are pleased with how quickly that went.

@@ -4,6 +4,8 @@ description: "What a clerk does for a firm on Clio Manage: attachments filed, en
 date: "2026-10-30"
 topic: "How it works"
 minutes: 2
+seoTitle: "Filing Email and Recording Time in Clio Manage"
+seoDescription: "Walk through how a clerk can match attachments to a Clio matter, propose coded time entries and prepare bills for attorney approval."
 ---
 
 A firm on Clio Manage already has a place for everything: the matter, its documents, its time, its bills. The gap is getting things into those places. That is the part a clerk does.

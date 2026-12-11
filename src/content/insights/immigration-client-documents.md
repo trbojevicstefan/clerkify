@@ -4,6 +4,8 @@ description: "Flat fees, long checklists and documents that trickle in. What a c
 date: "2026-11-15"
 topic: "Practice"
 minutes: 2
+seoTitle: "Client Document Intake for Immigration Firms"
+seoDescription: "See how a clerk can file incoming client documents, keep a case-type checklist current and flag items a person needs to review."
 ---
 
 An immigration case is a checklist. Every case type has its own, and every client completes it slowly: a passport page today, a birth certificate next week, a pay stub as a photo taken at an angle.

@@ -4,6 +4,8 @@ description: "A method you can try this week with no software at all: one day of
 date: "2026-11-26"
 topic: "Billable time"
 minutes: 2
+seoTitle: "How to Find Unbilled Time in Sent Email"
+seoDescription: "Try a manual review of one day of sent email to find billable work that never reached your timesheet, using a short checklist and no new software."
 ---
 
 You do not need a tool to find out whether your firm has an unrecorded time problem. You need one ordinary working day, your sent folder and your timesheet for that day. Here is the method. It takes about twenty minutes.

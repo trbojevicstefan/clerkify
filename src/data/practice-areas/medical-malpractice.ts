@@ -7,9 +7,9 @@ export const medicalMalpractice: PracticePage = {
   feeModel: 'hourly',
   hook: 'The firm where a two-day test found 26.5 unbilled hours.',
   meta: {
-    title: 'AI clerks for medical malpractice defense | Clerkify',
+    title: 'Time Capture for Medical Malpractice Defense | Clerkify',
     description:
-      'Two days of a malpractice defense firm’s email held 26.5 billable hours nobody had recorded. Clerkify builds that Time Clerk into Smokeball and Outlook.',
+      'See how one malpractice defense firm found 26.5 unrecorded billable hours in two days of email and how Clerkify uses Outlook and Smokeball.',
   },
   hero: {
     eyebrow: 'For medical malpractice firms',

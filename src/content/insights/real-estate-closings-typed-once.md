@@ -4,6 +4,8 @@ description: "A flat-fee closing practice has no hour to bill and every reason t
 date: "2026-11-19"
 topic: "Practice"
 minutes: 2
+seoTitle: "Workflow Automation for Residential Closings"
+seoDescription: "Identify the contract details a real estate practice enters repeatedly and see how intake can carry them into the matter, letters and calendar."
 ---
 
 A residential closing is a fixed fee and a chain of dates. Attorney review. Inspection. Financing contingency. Title. Closing. Every file has them, and every file starts the same way: a contract attached to an email from a realtor.

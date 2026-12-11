@@ -7,9 +7,9 @@ export const immigration: PracticePage = {
   feeModel: 'flat',
   hook: 'Client documents into the right case, checklist kept current.',
   meta: {
-    title: 'AI clerks for immigration practices | Clerkify',
+    title: 'Client Document Workflows for Immigration Firms | Clerkify',
     description:
-      'Clerkify files every document a client sends to the right case, keeps the checklist for each case type current and stages notice dates for you to confirm.',
+      'Organize client documents by immigration case, keep case-type checklists current and stage dates from incoming notices for confirmation.',
   },
   hero: {
     eyebrow: 'For immigration firms',

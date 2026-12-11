@@ -4,6 +4,8 @@ description: "The pre-bill is where a partner decides what the client will actua
 date: "2026-11-04"
 topic: "Billing rules"
 minutes: 2
+seoTitle: "Law Firm Pre-Bill Review Explained"
+seoDescription: "Learn what happens when a partner reviews time entries before invoicing, why some entries get cut and how a clear narrative helps."
 ---
 
 A time entry is not a charge. Between the timesheet and the invoice sits the pre-bill: a draft of the bill that the billing attorney reads before anything goes to the client.

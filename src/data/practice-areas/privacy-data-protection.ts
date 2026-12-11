@@ -7,9 +7,9 @@ export const privacyDataProtection: PracticePage = {
   feeModel: 'hourly',
   hook: 'For the firm that will read our security page before our homepage.',
   meta: {
-    title: 'AI clerks for privacy and data protection firms | Clerkify',
+    title: 'AI Workflows for Privacy Law Firms | Clerkify',
     description:
-      'How the clerk is built: your infrastructure, least access, a login per person, an audit trail, no training on client data. Then what it does for your firm.',
+      'See how Clerkify supports privacy and data protection practices with firm-controlled infrastructure, limited access and an audit trail.',
   },
   hero: {
     eyebrow: 'For privacy and data protection firms',

@@ -4,6 +4,8 @@ description: "A residential closing begins with a contract and a list of dates. 
 date: "2026-11-22"
 topic: "Practice"
 minutes: 2
+seoTitle: "Extracting Key Dates from a Real Estate Contract"
+seoDescription: "Follow the workflow from a realtor's email to a residential closing matter and a key dates letter prepared for attorney review."
 ---
 
 A residential closing starts when the contract arrives, usually as a PDF attached to an email from a realtor. Everything the file needs for the next six weeks is in that document: the parties, the property address, the agents, the other side's attorney, the acceptance date, the earnest money, the title company and the dates.

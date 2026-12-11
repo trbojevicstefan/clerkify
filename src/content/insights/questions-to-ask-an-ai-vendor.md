@@ -4,6 +4,8 @@ description: "A plain checklist for a managing partner, an office manager or the
 date: "2026-12-03"
 topic: "AI and ethics"
 minutes: 2
+seoTitle: "12 Questions Law Firms Should Ask AI Vendors"
+seoDescription: "Use this checklist to ask a legal AI vendor where client data lives, who can see it, what is logged and who retains control of the system."
 ---
 
 A law firm does not need to become an engineering shop to evaluate software that reads client email. It needs clear answers to a short list of questions, in writing. These are the ones we expect to be asked, and that we would ask in your place.

@@ -4,6 +4,8 @@ description: "What the ABA's 2024 opinion on generative AI says about fees, in o
 date: "2026-12-06"
 topic: "AI and ethics"
 minutes: 2
+seoTitle: "ABA Formal Opinion 512 on AI and Legal Billing"
+seoDescription: "See what ABA Formal Opinion 512 says about billing for actual time when lawyers use generative AI and how that distinction applies to timekeeping tools."
 ---
 
 On July 29, 2024, the American Bar Association's Standing Committee on Ethics and Professional Responsibility issued [Formal Opinion 512](https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf) on generative AI tools. It covers competence, confidentiality, communication with clients, supervision and fees.

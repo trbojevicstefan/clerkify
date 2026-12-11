@@ -4,6 +4,8 @@ description: "Why law firms bill in six-minute units, how small tasks are meant 
 date: "2026-12-09"
 topic: "Billable time"
 minutes: 3
+seoTitle: "Six-Minute Billing Increments for Lawyers"
+seoDescription: "Learn how tenths of an hour translate to six-minute billing increments and how small unrecorded tasks can add up across a workday."
 ---
 
 A tenth of an hour is six minutes. Most hourly firms record time in tenths: 0.1 for anything up to six minutes, 0.2 for up to twelve, and so on. Many client billing guidelines require it, and some go further and refuse quarter-hour increments altogether.

@@ -4,6 +4,8 @@ description: "Least access in practice: a list the firm controls, API permission
 date: "2026-12-01"
 topic: "How it works"
 minutes: 2
+seoTitle: "Mailbox Allow-Lists for Law Firm Automation"
+seoDescription: "Learn how a firm-controlled mailbox allow-list, limited API permissions and a change log limit which email an automation can read."
 ---
 
 The first question a managing partner asks about a clerk that reads email is a fair one: whose email?

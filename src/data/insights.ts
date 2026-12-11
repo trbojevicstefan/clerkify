@@ -13,6 +13,9 @@ export type Topic = 'Billable time' | 'Billing rules' | 'AI and ethics' | 'How i
 export interface InsightMeta {
   title: string;
   description: string;
+  /** Search and sharing overrides. The editorial title and lead stay separate. */
+  seoTitle?: string;
+  seoDescription?: string;
   /** ISO date, e.g. 2026-12-10 */
   date: string;
   topic: Topic;

@@ -4,6 +4,8 @@ description: "A closing practice or a plaintiff firm has no unbilled hour to rec
 date: "2026-11-27"
 topic: "Practice"
 minutes: 2
+seoTitle: "Automation for Flat-Fee and Contingency Firms"
+seoDescription: "See where flat-fee and contingency firms can recover staff capacity and why a record of work still matters when the client fee is questioned."
 ---
 
 Most writing about law firm administration assumes hourly billing. If your firm charges a flat fee per closing, or works on contingency, the arithmetic of "found time" does not apply to you. There is no hour to bill.

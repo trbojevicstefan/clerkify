@@ -4,6 +4,8 @@ description: "Why insurers and corporate clients reject entries that bundle seve
 date: "2026-12-07"
 topic: "Billing rules"
 minutes: 2
+seoTitle: "What Is Block Billing in Legal Invoices?"
+seoDescription: "Understand why insurers and corporate clients may reject grouped tasks and see what separate time entries look like under billing guidelines."
 ---
 
 Block billing is recording several tasks under one time figure. The entry reads like this:

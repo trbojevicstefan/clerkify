@@ -4,6 +4,8 @@ description: "The Texas ethics committee's 2025 opinion on generative AI and hou
 date: "2026-12-05"
 topic: "AI and ethics"
 minutes: 2
+seoTitle: "Texas Ethics Opinion 705 on AI and Hourly Fees"
+seoDescription: "See how Texas Ethics Opinion 705 distinguishes the time a lawyer actually works from time saved by generative AI when billing by the hour."
 ---
 
 In February 2025 the Professional Ethics Committee for the State Bar of Texas issued [Opinion 705](https://legalethicstexas.com/resources/opinions/opinion-705/) on the use of generative AI in the practice of law. Its answer on hourly fees is direct. A lawyer may charge for the actual time spent on a matter. The lawyer

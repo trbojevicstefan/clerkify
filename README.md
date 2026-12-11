@@ -7,6 +7,7 @@ npm ci
 npm run dev       # local dev server
 npm run build     # static build into dist/
 npm run check     # astro check (types)
+npm run check:seo # validate the static build in dist/ (run after npm run build)
 npm run shots     # build, serve dist on :4319, screenshots into .shots/ (see scripts/shots.mjs)
 npm run og        # regenerate public/og.png and the icons (see scripts/og.mjs)
 ```
