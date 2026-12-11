@@ -26,9 +26,9 @@ import { faqs } from '../data/faq';
 import { withObjections } from '../components/scenes/objections';
 import { serviceSchema } from '../lib/schema';
 
-const title = 'How a Law Firm Automation Build Works | Clerkify';
+const title = 'How We Build AI Agents for Law Firms | Clerkify';
 const description =
-  'See how a Clerkify engagement goes from a 30-minute call to a blueprint, a build on your firm\'s data and a handover, with pricing agreed by phase.';
+  'See how Clerkify builds custom AI agents for law firms, from the initial call and blueprint through implementation and handover.';
 
 const questions = [
   ...withObjections(faqs(['cost'])),
@@ -61,7 +61,7 @@ const questions = [
 <Base
   title={title}
   description={description}
-  jsonLd={[serviceSchema({ name: 'Clerk build: blueprint, build and handover', description, path: routes.howItWorks })]}
+  jsonLd={[serviceSchema({ name: 'Custom AI agent implementation for law firms', description, path: routes.howItWorks })]}
 >
   <!-- Hero (paper), with the docket as its figure -->
   <PageHero

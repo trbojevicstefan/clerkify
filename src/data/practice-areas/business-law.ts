@@ -7,7 +7,7 @@ export const businessLaw: PracticePage = {
   feeModel: 'hourly',
   hook: 'The ten small emails a day that never reach an invoice.',
   meta: {
-    title: 'Workflow Automation for Business Law Firms | Clerkify',
+    title: 'AI Agents for Business Law Firms | Clerkify',
     description:
       'See how Clerkify prepares time entries from short client emails, stages entity and annual report dates, and files contract versions for business law teams.',
   },

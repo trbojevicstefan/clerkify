@@ -41,9 +41,9 @@ import { faqs, homeFaqIds } from '../data/faq';
 import InsightCover from '../components/InsightCover.astro';
 import { insights, longDate } from '../data/insights';
 
-const title = 'Clerkify | AI Clerks for Law Firms';
+const title = 'AI Agents for Law Firms | Clerkify';
 const description =
-  'Clerkify builds AI clerks that find billable work in email, documents and calendars, then prepare time entries for approval in Smokeball or Clio.';
+  'Clerkify builds AI agents for law firms that find missed billable work and prepare time entries for attorney review in Smokeball and Clio.';
 
 const website = {
   '@context': 'https://schema.org',
@@ -73,14 +73,14 @@ const website = {
     <div class="wrap">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">AI clerks for law firms</p>
+          <p class="eyebrow">{site.tagline}</p>
           <h1 id="hero-title" class="hero-title">
             <span class="hero-line">You already did the work.</span>
             <span class="hero-line">We make sure <Highlight draw nowrap>it gets billed.</Highlight></span>
           </h1>
           <p class="hero-lead text-lead">
-            AI clerks that find the billable work in your email, documents and calendar, and prepare time entries for
-            your approval in Smokeball, Clio and Outlook.
+            Our AI agents, called clerks, find billable work in your email, documents and calendar and prepare time entries
+            for your approval in Smokeball or Clio.
           </p>
           <div class="hero-actions">
             <Button book size="lg" />
