@@ -144,22 +144,67 @@ export const routes = {
   terms: '/terms/',
 } as const;
 
-export interface NavLink {
+interface NavLink {
   label: string;
   href: string;
-  /** Opens the practice-areas panel instead of navigating (header only). */
-  panel?: boolean;
 }
 
-/** Header navigation, in order (DESIGN.md section 5). */
-export const mainNav: NavLink[] = [
-  { label: 'Billable time', href: routes.billableTime },
-  { label: 'What we automate', href: routes.whatWeAutomate },
-  { label: 'Practice areas', href: routes.practiceAreas, panel: true },
-  { label: 'Integrations', href: routes.integrations },
-  { label: 'Results', href: routes.results },
-  { label: 'Security', href: routes.security },
-  { label: 'Insights', href: routes.insights },
+interface NavGroup {
+  id: string;
+  label: string;
+  links: [NavLink, ...NavLink[]];
+}
+
+const navGroups = {
+  agents: {
+    id: 'agents',
+    label: 'AI Agents',
+    links: [
+      { label: 'All AI Automations', href: routes.whatWeAutomate },
+      { label: 'Billable Time Capture', href: routes.billableTime },
+      { label: 'How It Works', href: routes.howItWorks },
+      { label: 'Security & AI Infrastructure', href: routes.security },
+    ],
+  },
+  practiceAreas: {
+    id: 'practice-areas',
+    label: 'Practice Areas',
+    links: [
+      { label: 'All Practice Areas', href: routes.practiceAreas },
+      { label: 'Real Estate Law', href: practiceArea('real-estate-law').href },
+      { label: 'Personal Injury', href: practiceArea('personal-injury').href },
+      { label: 'Insurance Defense', href: practiceArea('insurance-defense').href },
+      { label: 'Business & Corporate Law', href: practiceArea('business-law').href },
+    ],
+  },
+  integrations: {
+    id: 'integrations',
+    label: 'Integrations',
+    links: [
+      { label: 'All Integrations', href: routes.integrations },
+      { label: 'Clio Manage', href: routes.clio },
+      { label: 'Smokeball', href: routes.smokeball },
+      { label: 'MyCase Demo', href: routes.mycase },
+    ],
+  },
+  resources: {
+    id: 'resources',
+    label: 'Resources',
+    links: [
+      { label: 'Insights', href: routes.insights },
+      { label: 'Client Results', href: routes.results },
+      { label: 'Billable Time Calculator', href: routes.calculator },
+      { label: 'See the Demo', href: routes.demo },
+    ],
+  },
+} satisfies Record<string, NavGroup>;
+
+/** The same order is used in the desktop navigation and mobile sheet. */
+export const mainNav: (NavLink | NavGroup)[] = [
+  navGroups.agents,
+  navGroups.practiceAreas,
+  navGroups.integrations,
+  navGroups.resources,
 ];
 
 export interface FooterLink {
