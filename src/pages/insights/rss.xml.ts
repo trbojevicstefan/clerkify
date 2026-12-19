@@ -11,8 +11,8 @@ export function GET() {
     .map(
       (i) => `    <item>
       <title>${esc(i.title)}</title>
-      <link>${site.url}${i.href}</link>
-      <guid isPermaLink="true">${site.url}${i.href}</guid>
+      <link>${esc(new URL(i.href, site.url).href)}</link>
+      <guid isPermaLink="true">${esc(new URL(i.href, site.url).href)}</guid>
       <pubDate>${new Date(`${i.date}T12:00:00Z`).toUTCString()}</pubDate>
       <category>${esc(i.topic)}</category>
       <description>${esc(i.description)}</description>

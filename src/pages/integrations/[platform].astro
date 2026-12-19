@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import Highlight from '../../components/Highlight.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ReadWrite from '../../components/company/ReadWrite.astro';
+import ClosingCta from '../../components/scenes/ClosingCta.astro';
+import { integrationWorkflows } from '../../data/integration-workflows';
+import { routes } from '../../data/site';
+import { serviceSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return integrationWorkflows.map((workflow) => ({ params: { platform: workflow.slug }, props: { workflow } }));
+}
+
+interface Props {
+  workflow: (typeof integrationWorkflows)[number];
+}
+
+const { workflow } = Astro.props;
+---
+
+<Base title={workflow.title} description={workflow.description} jsonLd={[serviceSchema({
+  name: `Custom ${workflow.product} workflow design`, description: workflow.description, path: workflow.path,
+})]}>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Integrations', href: routes.integrations },
+      { label: workflow.product, href: workflow.path },
+    ]}
+    eyebrow={`For firms on ${workflow.product}`}
+    lead={workflow.summary}
+  >
+    <Fragment slot="title">{workflow.job} for <Highlight draw>{workflow.product}.</Highlight></Fragment>
+    <Button book size="lg" />
+    <Button href="#workflow" variant="link">See the example workflow</Button>
+  </PageHero>
+
+  <Section tone="bone" id="workflow" labelledby="workflow-title">
+    <SectionHead id="workflow-title" eyebrow="Illustrative example · Fictional data" title="From intake to staff review." lead={workflow.scenario} />
+    <p class="mt-6">This example shows a proposed implementation. It uses fictional data and is not a live integration.</p>
+    <dl class="example mt-8">
+      <div><dt class="eyebrow">Input</dt><dd>{workflow.intake}</dd></div>
+      <div><dt class="eyebrow">Review queue</dt><dd>{workflow.proposal}</dd></div>
+    </dl>
+    <ol class="steps mt-10">
+      {workflow.steps.map(({ title, detail }) => <li><h3 class="text-h3">{title}</h3><p class="mt-3">{detail}</p></li>)}
+    </ol>
+  </Section>
+
+  <Section tone="paper" id="controls" labelledby="controls-title">
+    <SectionHead id="controls-title" title="Your firm decides what the workflow can do." lead="Staff can prepare and review proposals. A designated attorney approves any write before it reaches the platform." />
+    <ReadWrite class="mt-10" system={workflow.product} reads={workflow.reads} writes={workflow.writes} />
+    <p class="mt-8"><a href={routes.security}>Read how approvals and access work</a></p>
+    <p class="mt-3"><a href={workflow.related.href}>{workflow.related.label}</a></p>
+  </Section>
+
+  <Section tone="manila" id="access" labelledby="access-title">
+    <SectionHead id="access-title" eyebrow="Getting connected" title="Confirm access before building." lead={workflow.access} />
+    <ul class="mt-6">
+      {workflow.sources.map(({ href, label }) => <li class="mt-3"><a href={href}>{label}</a></li>)}
+    </ul>
+    <p class="mt-6">Clerkify designs workflows independently. {workflow.product} is a third-party platform.</p>
+  </Section>
+
+  <ClosingCta id="closing" />
+</Base>
+
+<style>
+  .example, .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+  }
+  .example > div {
+    padding: 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+  }
+  .example dd { margin-top: 0.5rem; }
+  .steps { list-style: decimal inside; }
+  .steps li {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule-2);
+  }
+  .steps h3 { display: inline; }
+  section a { text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

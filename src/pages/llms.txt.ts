@@ -8,8 +8,10 @@ import { site, routes, practiceAreas, standardLines } from '../data/site';
 import { clerks } from '../data/clerks';
 import { productionFirms } from '../data/firms';
 import { insights } from '../data/insights';
+import { integrationWorkflows } from '../data/integration-workflows';
 
-const url = (path: string) => `${site.url}${path}`;
+const url = (path: string) => new URL(path, site.url).href;
+const link = (label: string, path: string) => `[${label}](${url(path)})`;
 
 export function GET() {
   const lines = [
@@ -22,10 +24,10 @@ export function GET() {
     '## What Clerkify is',
     '',
     '- Clerkify builds custom AI agents, called clerks, for law firms in the United States. They support workflow automation in software a firm already uses, including Smokeball, Clio and Microsoft 365.',
-    '- Each clerk does one administrative job. A person at the firm approves every write: nothing reaches a matter, a client or an invoice until someone approves it.',
-    '- The clerk runs on infrastructure the firm controls (its own server, a VPS or its cloud tenant). Matter data is not used to train a model.',
+    `- Each clerk does one administrative job. A person at the firm approves writes. See ${link('how approval works', routes.security)}.`,
+    `- The clerk runs on infrastructure the firm controls. See ${link('the hosting and model data policy', routes.security)}.`,
     '- Clerkify does not give legal advice, draft briefs, predict outcomes or send anything to a client or a court on its own.',
-    '- Commercial model: a fixed price per phase, agreed before the build starts. No per-seat license and no monthly retainer. Prices are given on a call, not published.',
+    `- Commercial model: a fixed price per phase, agreed before the build starts. See ${link('how an engagement works', routes.howItWorks)}.`,
     '',
     '## The six clerks',
     '',
@@ -33,10 +35,10 @@ export function GET() {
     '',
     '## Results that may be quoted (the firms’ own numbers)',
     '',
-    '- Campbell Huber, PLLC (malpractice defense litigation, Texas): a two-day dry run on real sent email read 329 messages, found 135 that were billable work, proposed 94 time entries, flagged 29 for an attorney, and surfaced 26.5 hours of billable time nobody had recorded.',
-    '- Campbell Huber, PLLC: more than 2,000 entries put into Smokeball by the clerk that nobody typed. Typed by hand, that is 20 to 30 hours a month.',
-    '- VanHook Law Office: $2,500 of time already earned and never billed, found in discovery before anything was built.',
-    `- Four law firms run Clerkify builds in production: ${productionFirms.map((f) => f.name).join(', ')}.`,
+    `- Campbell Huber, PLLC, Texas: a two-day sent-email dry run surfaced 26.5 hours of previously unrecorded billable time. See ${link('the dry-run exhibit', routes.caseCampbellHuber)}.`,
+    `- Campbell Huber later reported more than 2,000 entries recorded in Smokeball in production, separately from the dry run. See ${link('the production exhibit', routes.caseCampbellHuber)}.`,
+    `- At VanHook Law Office, discovery identified $2,500 of earned, unbilled time before the build. See ${link('the VanHook discovery exhibit', routes.caseVanHookLaw)}.`,
+    `- Published production case studies: ${link('see the client results', routes.results)} (${productionFirms.map((f) => f.name).join(', ')}).`,
     '',
     '## Pages',
     '',
@@ -46,7 +48,11 @@ export function GET() {
     `- [How an engagement works](${url(routes.howItWorks)}): call, blueprint, build, handover.`,
     `- [AI infrastructure and attorney approval](${url(routes.security)}): the approval gate, allow-lists, where data lives, what we do not claim.`,
     `- [Integrations](${url(routes.integrations)}): the software the clerk works in, and how each connects.`,
+    `- ${link('Smokeball', routes.smokeball)}: time capture, intake and approved writes in documented client workflows.`,
+    `- ${link('Clio Manage', routes.clio)}: approved document filing and time entry in a documented client workflow.`,
     `- [MyCase AI agent demo](${url(routes.mycase)}): an illustrative time-entry workflow with fictional data, and the MyCase Open API prerequisites.`,
+    ...integrationWorkflows.map(({ product, path, job }) =>
+      `- ${link(product, path)}: illustrative ${job.toLowerCase()} example using fictional data. Vendor access and firm permissions require confirmation.`),
     `- [Results](${url(routes.results)}): the four firms and the exhibits.`,
     `- [Calculator](${url(routes.calculator)}): arithmetic on your own inputs.`,
     `- [Book a 30-minute call](${url(routes.book)})`,
@@ -57,6 +63,7 @@ export function GET() {
     '',
     '## Insights (articles)',
     '',
+    `- ${link('Insights RSS feed', '/insights/rss.xml')}: publication feed with canonical article permalinks.`,
     ...insights.map((i) => `- [${i.title}](${url(i.href)}): ${i.description}`),
     '',
     '## Notes for anyone quoting this site',
