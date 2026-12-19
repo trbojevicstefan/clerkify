@@ -1,11 +1,17 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 import sax from 'sax';
 import { canonicalPageUrl, isNoindexPage, isSitemapPage, SITE_ORIGIN } from '../src/lib/seo-policy.mjs';
 
-const dist = resolve(process.argv[2] ?? fileURLToPath(new URL('../dist', import.meta.url)));
+import { isEditorialDate } from '../src/lib/editorial-date.mjs';
+
+const args = process.argv.slice(2);
+const inventoryFlag = args.indexOf('--inventory');
+const inventoryOutput = inventoryFlag === -1 ? undefined : args.splice(inventoryFlag, 2)[1];
+if (inventoryFlag !== -1 && !inventoryOutput) throw new Error('--inventory requires an output filename');
+const dist = resolve(args[0] ?? fileURLToPath(new URL('../dist', import.meta.url)));
 const sitemapIndex = `${SITE_ORIGIN}/sitemap-index.xml`;
 const sitemapNamespace = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 const failures = new Set();
@@ -52,36 +58,36 @@ function expectValue(values, expected, location, field) {
   }
 }
 
-function readSitemapLocs(xml, location, rootName, entryName) {
+function readXmlFields(xml, location, rootName, namespace, entryPath, fieldNames) {
   const parser = sax.parser(true, { xmlns: true });
   const stack = [];
-  const locs = [];
-  let entryLocs;
-  let text;
+  const entries = [];
+  let entry;
+  let field;
   parser.onopentag = (tag) => {
-    if (stack.length === 0 && (tag.local !== rootName || tag.uri !== sitemapNamespace)) {
-      fail(location, `expected an XML <${rootName}> in the sitemap namespace`);
+    if (stack.length === 0 && (tag.local !== rootName || tag.uri !== namespace)) {
+      fail(location, `expected XML root <${rootName}>`);
     }
     stack.push(tag);
-    if (stack.length === 2 && tag.local === entryName && tag.uri === sitemapNamespace) {
-      entryLocs = [];
+    if (stack.length === entryPath.length && stack.every((item, i) =>
+      item.local === entryPath[i] && item.uri === namespace)) {
+      entry = {};
     }
-    if (stack.length === 3 && entryLocs && tag.local === 'loc' && tag.uri === sitemapNamespace) {
-      text = '';
+    if (entry && stack.length === entryPath.length + 1 && tag.uri === namespace && fieldNames.includes(tag.local)) {
+      field = { key: tag.local, value: '', attributes: tag.attributes };
     }
   };
   parser.ontext = parser.oncdata = (value) => {
-    if (text !== undefined) text += value;
+    if (field) field.value += value;
   };
   parser.onclosetag = () => {
-    if (stack.length === 3 && text !== undefined) {
-      entryLocs.push(text.trim());
-      text = undefined;
+    if (stack.length === entryPath.length + 1 && field) {
+      (entry[field.key] ??= []).push(field);
+      field = undefined;
     }
-    if (stack.length === 2 && entryLocs) {
-      const loc = exactlyOne(entryLocs, location, `<loc> inside <${entryName}>`);
-      if (loc) locs.push(loc);
-      entryLocs = undefined;
+    if (stack.length === entryPath.length && entry) {
+      entries.push(entry);
+      entry = undefined;
     }
     stack.pop();
   };
@@ -90,8 +96,56 @@ function readSitemapLocs(xml, location, rootName, entryName) {
   } catch (error) {
     fail(location, `invalid XML: ${error.message}`);
   }
-  if (!locs.length) fail(location, 'no sitemap entries');
-  return locs;
+  if (!entries.length) fail(location, 'no XML entries');
+  return entries;
+}
+
+function fieldValues(entry, key) {
+  return (entry[key] ?? []).map((field) => field.value.trim());
+}
+
+function sitemapEntries(xml, location, root, entry) {
+  return readXmlFields(xml, location, root, sitemapNamespace, [root, entry], ['loc', 'lastmod']);
+}
+
+function checkRss(xml, articles) {
+  const path = 'insights/rss.xml';
+  const channels = readXmlFields(xml, path, 'rss', '', ['rss', 'channel'], ['title', 'link', 'description']);
+  if (channels.length !== 1) fail(path, 'expected exactly one RSS channel');
+  if (channels[0]) {
+    expectValue(fieldValues(channels[0], 'link'), `${SITE_ORIGIN}/insights/`, path, 'RSS channel link');
+    for (const field of ['title', 'description']) exactlyOne(fieldValues(channels[0], field), path, `RSS channel ${field}`);
+  }
+  const items = readXmlFields(xml, path, 'rss', '', ['rss', 'channel', 'item'],
+    ['title', 'link', 'guid', 'pubDate', 'description']);
+  const links = new Set();
+  const guids = new Set();
+  for (const item of items) {
+    const link = exactlyOne(fieldValues(item, 'link'), path, 'RSS item link');
+    const guid = exactlyOne(fieldValues(item, 'guid'), path, 'RSS item GUID');
+    const date = exactlyOne(fieldValues(item, 'pubDate'), path, 'RSS item pubDate');
+    for (const field of ['title', 'description']) exactlyOne(fieldValues(item, field), path, `RSS item ${field}`);
+    if (!link || !guid || !date) continue;
+    if (links.has(link)) fail(path, `duplicate RSS link: ${link}`);
+    if (guids.has(guid)) fail(path, `duplicate RSS GUID: ${guid}`);
+    links.add(link);
+    guids.add(guid);
+    if (guid !== link || item.guid[0].attributes.isPermaLink?.value !== 'true') {
+      fail(path, `RSS GUID must be the item permalink: ${link}`);
+    }
+    const published = articles.get(link);
+    if (!published) fail(path, `RSS link is not a canonical Insight: ${link}`);
+    else {
+      const parsed = new Date(date);
+      if (Number.isNaN(parsed.getTime()) || parsed.toUTCString() !== date || parsed.toISOString().slice(0, 10) !== published) {
+        fail(path, `RSS pubDate does not match publication date: ${link}`);
+      }
+    }
+  }
+  for (const url of articles.keys()) {
+    if (!links.has(url)) fail(path, `missing RSS item: ${url}`);
+  }
+  return items.length;
 }
 
 function uniqueValue(seen, value, location, field) {
@@ -143,15 +197,17 @@ async function main() {
     if (pages.has(url)) fail(path, `duplicate generated page for ${url}`);
     const nodes = [...elements(parse(await read(path)))];
     const head = [...elements(nodes.find((node) => node.tagName === 'head'))];
-    pages.set(url, { path, nodes, head, links: new Set() });
+    const main = nodes.find((node) => node.tagName === 'main');
+    pages.set(url, { path, nodes, head, mainNodes: new Set(main ? elements(main) : []), links: new Set(), contextualLinks: new Set() });
   }
 
   const robots = await read('robots.txt');
   const sitemapDirectives = [...robots.matchAll(/^\s*Sitemap:\s*(\S+)/gim)].map((match) => match[1]);
   if (!sitemapDirectives.includes(sitemapIndex)) fail('robots.txt', `missing Sitemap: ${sitemapIndex}`);
 
-  const listed = new Set();
-  const indexEntries = readSitemapLocs(await read('sitemap-index.xml'), 'sitemap-index.xml', 'sitemapindex', 'sitemap');
+  const listed = new Map();
+  const indexEntries = sitemapEntries(await read('sitemap-index.xml'), 'sitemap-index.xml', 'sitemapindex', 'sitemap')
+    .map((entry) => exactlyOne(fieldValues(entry, 'loc'), sitemapIndex, 'child sitemap location')).filter(Boolean);
   for (const entry of new Set(indexEntries)) {
     const url = parseUrl(entry, undefined, sitemapIndex);
     if (!url || url.origin !== SITE_ORIGIN || !url.pathname.endsWith('.xml') || url.search || url.hash) {
@@ -159,9 +215,15 @@ async function main() {
       continue;
     }
     const xml = await read(filePath(url));
-    for (const loc of readSitemapLocs(xml, entry, 'urlset', 'url')) {
+    for (const item of sitemapEntries(xml, entry, 'urlset', 'url')) {
+      const loc = exactlyOne(fieldValues(item, 'loc'), entry, 'page location');
+      if (!loc) continue;
       if (listed.has(loc)) fail(entry, `duplicate sitemap URL: ${loc}`);
-      listed.add(loc);
+      const dates = fieldValues(item, 'lastmod');
+      // The sitemap serializer may emit the verified date as UTC midnight.
+      const lastmod = dates[0]?.replace(/T00:00:00(?:\.000)?Z$/, '');
+      if (dates.length > 1 || (dates.length && !isEditorialDate(lastmod))) fail(loc, 'invalid sitemap lastmod');
+      listed.set(loc, lastmod);
       if (!parseUrl(loc, undefined, entry) || !isSitemapPage(loc) || !pages.has(loc)) {
         fail(entry, `not a generated indexable canonical: ${loc}`);
       }
@@ -175,6 +237,7 @@ async function main() {
 
   const titles = new Map();
   const descriptions = new Map();
+  const articles = new Map();
   let indexable = 0;
   let breadcrumbs = 0;
   for (const [url, page] of pages) {
@@ -222,6 +285,49 @@ async function main() {
     if (title?.length > 65) warnings.add(`${path}: title exceeds 65 characters`);
     if (description?.length > 165) warnings.add(`${path}: description exceeds 165 characters`);
     expectValue(metadata('og:url'), url, path, 'og:url');
+    const pathname = new URL(url).pathname;
+    const isArticle = /^\/insights\/[^/]+\/$/.test(pathname);
+    expectValue(metadata('og:type'), isArticle ? 'article' : 'website', path, 'og:type');
+    if (pathname === '/insights/') {
+      const feeds = head.filter((node) => node.tagName === 'link' && attribute(node, 'rel') === 'alternate'
+        && attribute(node, 'type') === 'application/rss+xml').map((node) => attribute(node, 'href'));
+      expectValue(feeds, `${SITE_ORIGIN}/insights/rss.xml`, path, 'RSS autodiscovery URL');
+    }
+    const article = schemas.find((schema) => schema['@type'] === 'Article');
+    if (isArticle) {
+      if (!article || !isEditorialDate(article.datePublished)) fail(path, 'missing valid Article datePublished');
+      else {
+        articles.set(url, article.datePublished);
+        expectValue(metadata('article:published_time'), article.datePublished, path, 'article:published_time');
+        expectValue(metadata('article:section'), article.articleSection, path, 'article:section');
+        if (article.dateModified !== undefined) {
+          if (!isEditorialDate(article.dateModified) || article.dateModified <= article.datePublished) {
+            fail(path, 'dateModified must be later than datePublished');
+          }
+          expectValue(metadata('article:modified_time'), article.dateModified, path, 'article:modified_time');
+        } else if (metadata('article:modified_time').length) {
+          fail(path, 'article:modified_time without a verified revision');
+        }
+      }
+      if (trails.length !== 1) fail(path, 'expected one Insight BreadcrumbList');
+      const coverPath = `images/insights/${pathname.split('/')[2]}.webp`;
+      if (files.has(coverPath)) {
+        expectValue(metadata('og:image'), `${SITE_ORIGIN}/${coverPath}`, path, 'Insight cover');
+        expectValue(metadata('og:image:width'), '1600', path, 'Insight cover width');
+        expectValue(metadata('og:image:height'), '900', path, 'Insight cover height');
+      }
+      if (article) {
+        expectValue(metadata('og:image'), article.image, path, 'Article sharing image');
+        expectValue(metadata('twitter:image'), article.image, path, 'X sharing image');
+        exactlyOne(metadata('og:image:alt'), path, 'og:image:alt');
+      }
+    }
+    if (listed.get(url) !== article?.dateModified) fail(path, 'sitemap lastmod differs from verified Article dateModified');
+
+    page.metadata = {
+      canonical: tagLinks('canonical')[0], title, description, ogUrl: metadata('og:url')[0],
+      robots: metadata('robots')[0] ?? 'index, follow', schema: schemas.map((item) => item['@type']).filter(Boolean),
+    };
 
     const socialImage = exactlyOne(metadata('og:image'), path, 'og:image');
     if (socialImage) {
@@ -244,6 +350,7 @@ async function main() {
         const canonical = canonicalPageUrl(target.pathname);
         if (href === value && pages.has(canonical)) {
           links.add(canonical);
+          if (page.mainNodes.has(node)) page.contextualLinks.add(canonical);
           if (target.hash && !pages.get(canonical).nodes.some((item) =>
             attribute(item, 'id') === decodeURIComponent(target.hash.slice(1)))) {
             fail(path, `broken internal anchor: ${value}`);
@@ -256,17 +363,46 @@ async function main() {
   }
 
   const home = `${SITE_ORIGIN}/`;
-  const reachable = new Set([home]);
+  const depth = new Map([[home, 0]]);
+  const incoming = new Map([...listed.keys()].map((url) => [url, new Set()]));
+  const contextualIncoming = new Map([...listed.keys()].map((url) => [url, new Set()]));
+  for (const [from, page] of pages) {
+    if (!listed.has(from)) continue;
+    for (const to of page.links) if (to !== from) incoming.get(to)?.add(from);
+    for (const to of page.contextualLinks) if (to !== from) contextualIncoming.get(to)?.add(from);
+  }
   const queue = [home];
   for (const page of queue) {
     for (const target of pages.get(page)?.links ?? []) {
-      if (reachable.has(target)) continue;
-      reachable.add(target);
+      if (!listed.has(target) || depth.has(target)) continue;
+      depth.set(target, depth.get(page) + 1);
       queue.push(target);
     }
   }
-  for (const url of listed) {
-    if (!reachable.has(url)) fail(url, 'no internal link path from the homepage');
+  for (const url of listed.keys()) {
+    if (!depth.has(url)) fail(url, 'no internal link path from the homepage');
+  }
+
+  const rssCount = checkRss(await read('insights/rss.xml'), articles);
+  const llms = await read('llms.txt');
+  for (const [, value] of llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
+    const url = parseUrl(value, undefined, 'llms.txt');
+    if (url?.origin === SITE_ORIGIN && !listed.has(url.href) && !files.has(filePath(url))) {
+      fail('llms.txt', `missing canonical page or asset: ${value}`);
+    }
+  }
+  if (!failures.size && inventoryOutput) {
+    const inventory = [...listed.keys()].sort().map((url) => {
+      const page = pages.get(url);
+      const pathname = new URL(url).pathname;
+      return {
+        url, family: pathname.split('/')[1] || 'home', path: page.path, ...page.metadata,
+        lastmod: listed.get(url) ?? null, depthFromHome: depth.get(url),
+        inboundCount: incoming.get(url).size, inboundFrom: [...incoming.get(url)].sort(),
+        contextualInboundCount: contextualIncoming.get(url).size, contextualInboundFrom: [...contextualIncoming.get(url)].sort(),
+      };
+    });
+    await writeFile(inventoryOutput, `${JSON.stringify(inventory, null, 2)}\n`);
   }
 
   for (const warning of warnings) console.warn(`Warning: ${warning}`);
@@ -275,7 +411,7 @@ async function main() {
     console.error(`SEO checks failed with ${failures.size} error(s).`);
     process.exitCode = 1;
   } else {
-    console.log(`SEO checks passed: ${indexable} indexable URLs, ${listed.size} sitemap entries, ${breadcrumbs} breadcrumb trails.`);
+    console.log(`SEO checks passed: ${indexable} indexable URLs, ${listed.size} sitemap entries, ${breadcrumbs} breadcrumb trails, ${rssCount} RSS items.`);
   }
 }
 

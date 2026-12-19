@@ -131,6 +131,9 @@ export const routes = {
   smokeball: '/integrations/smokeball/',
   clio: '/integrations/clio/',
   mycase: '/integrations/mycase/',
+  practicepanther: '/integrations/practicepanther/',
+  filevine: '/integrations/filevine/',
+  actionstep: '/integrations/actionstep/',
   results: '/results/',
   caseCampbellHuber: '/results/campbell-huber/',
   caseSpencerLaw: '/results/spencer-law/',
@@ -294,6 +297,9 @@ export const sitemapOrder: string[] = [
   routes.demo,
   routes.insights,
   routes.mycase,
+  routes.practicepanther,
+  routes.filevine,
+  routes.actionstep,
 ];
 
 export function batesFor(pathname: string): number | undefined {

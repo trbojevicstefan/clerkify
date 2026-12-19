@@ -9,7 +9,7 @@ import Section from '../../components/Section.astro';
 import Highlight from '../../components/Highlight.astro';
 import ClosingCta from '../../components/scenes/ClosingCta.astro';
 import InsightCover from '../../components/InsightCover.astro';
-import { insights, longDate, topics } from '../../data/insights';
+import { insights, insightsRssPath, longDate, topics } from '../../data/insights';
 import { site } from '../../data/site';
 
 const title = 'Law Firm Billing and AI Insights | Clerkify';
@@ -29,6 +29,7 @@ const blog = {
 ---
 
 <Base title={title} description={description} jsonLd={[blog]}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="Clerkify Insights" href={new URL(insightsRssPath, site.url).href} />
   <PageHero
     eyebrow="Insights"
     lead="Short, practical notes on the business side of a law practice: where billable time goes, what billing guidelines ask for, what the ethics opinions say about AI, and how an approval-first clerk works."

@@ -74,7 +74,7 @@ export const connectRows: ConnectRow[] = [
     product: name('actionstep'),
     forWhom: 'Mid-size firms',
     status: 'api',
-    access: 'Production access after Actionstep’s API review; not on Actionstep Express.',
+    access: 'Access subject to Actionstep’s eligibility review. New commercial integration applications are currently paused.',
   },
   {
     slug: 'lawmatics',
@@ -104,7 +104,7 @@ export const connectRows: ConnectRow[] = [
     status: 'api',
     access: 'Developer account from TimeSolv.',
   },
-  { slug: 'filevine', product: name('filevine'), forWhom: 'Solo to large firms, many practice areas', status: 'ask' },
+  { slug: 'filevine', product: name('filevine'), forWhom: 'Solo to large firms, many practice areas', status: 'api', access: 'API Gateway access and service account permissions must be confirmed.' },
   { slug: 'leap', product: name('leap'), forWhom: 'Small firms', status: 'ask' },
   { slug: 'cosmolex', product: name('cosmolex'), forWhom: 'Solo to mid-size firms, with trust and business accounting', status: 'ask' },
   { slug: 'rocket-matter', product: name('rocket-matter'), forWhom: 'Firms of all sizes', status: 'ask' },

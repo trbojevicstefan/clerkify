@@ -21,12 +21,13 @@ import SystemCard from '../../components/company/SystemCard.astro';
 import { routes, standardLines } from '../../data/site';
 import { firms } from '../../data/firms';
 import { researchGroup, softwareGroups } from '../../data/software';
+import { integrationWorkflows } from '../../data/integration-workflows';
 import { connectGroups } from '../../data/integrations';
 import { faqs } from '../../data/faq';
 
 const title = 'AI Agent Integrations for Law Firms | Clerkify';
 const description =
-  'See how Clerkify AI agents work with Clio and Smokeball, plus a fictional MyCase demo for attorney-reviewed time entries.';
+  'Explore AI agent workflows for Clio and Smokeball and illustrative examples for MyCase, PracticePanther, Filevine and Actionstep.';
 
 const [production, also] = softwareGroups;
 
@@ -128,7 +129,7 @@ const questions = [
     <SectionHead
       id="systems-title"
       title="Practice management workflows by platform."
-      lead="See live workflows in Smokeball and Clio, and an illustrative custom workflow for MyCase."
+      lead="See live workflows in Smokeball and Clio, plus illustrative examples for MyCase, PracticePanther, Filevine and Actionstep."
     />
     <ul class="systems mt-12">
       <li>
@@ -157,6 +158,9 @@ const questions = [
           body="See how a custom workflow could turn sent email into MyCase time entries for attorney review."
         />
       </li>
+      {integrationWorkflows.map(({ slug, path, job, product, description: summary }) => (
+        <li><SystemCard slug={slug} href={path} title={`${product}: ${job}`} body={summary} /></li>
+      ))}
     </ul>
   </Section>
 
