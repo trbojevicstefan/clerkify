@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Family law billing: the client email at 9 pm that never reaches the invoice"
 description: "Family clients write at all hours and read every line of the bill. Where time goes missing in a family practice, and how to record it so you can explain it later."
 date: "2026-11-20"

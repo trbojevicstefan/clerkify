@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "What a two-day dry run on your own mailbox shows"
 description: "Before a firm builds anything, it can measure. How a dry run works, what the numbers from one firm were, and what they do and do not prove."
 date: "2026-11-29"

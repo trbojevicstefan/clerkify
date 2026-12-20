@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Civil litigation: sent mail turned into time entries, matter by matter"
 description: "Many matters, a full inbox and a week rebuilt on Friday. How a litigation firm can record time from the trail its work already leaves."
 date: "2026-11-10"

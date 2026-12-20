@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "What approval-first means when a clerk works in your files"
 description: "The difference between software that acts and software that proposes: where a draft waits, who releases it, and what the record shows afterwards."
 date: "2026-12-02"

@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Pre-bill review: what happens to an entry between the timesheet and the invoice"
 description: "The pre-bill is where a partner decides what the client will actually be charged. Why some entries are cut there, and how to write ones that are not."
 date: "2026-11-04"

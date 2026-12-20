@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Seven things an AI clerk in a law firm should never do"
 description: "The limits matter more than the features. A short list of what stays with a lawyer, and what no tool should do on its own decision."
 date: "2026-10-29"

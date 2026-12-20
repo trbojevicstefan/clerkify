@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "API or screen: the two ways a clerk connects to your software"
 description: "Some systems offer a proper connection and some do not. What each route means, what the vendor has to approve, and why the approval gate is the same either way."
 date: "2026-11-30"

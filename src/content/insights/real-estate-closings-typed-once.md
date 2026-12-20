@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Residential closings: the contract data nobody should type three times"
 description: "A flat-fee closing practice has no hour to bill and every reason to stop retyping. Where the hours go in a closing file and what can be handed over."
 date: "2026-11-19"

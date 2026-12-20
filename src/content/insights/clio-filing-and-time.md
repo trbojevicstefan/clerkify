@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Clio: email filed to the right matter, and the day's work as time entries"
 description: "What a clerk does for a firm on Clio Manage: attachments filed, entries proposed with task and activity code, bills built in Clio, all after approval."
 date: "2026-10-30"

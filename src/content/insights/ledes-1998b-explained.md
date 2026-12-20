@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "LEDES 1998B: the invoice file your client's e-billing system wants"
 description: "What a LEDES file is, why insurers and corporate legal departments ask for it, and how clean time entries make it uneventful."
 date: "2026-11-05"

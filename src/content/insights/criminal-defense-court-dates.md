@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Criminal defense: every court date on the calendar the day the notice arrives"
 description: "Resets, continuances and e-filing notices arrive by email all day. How a flat-fee defense practice keeps dates from living only in an inbox."
 date: "2026-11-14"

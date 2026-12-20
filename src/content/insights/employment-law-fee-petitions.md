@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Employment law: time records a fee petition can stand on"
 description: "Fee-shifting cases are won twice: on the merits and on the hours. What courts expect of time records, and how to have them without rebuilding them."
 date: "2026-11-13"

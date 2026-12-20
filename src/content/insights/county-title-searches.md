@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "County title searches on portals with no API"
 description: "Many county land record sites connect to nothing. How a clerk can still run the search the way your office runs it, and what lands in the matter."
 date: "2026-11-24"

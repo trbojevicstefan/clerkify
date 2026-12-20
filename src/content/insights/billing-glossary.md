@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "A plain glossary of law firm billing terms"
 description: "Thirty terms a new office manager, a new associate or a software vendor should know before talking about time and billing in a law firm."
 date: "2026-11-03"

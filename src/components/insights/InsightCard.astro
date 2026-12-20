@@ -1,0 +1,42 @@
+---
+import InsightCover from '../InsightCover.astro';
+import { insightAuthors, insightAuthorPath } from '../../data/insight-authors';
+import { longDate, type Insight } from '../../data/insights';
+
+interface Props {
+  post: Insight;
+  featured?: boolean;
+  headingLevel?: 3 | 4;
+}
+
+const { post, featured = false, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 4 ? 'h4' : 'h3';
+---
+
+<article class:list={['insight-card', { featured }]}>
+  <a class="insight-link" href={post.href}>
+    <span class="insight-image"><InsightCover cover={post.cover} sizes={featured ? '(min-width: 62rem) 48rem, 100vw' : '(min-width: 62rem) 23rem, (min-width: 40rem) 46vw, 100vw'} eager={featured} /></span>
+    <div class="insight-copy">
+      <span class="eyebrow">{post.topic}</span>
+      <Heading class="insight-title">{post.title}</Heading>
+      <span class="insight-description">{post.description}</span>
+      <span class="insight-meta"><time datetime={post.date}>{longDate(post.date)}</time> · {post.minutes} min read</span>
+    </div>
+  </a>
+  {post.author && <p class="insight-byline">By <a href={insightAuthorPath(post.author)}>{insightAuthors[post.author].name}</a></p>}
+</article>
+
+<style>
+  .insight-card { overflow: hidden; height: 100%; background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-lg); }
+  .insight-link { display: block; color: inherit; text-decoration: none; }
+  .insight-link:focus-visible { outline-offset: -4px; }
+  .insight-image { display: block; overflow: hidden; background: var(--color-bone); aspect-ratio: 16/9; border-bottom: 1px solid var(--color-rule); }
+  .insight-image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .insight-copy { display: grid; align-content: start; gap: .7rem; padding: clamp(1rem, 3vw, 1.6rem); }
+  .insight-title { color: var(--color-ink); font-size: var(--text-h3); line-height: 1.2; }
+  .insight-link:hover .insight-title { text-decoration: underline; text-decoration-color: var(--color-gold-500); text-underline-offset: .18em; }
+  .insight-description { color: var(--color-ink-2); font-size: var(--text-small); line-height: 1.5; }
+  .insight-meta, .insight-byline { font-size: .8rem; color: var(--color-ink-3); }
+  .insight-byline { padding: 0 1.5rem 1rem; }
+  .featured .insight-title { font-size: var(--text-h2); }
+</style>

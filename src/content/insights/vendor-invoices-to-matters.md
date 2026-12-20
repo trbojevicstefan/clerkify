@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Matching vendor invoices to matters without retyping the cause number"
 description: "Court reporters, experts and records services all send invoices to one mailbox. How a clerk reads, matches, stamps and files them, and what it does with the ones it cannot match."
 date: "2026-11-23"

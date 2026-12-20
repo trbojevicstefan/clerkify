@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Filing email to matters: the naming habit that makes documents findable"
 description: "An attachment saved as scan0012.pdf is lost. What a consistent filing convention looks like, and how a clerk applies yours to every document."
 date: "2026-10-26"

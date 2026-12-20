@@ -1,218 +1,132 @@
 ---
-/**
- * /insights/: the index of articles, newest first, with a filter by topic
- * (plain links to anchors: every topic is a section, so it works without JavaScript).
- */
 import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import Section from '../../components/Section.astro';
 import Highlight from '../../components/Highlight.astro';
 import ClosingCta from '../../components/scenes/ClosingCta.astro';
-import InsightCover from '../../components/InsightCover.astro';
+import InsightCard from '../../components/insights/InsightCard.astro';
+import { insightAuthors, insightAuthorPath, type InsightAuthorId } from '../../data/insight-authors';
 import { insights, insightsRssPath, longDate, topics } from '../../data/insights';
 import { site } from '../../data/site';
 
-const title = 'Law Firm Billing and AI Insights | Clerkify';
-const description =
-  'Read guides on billable time, legal billing rules, UTBMS and LEDES, AI ethics, and how approval-first workflows fit into a law firm\'s daily work.';
-
-const anchor = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, '-');
-const byTopic = topics.map((t) => ({ topic: t, items: insights.filter((i) => i.topic === t) })).filter((g) => g.items.length);
+const description = 'Practical insights from the AI practitioners building for law firms. Explore guides to workflow automation, billable time, legal billing, and attorney review.';
+const featured = insights.find((post) => post.slug === 'six-admin-jobs') ?? insights[0]!;
+const latest = insights.filter((post) => post.slug !== featured.slug).slice(0, 3);
+const anchor = (topic: string) => topic.toLowerCase().replace(/[^a-z]+/g, '-');
+const byTopic = topics.map((topic) => ({ topic, posts: insights.filter((post) => post.topic === topic) })).filter(({ posts }) => posts.length);
 const blog = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
   name: 'Clerkify Insights',
   url: `${site.url}/insights/`,
   publisher: { '@id': `${site.url}/#organization` },
-  blogPost: insights.map((i) => ({ '@type': 'BlogPosting', headline: i.title, url: `${site.url}${i.href}`, datePublished: i.date })),
+  blogPost: insights.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: new URL(post.href, site.url).href, datePublished: post.date })),
 };
 ---
 
-<Base title={title} description={description} jsonLd={[blog]}>
+<Base title="AI and Workflow Insights for Law Firms | Clerkify" description={description} jsonLd={[blog]}>
   <link slot="head" rel="alternate" type="application/rss+xml" title="Clerkify Insights" href={new URL(insightsRssPath, site.url).href} />
-  <PageHero
-    eyebrow="Insights"
-    lead="Short, practical notes on the business side of a law practice: where billable time goes, what billing guidelines ask for, what the ethics opinions say about AI, and how an approval-first clerk works."
-  >
-    <Fragment slot="title">Notes for the people who <Highlight draw nowrap>run the firm.</Highlight></Fragment>
-    <nav slot="after" class="in-topics" aria-label="Topics">
-      {byTopic.map((g) => <a href={`#${anchor(g.topic)}`}>{g.topic} <span>{g.items.length}</span></a>)}
-    </nav>
-  </PageHero>
+  <section class="insights-intro section-paper" aria-labelledby="insights-title">
+    <div class="wrap">
+      <h1 id="insights-title">How law firms scale with <Highlight draw>AI and automation.</Highlight></h1>
+      <p class="intro-copy">Practical insights from the team building AI agents for law firms. See how to capture billable time, automate routine work, and keep attorneys in control.</p>
+      <nav class="intro-links" aria-label="Explore Insights">
+        <a href="#all-insights">Browse topics</a>
+        <a href="#authors">Meet the authors</a>
+      </nav>
+      <div class="spotlight">
+        <section aria-labelledby="featured-title">
+          <h2 class="eyebrow shelf-title" id="featured-title">Featured guide</h2>
+          <InsightCard post={featured} featured />
+        </section>
+        <section class="latest" aria-labelledby="latest-title">
+          <h2 id="latest-title">Latest articles</h2>
+          <ul>
+            {latest.map((post) => (
+              <li>
+                <a href={post.href}>
+                  <span class="eyebrow">{post.topic}</span>
+                  <h3>{post.title}</h3>
+                  <time datetime={post.date}>{longDate(post.date)}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
 
-  {
-    byTopic.map((g, gi) => (
-      <Section tone={gi % 2 === 0 ? 'bone' : 'paper'} id={anchor(g.topic)} labelledby={`${anchor(g.topic)}-title`}>
-        <h2 id={`${anchor(g.topic)}-title`} class="in-topic eyebrow">{g.topic}</h2>
-        <ul class="in-list">
-          {g.items.map((i, k) => (
-            <li data-reveal data-reveal-delay={String(Math.min(k, 5) * 70)}>
-              <a class="in-card" href={i.href}>
-                <span class="in-pic"><InsightCover cover={i.cover} sizes="(min-width: 72rem) 23rem, (min-width: 48rem) 46vw, 92vw" eager={gi === 0 && k < 3} /></span>
-                <span class="in-body">
-                  <span class="in-meta">{longDate(i.date)} · {i.minutes} min read</span>
-                  <span class="in-title">{i.title}</span>
-                  <span class="in-desc">{i.description}</span>
-                  <span class="in-more">Read <span aria-hidden="true">→</span></span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    ))
-  }
+  <section class="insights-library" id="all-insights" aria-labelledby="library-title">
+    <div class="wrap">
+      <h2 id="library-title">Browse by topic</h2>
+      <nav class="topic-nav" aria-label="Insight topics">
+        {byTopic.map(({ topic }) => <a href={`#${anchor(topic)}`}>{topic}</a>)}
+      </nav>
+      {byTopic.map(({ topic, posts }) => (
+        <section class="topic-section" id={anchor(topic)} aria-labelledby={`${anchor(topic)}-title`}>
+          <h3 id={`${anchor(topic)}-title`}>{topic}</h3>
+          <ul class="article-grid">
+            {posts.map((post) => <li><InsightCard post={post} headingLevel={4} /></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="author-section section-paper" id="authors" aria-labelledby="authors-title">
+    <div class="wrap">
+      <h2 id="authors-title">Meet the authors</h2>
+      <ul class="author-grid">
+        {(Object.keys(insightAuthors) as InsightAuthorId[]).map((id) => {
+          const author = insightAuthors[id];
+          return <li><a href={insightAuthorPath(id)} class="author-card">
+            <img src={author.image} alt="" width="64" height="64" loading="lazy" />
+            <span><strong>{author.name}</strong><small>{author.role}</small></span>
+            <span aria-hidden="true">→</span>
+          </a></li>;
+        })}
+      </ul>
+    </div>
+  </section>
 
   <ClosingCta />
 </Base>
 
 <style>
-  .in-topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .insights-intro { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.125rem, 3vw, 2rem); }
+  .insights-library { padding-block: clamp(1rem, 2.5vw, 1.75rem) clamp(2rem, 4vw, 3.25rem); }
+  .author-section { padding-block: clamp(2.5rem, 6vw, 5rem); }
+  h1 { max-width: 25ch; font-size: var(--text-display); line-height: 1.08; }
+  .intro-copy { max-width: 62ch; margin-top: 1rem; font-size: var(--text-lead); }
+  .spotlight { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+  .shelf-title { margin-bottom: .75rem; }
+  .latest { align-self: start; padding: clamp(1rem, 3vw, 1.6rem); background: var(--color-green-950); color: var(--color-paper); border-radius: var(--radius-lg); }
+  .latest h2, .latest h3 { color: var(--color-paper); }
+  .latest h2 { font-size: var(--text-h3); }
+  .latest h3 { font-size: 1.04rem; line-height: 1.3; }
+  .latest li { border-bottom: 1px solid rgb(255 255 255 / .16); }
+  .latest li a { display: grid; gap: .3rem; padding-block: 1rem; color: inherit; text-decoration: none; }
+  .latest li a:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
+  .latest li time { color: var(--color-green-200); font-size: .8rem; }
+  .latest .eyebrow { color: var(--color-gold-200); }
+  .intro-links { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; margin-top: 1.1rem; }
+  .intro-links a { color: var(--color-green-800); font-weight: 600; text-underline-offset: .2em; }
+  #all-insights, #authors { scroll-margin-top: .5rem; }
+  .topic-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .85rem 1.25rem; }
+  .topic-nav a { padding: .5rem .85rem; background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: 99px; text-decoration: none; font-weight: 600; font-size: .875rem; }
+  .topic-nav a:hover { border-color: var(--color-green-700); }
+  .topic-section { scroll-margin-top: .75rem; }
+  .topic-section + .topic-section { margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+  .topic-section h3 { font-size: var(--text-h3); }
+  .article-grid, .author-grid { display: grid; margin-top: 1rem; gap: 1.15rem; }
+  .author-card { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: center; gap: .85rem; padding: .85rem; height: 100%; border: 1px solid var(--color-rule); border-radius: var(--radius-md); color: var(--color-ink); text-decoration: none; }
+  .author-card:hover { border-color: var(--color-green-700); }
+  .author-card img { border-radius: 50%; aspect-ratio: 1; object-fit: cover; }
+  .author-card small { display: block; color: var(--color-ink-3); }
+  @media (min-width: 40rem) {
+    .article-grid, .author-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  .in-topics a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    border: 1px solid var(--color-rule-2);
-    border-radius: 999px;
-    background: var(--color-paper);
-    font-weight: 600;
-    font-size: 0.9375rem;
-    color: var(--color-ink);
-    text-decoration: none;
-    transition:
-      border-color 150ms ease,
-      translate 260ms var(--ease-out);
-  }
-  .in-topics a:hover {
-    border-color: var(--color-green-700);
-    translate: 0 -2px;
-  }
-  .in-topics span {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: 0.75rem;
-    color: var(--color-ink-3);
-  }
-  .in-topic {
-    display: flex;
-  }
-  .in-list {
-    display: grid;
-    gap: 1.25rem;
-    margin-top: 2rem;
-  }
-  @media (min-width: 48rem) {
-    .in-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 72rem) {
-    .in-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .in-list li {
-    display: grid;
-  }
-  .in-card {
-    position: relative;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    overflow: hidden;
-    height: 100%;
-    background: var(--color-paper);
-    border: 1px solid var(--color-rule-2);
-    border-radius: var(--radius-md);
-    box-shadow: 0 24px 36px -28px rgb(60 45 10 / 0.45);
-    text-decoration: none;
-    transition:
-      translate 360ms var(--ease-out),
-      box-shadow 360ms var(--ease-out),
-      border-color 200ms ease;
-  }
-  .in-card:hover {
-    translate: 0 -4px;
-    border-color: var(--color-gold-400);
-    box-shadow: 0 34px 44px -28px rgb(60 45 10 / 0.55);
-  }
-  /* the gold edge every card on the site carries, over the picture */
-  .in-card::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 1;
-    height: 3px;
-    background: var(--color-gold-500);
-  }
-  .in-pic {
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 16 / 9;
-    background: #efe6d3;
-    border-bottom: 1px solid var(--color-rule);
-  }
-  .in-pic :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: scale 900ms var(--ease-out);
-  }
-  .in-card:hover .in-pic :global(img) {
-    scale: 1.045;
-  }
-  .in-body {
-    display: grid;
-    align-content: start;
-    gap: 0.5rem;
-    padding: 1.25rem 1.5rem 1.25rem;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .in-pic :global(img) {
-      transition: none;
-    }
-    .in-card:hover .in-pic :global(img) {
-      scale: none;
-    }
-  }
-  .in-meta {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--color-ink-3);
-  }
-  .in-title {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.3125rem;
-    line-height: 1.25;
-    color: var(--color-ink);
-    text-wrap: balance;
-  }
-  .in-desc {
-    color: var(--color-ink-2);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-  }
-  .in-more {
-    margin-top: auto;
-    padding-top: 0.75rem;
-    font-weight: 600;
-    font-size: 0.9375rem;
-    color: var(--color-green-800);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .in-card,
-    .in-topics a {
-      transition: none;
-    }
-    .in-card:hover,
-    .in-topics a:hover {
-      translate: none;
-    }
+  @media (min-width: 62rem) {
+    .spotlight { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); align-items: start; }
+    .article-grid, .author-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

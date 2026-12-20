@@ -116,7 +116,7 @@ const organization = {
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer bates={bates ?? batesFor(Astro.url.pathname)} />
+    <Footer canonical={canonical} bates={bates ?? batesFor(Astro.url.pathname)} />
     <script>
       import '../scripts/motion';
       import '../scripts/objection';

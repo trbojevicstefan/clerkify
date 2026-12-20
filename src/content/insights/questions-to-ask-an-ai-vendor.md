@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Twelve questions to ask before any AI tool touches client files"
 description: "A plain checklist for a managing partner, an office manager or the firm's IT vendor: where data lives, who can see it, what is logged and who holds the keys."
 date: "2026-12-03"
