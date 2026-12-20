@@ -77,11 +77,6 @@ const article = {
               <h1 class="art-title">{post.title}</h1>
               <p class="art-lead">{post.description}</p>
               <div class="art-meta">
-                {profile && <img src={profile.image} width="36" height="36" alt="" />}
-                {profileId && profile ? (
-                  <a href={insightAuthorPath(profileId)} rel="author">{profile.name}</a>
-                ) : <a href="/insights/#authors">Clerkify</a>}
-                <span aria-hidden="true">·</span>
                 <time datetime={post.date}>{longDate(post.date)}</time>
                 <span aria-hidden="true">·</span>
                 <span>{post.minutes} min read</span>
@@ -117,6 +112,18 @@ const article = {
               This article describes how we build and what the public sources say. It is not legal or ethics advice. Check the rules and
               opinions in your jurisdiction.
             </p>
+            {profileId && profile && (
+              <aside class="art-author" aria-labelledby="article-author-name">
+                <img src={profile.image} width="72" height="72" alt="" loading="lazy" decoding="async" />
+                <div class="art-author-copy">
+                  <p class="art-author-label">About the author</p>
+                  <h2 id="article-author-name">
+                    <a href={insightAuthorPath(profileId)} rel="author">{profile.name}</a>
+                  </h2>
+                  <p>{profile.caption}</p>
+                </div>
+              </aside>
+            )}
           </div>
         </div>
       </div>
@@ -279,8 +286,6 @@ const article = {
     font-size: 0.8125rem;
     color: var(--color-ink-3);
   }
-  .art-meta img { border-radius: 50%; object-fit: cover; }
-  .art-meta a { color: var(--color-green-800); font-weight: 600; text-underline-offset: .15em; }
   .art-actions { display: flex; gap: .8rem 1.4rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--color-rule); }
   .art-body {
     font-size: 1.0625rem;
@@ -353,6 +358,30 @@ const article = {
     font-size: var(--text-small);
     color: var(--color-ink-3);
   }
+  .art-author {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: .875rem 1.125rem;
+    margin-top: 1.5rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    background: var(--color-cream);
+  }
+  .art-author img {
+    display: block;
+    width: clamp(3rem, 12vw, 4.5rem);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .art-author-copy { display: grid; gap: .3rem; }
+  .art-author-copy h2 { font-size: 1.25rem; line-height: 1.2; }
+  .art-author-copy a { color: var(--color-green-800); text-decoration: underline; text-underline-offset: .18em; }
+  .art-author-copy p { font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-2); }
+  .art-author-copy .art-author-label { font-weight: 600; color: var(--color-ink-3); }
   .art-more {
     margin-top: 3rem;
   }
