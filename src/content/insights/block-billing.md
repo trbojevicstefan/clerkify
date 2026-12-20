@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Block billing: what client guidelines object to, and what one task per entry looks like"
 description: "Why insurers and corporate clients reject entries that bundle several tasks into one figure, and how to write entries that pass review."
 date: "2026-12-07"

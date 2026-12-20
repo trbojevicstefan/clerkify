@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "How to read your own sent folder as a billing record"
 description: "A method you can try this week with no software at all: one day of sent mail, a pad of paper and twenty minutes."
 date: "2026-11-26"

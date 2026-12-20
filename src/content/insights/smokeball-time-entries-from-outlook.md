@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Smokeball: how a time entry gets from Outlook to the matter"
 description: "The path one sent email takes at a firm on Smokeball: read, matched, written up, approved and posted once, with what the vendor has to approve first."
 date: "2026-10-31"

@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Texas Opinion 705: you may not bill the time AI saved"
 description: "The Texas ethics committee's 2025 opinion on generative AI and hourly fees, and the line it draws between time worked and time saved."
 date: "2026-12-05"

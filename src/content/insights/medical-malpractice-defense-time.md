@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Medical malpractice defense: where 26.5 hours were hiding in two days of email"
 description: "Expert correspondence, records by the box and a full inbox. What one malpractice defense firm found when it measured its own sent mail."
 date: "2026-11-17"

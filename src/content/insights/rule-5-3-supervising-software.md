@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Model Rule 5.3 and software: supervising help that is not a lawyer"
 description: "The duty to supervise nonlawyer assistance reaches outside the firm and, under ABA Formal Opinion 512, to generative AI tools. What supervision looks like in a workflow."
 date: "2026-11-08"

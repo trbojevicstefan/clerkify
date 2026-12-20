@@ -1,0 +1,53 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Section from '../../../components/Section.astro';
+import InsightCard from '../../../components/insights/InsightCard.astro';
+import { insightAuthors, insightAuthorPath, insightPerson, type InsightAuthorId } from '../../../data/insight-authors';
+import { insights } from '../../../data/insights';
+
+export function getStaticPaths() {
+  return (Object.keys(insightAuthors) as InsightAuthorId[]).map((author) => ({ params: { author }, props: { id: author } }));
+}
+
+interface Props { id: InsightAuthorId }
+const { id } = Astro.props;
+const author = insightAuthors[id];
+const written = insights.filter((post) => post.author === id);
+const recommended = author.recommended.flatMap((slug) => {
+  const post = insights.find((item) => item.slug === slug);
+  return post && post.author !== id ? [post] : [];
+});
+const person = insightPerson(id);
+---
+
+<Base title={`${author.name} | Clerkify Insights`} description={author.description} jsonLd={[{
+  '@context': 'https://schema.org', '@type': 'ProfilePage', url: person.url, mainEntity: person,
+}]}>
+  <PageHero eyebrow={author.role} lead={author.bio} breadcrumbs={[
+    { label: 'Insights', href: '/insights/' }, { label: author.name, href: insightAuthorPath(id) },
+  ]}>
+    <Fragment slot="title">{author.name}</Fragment>
+    <a class="profile-link" href={author.linkedin}>Connect on LinkedIn <span aria-hidden="true">↗</span></a>
+    <img slot="figure" class="portrait" src={author.image} alt={author.name} width="360" height="360" />
+  </PageHero>
+
+  {written.length > 0 && (
+    <Section tone="bone" labelledby="written-title">
+      <h2 id="written-title">Articles by {author.name}</h2>
+      <ul class="profile-grid mt-8">{written.map((post) => <li><InsightCard post={post} /></li>)}</ul>
+    </Section>
+  )}
+  {recommended.length > 0 && (
+    <Section tone="paper" labelledby="recommended-title">
+      <h2 id="recommended-title">Related reading</h2>
+      <ul class="profile-grid mt-8">{recommended.map((post) => <li><InsightCard post={post} /></li>)}</ul>
+    </Section>
+  )}
+</Base>
+
+<style>
+  .portrait { width: min(100%, 22.5rem); height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--color-rule); border-radius: var(--radius-lg); }
+  .profile-link { font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+  .profile-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+</style>

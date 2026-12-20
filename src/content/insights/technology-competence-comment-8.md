@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Technology competence: what comment 8 asks of a lawyer who does not write code"
 description: "The duty to keep up with the benefits and risks of relevant technology does not require becoming an engineer. It requires asking a few good questions."
 date: "2026-11-06"

@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Flat fee and contingency firms: what there is to gain when no hour is billed"
 description: "A closing practice or a plaintiff firm has no unbilled hour to recover. The gain is hours handed back, and records that exist when a fee is questioned."
 date: "2026-11-27"

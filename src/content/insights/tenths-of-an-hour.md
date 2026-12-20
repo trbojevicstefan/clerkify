@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Tenths of an hour: what 0.1 is, and what six minutes of email comes to"
 description: "Why law firms bill in six-minute units, how small tasks are meant to be recorded, and plain arithmetic on what one unrecorded tenth a day adds up to."
 date: "2026-12-09"

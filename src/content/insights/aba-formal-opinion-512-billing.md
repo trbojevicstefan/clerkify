@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "ABA Formal Opinion 512 and your timesheet: bill for actual time"
 description: "What the ABA's 2024 opinion on generative AI says about fees, in one sentence, and what it means for a tool that helps you record time."
 date: "2026-12-06"

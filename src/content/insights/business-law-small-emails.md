@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Business and corporate law: the ten small emails a day that never reach an invoice"
 description: "Outside general counsel work is a stream of short answers. Why they go unbilled, and how to record them without interrupting the day."
 date: "2026-11-12"

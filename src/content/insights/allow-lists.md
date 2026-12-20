@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Allow-lists: deciding which mailboxes a clerk may read"
 description: "Least access in practice: a list the firm controls, API permissions requested in the firm's name, and a log entry for every change."
 date: "2026-12-01"

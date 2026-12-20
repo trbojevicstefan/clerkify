@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Confidentiality and AI: the first question is where the tool runs"
 description: "Model Rule 1.6(c) asks for reasonable efforts to prevent unauthorized access to client information. For software, that begins with location and access."
 date: "2026-11-07"

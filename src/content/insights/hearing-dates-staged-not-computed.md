@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Hearing dates from email: why a clerk stages them and a person confirms"
 description: "A date in a notice has to reach the matter and the calendar the day it arrives. Computing deadlines under court rules is a different job, and it stays with the lawyer."
 date: "2026-11-01"

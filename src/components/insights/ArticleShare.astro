@@ -1,0 +1,70 @@
+---
+interface Props {
+  canonical: string;
+  title: string;
+}
+
+const { canonical, title } = Astro.props;
+const encoded = encodeURIComponent(canonical);
+const networks = [
+  {
+    name: 'LinkedIn',
+    url: `https://www.linkedin.com/sharing/share-offsite/?url=${encoded}`,
+    icon: 'M6.5 20H3V9h3.5v11ZM4.75 7.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4ZM21 20h-3.5v-5.8c0-1.4-.5-2.3-1.7-2.3-1 0-1.6.7-1.9 1.4-.1.2-.1.5-.1.9V20h-3.5V9h3.5v1.6a3.6 3.6 0 0 1 3.2-1.8c2.3 0 4 1.5 4 4.7V20Z',
+  },
+  {
+    name: 'X',
+    url: `https://x.com/intent/tweet?url=${encoded}&text=${encodeURIComponent(title)}`,
+    icon: 'M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-7.4L5.5 22H2.3l7.3-8.4L1.9 2h6.4l4.4 6.7L18.9 2Zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20Z',
+  },
+];
+---
+
+<div class="article-share" role="group" aria-label="Share this article" data-article-share>
+  <span class="share-title">Share</span>
+  {networks.map(({ name, url, icon }) => (
+    <a href={url} target="_blank" rel="noopener noreferrer" title={name} aria-label={`Share on ${name} (opens in a new tab)`}>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d={icon} /></svg>
+    </a>
+  ))}
+  <a href={`mailto:?subject=${encodeURIComponent(title)}&body=${encoded}`} title="Email" aria-label="Share by email">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+  </a>
+  <button type="button" data-copy={canonical} aria-label="Copy link" title="Copy link" hidden>
+    <svg data-copy-icon viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 5.7.3l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7m2.7 4.7a4 4 0 0 0-5.7-.3l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7" /></svg>
+    <svg data-copied-icon viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+  </button>
+  <span class="sr-only" role="status"></span>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-article-share]').forEach((element) => {
+    const button = element.querySelector<HTMLButtonElement>('button[data-copy]');
+    const status = element.querySelector<HTMLElement>('[role="status"]');
+    if (!button || !status || !navigator.clipboard?.writeText) return;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.dataset.copied = 'true';
+        button.title = 'Copied';
+        status.textContent = 'Article link copied.';
+      } catch {
+        delete button.dataset.copied;
+        button.title = 'Copy link';
+        status.textContent = 'Could not copy the link. Copy the URL from the address bar.';
+      }
+    });
+  });
+</script>
+
+<style>
+  .article-share { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+  .share-title { margin-right: .25rem; color: var(--color-ink); font-weight: 600; font-size: .9rem; }
+  a, button:not([hidden]) { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-rule-2); border-radius: var(--radius-sm); background: var(--color-paper); color: var(--color-green-800); }
+  button { cursor: pointer; }
+  a:hover, button:hover { border-color: var(--color-green-700); }
+  [data-copied-icon], [data-copied] [data-copy-icon] { display: none; }
+  [data-copied] [data-copied-icon] { display: block; }
+</style>

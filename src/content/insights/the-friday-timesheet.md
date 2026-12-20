@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "The Friday timesheet: why a week rebuilt from memory loses the small entries"
 description: "Long tasks survive until Friday. Short ones do not. What the sent folder, the calendar and the document history remember that people forget."
 date: "2026-11-28"

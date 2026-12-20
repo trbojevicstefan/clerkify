@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Redaction before a filing or a production: the clerk marks, the attorney decides"
 description: "Social Security numbers, birth dates, account numbers and the names of minors have to be found on every page before it leaves the firm. Finding them is clerical. Deciding what else is withheld is not."
 date: "2026-12-10"

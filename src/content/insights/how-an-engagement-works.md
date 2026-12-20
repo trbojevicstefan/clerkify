@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "From a call to a clerk in production: the four steps of a build"
 description: "What happens on the 30-minute call, what a blueprint is, how long a phase takes and what your firm holds at handover."
 date: "2026-11-02"

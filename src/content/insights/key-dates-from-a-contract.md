@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "From the realtor's email to a key dates letter, typed once"
 description: "A residential closing begins with a contract and a list of dates. How the matter can be opened and the client letter staged from that one email."
 date: "2026-11-22"

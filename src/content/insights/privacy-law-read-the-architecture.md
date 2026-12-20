@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Privacy and data protection lawyers: read how it is built before you read what it does"
 description: "A privacy practice will ask about data location, access and logging first. Here are the answers, and then what a clerk does with advisory email."
 date: "2026-11-09"

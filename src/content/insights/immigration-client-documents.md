@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Immigration practice: client documents arriving one phone photo at a time"
 description: "Flat fees, long checklists and documents that trickle in. What a clerk can keep current in an immigration practice, and what always needs a person."
 date: "2026-11-15"

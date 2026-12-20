@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "What it means for a tool to run on your firm's own infrastructure"
 description: "Your server, a VPS or your cloud tenant: what each option is, who pays for it, and what changes when the vendor relationship ends."
 date: "2026-10-27"

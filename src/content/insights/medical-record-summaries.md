@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Medical record summaries from the records already in the matter"
 description: "Hundreds of pages, one timeline. What a records summary is for, what a clerk can prepare, and what the attorney still reads."
 date: "2026-11-21"

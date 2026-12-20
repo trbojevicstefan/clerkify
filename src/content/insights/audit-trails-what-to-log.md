@@ -1,4 +1,5 @@
 ---
+author: "stefan"
 title: "Audit trails: what a law firm should be able to look up afterwards"
 description: "A log is only useful if it answers real questions. The five things worth recording about every action a tool takes in a client file."
 date: "2026-10-28"

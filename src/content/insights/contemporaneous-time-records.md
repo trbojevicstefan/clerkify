@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "What a contemporaneous time record is, and why your sent folder already holds one"
 description: "Courts and clients trust time that was recorded when the work happened. Most of that record already exists in your sent mail, your calendar and your documents."
 date: "2026-12-10"

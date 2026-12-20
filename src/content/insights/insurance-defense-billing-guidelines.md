@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Insurance defense: entries written to the carrier's guidelines the first time"
 description: "Low rates, strict guidelines and e-billing rejections. What carriers ask of a time entry, and how to produce it as the work happens."
 date: "2026-11-11"

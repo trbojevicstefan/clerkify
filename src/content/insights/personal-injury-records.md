@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Personal injury: records chased, summarized and filed while you work the case"
 description: "In a contingency practice the cost is staff hours spent chasing providers and reading records. What a clerk can carry, and why time records still matter."
 date: "2026-11-18"

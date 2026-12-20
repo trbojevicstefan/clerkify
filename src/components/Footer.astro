@@ -8,14 +8,17 @@
 import Logo from './Logo.astro';
 import Button from './Button.astro';
 import Bates from './marks/Bates.astro';
+import FooterAiSummary from './FooterAiSummary.astro';
+import { canonicalPageUrl, isNoindexPage } from '../lib/seo-policy.mjs';
 import { footerColumns, site, standardLines } from '../data/site';
 
 interface Props {
   /** Bates number for this page (Base passes it). */
   bates?: number;
+  canonical?: string;
 }
 
-const { bates } = Astro.props;
+const { bates, canonical = canonicalPageUrl(Astro.url.pathname) } = Astro.props;
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
 ---
@@ -50,6 +53,8 @@ const path = Astro.url.pathname;
         ))
       }
     </nav>
+
+    {!isNoindexPage(new URL(canonical).pathname) && <FooterAiSummary canonical={canonical} />}
 
     <div class="ftr-legal">
       <p class="ftr-owner">

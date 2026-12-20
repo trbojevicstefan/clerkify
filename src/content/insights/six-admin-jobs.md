@@ -1,4 +1,5 @@
 ---
+author: "jovan"
 title: "Six jobs in a law firm that are not the practice of law"
 description: "Time entries, filing, intake, dates, invoices and records. What each job is, what a clerk does with it, and the line none of them cross."
 date: "2026-11-25"

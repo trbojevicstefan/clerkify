@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "Estate planning and probate: the questionnaire nobody should retype"
 description: "Flat fee for the plan, hourly for the administration. Where names and assets get typed twice, and where administration time goes unrecorded."
 date: "2026-11-16"

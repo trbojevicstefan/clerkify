@@ -1,4 +1,5 @@
 ---
+author: "igor"
 title: "California's guidance on agentic AI: a person reviews before anything leaves the firm"
 description: "One sentence from the State Bar of California's practical guidance covers email, filings and data transfers sent by an AI system. Here is what it asks for."
 date: "2026-12-04"
