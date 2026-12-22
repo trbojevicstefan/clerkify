@@ -15,6 +15,7 @@ const { story } = Astro.props;
 const href = `${routes.successStories}${story.slug}/`;
 const { chapters, transcript } = getStoryTranscript(story.slug);
 const alternateSlug = story.alternate ? `${story.slug}/${story.alternate.slug}` : undefined;
+const alternateChapters = alternateSlug ? getStoryTranscript(alternateSlug).chapters : [];
 ---
 
 <Base title={`${story.seo.title} | Clerkify`} description={story.seo.description}>
@@ -48,8 +49,18 @@ const alternateSlug = story.alternate ? `${story.slug}/${story.alternate.slug}` 
         <details class="story-disclosure">
           <summary>Watch the shorter cut <span>· {story.alternate.duration}</span></summary>
           <div class="story-player">
-            <SuccessStoryVideo client={story.client} slug={alternateSlug} label={`${story.client} shorter conversation`} />
+            <SuccessStoryVideo client={story.client} slug={alternateSlug} label={`${story.client} shorter conversation`} id="story-video-short" />
           </div>
+          {alternateChapters.length > 0 && (
+            <nav class="chapters" aria-label="Shorter cut chapters">
+              <h3 class="text-h3">Chapters</h3>
+              <ol>
+                {alternateChapters.map((chapter) => (
+                  <li><a href="#story-video-short" data-story-time={chapter.seconds}><span>{chapter.label}</span> {chapter.title}</a></li>
+                ))}
+              </ol>
+            </nav>
+          )}
         </details>
       )}
     </div>
@@ -98,20 +109,19 @@ const alternateSlug = story.alternate ? `${story.slug}/${story.alternate.slug}` 
 </Base>
 
 <script>
-  const player = document.querySelector<HTMLVideoElement>('#story-video');
-  if (player) {
-    document.querySelectorAll<HTMLAnchorElement>('[data-story-time]').forEach((link) => {
-      link.addEventListener('click', (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        const time = Number(link.dataset.storyTime);
-        player.currentTime = time;
-        player.focus({ preventScroll: true });
-        player.scrollIntoView({ block: 'start' });
-        void player.play().catch(() => {});
-      });
+  document.querySelectorAll<HTMLAnchorElement>('[data-story-time]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const player = document.getElementById(link.hash.slice(1));
+      if (!(player instanceof HTMLVideoElement)) return;
+
+      event.preventDefault();
+      player.currentTime = Number(link.dataset.storyTime);
+      player.focus({ preventScroll: true });
+      player.scrollIntoView({ block: 'start' });
+      void player.play().catch(() => {});
     });
-  }
+  });
 </script>
 
 <style>
@@ -192,7 +202,8 @@ const alternateSlug = story.alternate ? `${story.slug}/${story.alternate.slug}` 
     font-weight: 600;
     cursor: pointer;
   }
-  .story-disclosure > .story-player {
+  .story-disclosure > .story-player,
+  .story-disclosure > .chapters {
     margin: 0 0.9rem 0.9rem;
   }
   .transcript-cues {
