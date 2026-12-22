@@ -29,6 +29,8 @@ The Time Clerk reads that trail for the people on your allow-list. For each piec
 
 A short list of proposed entries, grouped by matter. Each shows where it came from. You approve, edit or drop. Approved entries post to Smokeball or Clio once: a stable source ID ties each entry to its message, so nothing posts twice.
 
+For Clio firms keeping the correspondence alongside the time entry, see [how to file Outlook messages and attachments to the matter](/insights/clio-filing-and-time/).
+
 ## The proof
 
 In a two-day dry run at Campbell Huber, PLLC, a litigation firm in Texas: 329 messages read, 135 billable, 94 entries proposed, 29 flagged for an attorney, and 26.5 hours of billable time nobody had recorded.
