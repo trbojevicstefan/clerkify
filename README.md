@@ -13,3 +13,14 @@ npm run og        # regenerate public/og.png and the icons (see scripts/og.mjs)
 ```
 
 Requires Node 22. The screenshot and OG scripts use Playwright's Chromium (or an installed Edge/Chrome).
+
+### Success Stories media
+
+The MP4s stream from the versioned [Success Stories media release](https://github.com/trbojevicstefan/clerkify/releases/tag/success-stories-media-v1).
+The build fetches the posters, English captions, and chapter markers when they
+are missing. To refresh them explicitly, run `npm run prepare:success-stories -- --release`.
+
+For a preview with the local masters, run
+`npm run prepare:success-stories -- "/absolute/path/to/Final"` and then
+`npm run dev`. The importer uses `Final/Materijali/` and includes Spencer Law’s
+shorter cut. Imported files are ignored by Git. Use a clean checkout for release builds.

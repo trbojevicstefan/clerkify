@@ -12,3 +12,6 @@ Thumbs.db
 # screenshots from scripts/shots.mjs
 .shots/
 .tmp/
+
+# Client recordings, captions and posters for local Success Stories preview.
+/public/success-story-media/

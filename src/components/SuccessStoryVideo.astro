@@ -1,0 +1,90 @@
+---
+import { getStoryMedia } from '../lib/success-story-media';
+
+interface Props {
+  slug: string;
+  label: string;
+  client: string;
+  id?: string;
+  eager?: boolean;
+}
+
+const { slug, label, client, id, eager = false } = Astro.props;
+const { video, poster, captions } = getStoryMedia(slug);
+---
+
+<div class="video-poster-frame" data-story-player>
+  <video
+    id={id}
+    aria-label={label}
+    controls
+    playsinline
+    preload={eager ? 'metadata' : 'none'}
+    poster={poster}
+    width="1280"
+    height="720"
+  >
+    <source src={video} type="video/mp4" />
+    {captions && <track kind="captions" src={captions} srclang="en" label="English" />}
+    <a href={video}>Open the video file</a>
+  </video>
+  {poster && (
+    <div class="video-poster-overlay" aria-hidden="true">
+      <span class="poster-client">{client}</span>
+    </div>
+  )}
+</div>
+
+<script>
+  for (const frame of document.querySelectorAll('[data-story-player]')) {
+    const player = frame.querySelector('video');
+    const poster = frame.querySelector<HTMLElement>('.video-poster-overlay');
+    if (!player || !poster) continue;
+
+    player.addEventListener('playing', () => { poster.hidden = true; }, { once: true });
+  }
+</script>
+
+<style>
+  .video-poster-frame {
+    position: relative;
+    container-type: inline-size;
+  }
+  .video-poster-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* The exported covers repeat the client name just below the green bar. */
+  .video-poster-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 13% auto auto 3.7%;
+    width: 29%;
+    height: 6.6%;
+    background: #f5f1e6;
+  }
+  .poster-client {
+    display: flex;
+    position: absolute;
+    inset: 0 auto auto 3.5%;
+    height: 8.9%;
+    min-width: 10%;
+    align-items: center;
+    padding-inline: 1%;
+    background: #06241a;
+    color: var(--color-paper);
+    font: 500 clamp(0.625rem, 1.85cqw, 1.25rem)/1 var(--font-display);
+    white-space: nowrap;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: var(--color-green-950);
+    color: var(--color-paper);
+    object-fit: contain;
+    scroll-margin-top: 6rem;
+  }
+</style>

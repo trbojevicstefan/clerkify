@@ -20,6 +20,7 @@ import ExhibitIndex from '../../components/company/ExhibitIndex.astro';
 import ExhibitCard from '../../components/company/ExhibitCard.astro';
 
 import { firms } from '../../data/firms';
+import { routes } from '../../data/site';
 
 const title = 'Law Firm Automation Case Studies | Clerkify';
 const description =
@@ -37,6 +38,7 @@ const vh = firms['vanhook-law'];
     <Fragment slot="title">Four firms. <Highlight draw>What we built and what it moved.</Highlight></Fragment>
     <Button book size="lg" />
     <Button href="#firms" variant="link">Read the cases</Button>
+    <Button href={routes.successStories} variant="link">Watch the conversations</Button>
     <ExhibitIndex
       slot="figure"
       class="hero-index"

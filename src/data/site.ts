@@ -4,6 +4,7 @@
  * reachable from here, so page builders never touch the header or footer.
  */
 
+import successStories from './success-stories.json';
 import { SITE_ORIGIN } from '../lib/seo-policy.mjs';
 
 export const site = {
@@ -135,6 +136,7 @@ export const routes = {
   filevine: '/integrations/filevine/',
   actionstep: '/integrations/actionstep/',
   results: '/results/',
+  successStories: '/success-stories/',
   caseCampbellHuber: '/results/campbell-huber/',
   caseSpencerLaw: '/results/spencer-law/',
   caseDimmichLitigation: '/results/dimmich-litigation/',
@@ -196,6 +198,7 @@ const navGroups = {
     links: [
       { label: 'Insights', href: routes.insights },
       { label: 'Client Results', href: routes.results },
+      { label: 'Success Stories', href: routes.successStories },
       { label: 'Billable Time Calculator', href: routes.calculator },
       { label: 'See the Demo', href: routes.demo },
     ],
@@ -254,6 +257,7 @@ export const footerColumns: FooterColumn[] = [
       { label: 'Spencer Law', href: routes.caseSpencerLaw, sub: true },
       { label: 'Dimmich Litigation', href: routes.caseDimmichLitigation, sub: true },
       { label: 'VanHook Law Office', href: routes.caseVanHookLaw, sub: true },
+      { label: 'Success Stories', href: routes.successStories },
       { label: 'Insights', href: routes.insights },
       { label: 'About', href: routes.about },
       { label: 'Book a call', href: routes.book },
@@ -300,6 +304,8 @@ export const sitemapOrder: string[] = [
   routes.practicepanther,
   routes.filevine,
   routes.actionstep,
+  routes.successStories,
+  ...successStories.map(({ slug }) => `${routes.successStories}${slug}/`),
 ];
 
 export function batesFor(pathname: string): number | undefined {
