@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SuccessStoryVideo from '../../components/SuccessStoryVideo.astro';
+import stories from '../../data/success-stories.json';
+import { routes } from '../../data/site';
+
+const description =
+  'Watch six law firms work through AI agents for billable time, intake, matter search, correspondence, and expenses in conversations with Clerkify.';
+---
+
+<Base title="Law Firm Success Stories | Clerkify" description={description}>
+  <PageHero
+    title="Success Stories"
+    lead="Watch the conversations behind the work. Law firm teams show us how they handle a workflow today, what they want an AI agent to do, and where they want to stay in control."
+    breadcrumbs={[{ label: 'Success Stories', href: routes.successStories }]}
+  />
+  <Section tone="bone" space="slim" labelledby="stories-title">
+    <h2 id="stories-title" class="sr-only">Client conversations</h2>
+    <div class="stories-grid">
+      {stories.map((story) => (
+        <article class="story-card">
+          <SuccessStoryVideo client={story.client} slug={story.slug} label={`${story.client} case study`} />
+          <div class="story-copy">
+            <h3 class="text-h3"><a href={`${routes.successStories}${story.slug}/`}>{story.client}</a></h3>
+            <p>{story.topic}</p>
+            <a class="story-link" href={`${routes.successStories}${story.slug}/`} aria-label={`Explore the ${story.client} case study`}>
+              Explore case study <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .stories-grid {
+    display: grid;
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+  @media (min-width: 48rem) {
+    .stories-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .story-card {
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+  }
+  .story-copy {
+    display: grid;
+    gap: 0.5rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+  .story-link {
+    width: fit-content;
+    margin-top: 0.45rem;
+    color: var(--color-green-800);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .story-copy a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

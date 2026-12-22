@@ -1,0 +1,132 @@
+[
+  {
+    "slug": "campbell-huber",
+    "client": "Campbell Huber",
+    "sourceFolder": "Campbell Huber",
+    "sourceFile": "Campbell-Huber",
+    "duration": "12:00",
+    "stage": "Live workflow review",
+    "topic": "Reviewing billable time before it posts to Smokeball",
+    "problem": "The firm needs to get billable work into Smokeball without losing the opportunity to review descriptions and durations before posting.",
+    "workflow": "The team walks through dictating a time entry, reviewing drafted time, and reconciling approved entries against what appears in Smokeball.",
+    "takeaway": "The participants check whether all seven entries arrived and then turn to invoice exceptions. The recording shows how the firm verifies the handoff and handles entries that need attention.",
+    "writtenCase": "/results/campbell-huber/",
+    "outcome": {
+      "title": "Attorney-Reviewed Billable Time Capture in Smokeball",
+      "lead": "Watch the team turn a dictated time entry into a draft, review it before posting, and verify what reached Smokeball."
+    },
+    "seo": {
+      "title": "AI Billable Time Capture for Smokeball",
+      "description": "See how a law firm uses an AI agent to turn dictated time into draft entries, review them before posting, and verify that they reached Smokeball."
+    }
+  },
+  {
+    "slug": "spencer-law",
+    "client": "Spencer Law",
+    "sourceFolder": "Spencer Law",
+    "sourceFile": "Spencer-Law",
+    "duration": "11:40",
+    "stage": "Workflow testing and feedback",
+    "topic": "Teaching an AI clerk how a real estate firm handles intake",
+    "problem": "Real estate intake depends on which side of the transaction the firm represents, what arrived in the contract, and where the information belongs in Smokeball.",
+    "workflow": "Connie Spencer and the team test Elizabeth against those distinctions and discuss contract intake, scans, mobile access, and training through feedback.",
+    "takeaway": "The conversation shows what the firm expects from its daily overview and which intake decisions it wants the AI clerk to learn from its team.",
+    "writtenCase": "/results/spencer-law/",
+    "alternate": {
+      "slug": "short",
+      "sourceFolder": "Spencer Law - kratka",
+      "sourceFile": "Spencer-Law",
+      "duration": "04:53"
+    },
+    "outcome": {
+      "title": "AI-Assisted Real Estate Intake in Smokeball",
+      "lead": "Connie Spencer tests how Elizabeth handles an incoming contract, distinguishes buyer from seller, and brings follow-ups into the firm’s daily overview."
+    },
+    "seo": {
+      "title": "AI Real Estate Intake in Smokeball",
+      "description": "See how a real estate law firm tests an AI agent to process incoming contracts, identify which party it represents, and surface follow-ups in Smokeball."
+    }
+  },
+  {
+    "slug": "dimmich-litigation",
+    "client": "Dimmich Litigation",
+    "sourceFolder": "Dimmich Litigation",
+    "sourceFile": "Dimmich-Litigation",
+    "duration": "11:45",
+    "stage": "Working session",
+    "topic": "Finding matter information across Smokeball and Outlook",
+    "problem": "A litigation question can send a team looking for answers across documents, emails, and the practice management system.",
+    "workflow": "The firm and Clerkify map where documents live, discuss what Claude should be able to access, and walk through the project portal and Smokeball search.",
+    "takeaway": "The session shows how the team defines the sources the AI assistant needs and discusses running several research tasks in parallel.",
+    "writtenCase": "/results/dimmich-litigation/",
+    "outcome": {
+      "title": "AI Matter Research Across Smokeball and Outlook",
+      "lead": "The team connects Outlook and walks through Smokeball search, showing how the assistant can find emails and documents relevant to a matter question."
+    },
+    "seo": {
+      "title": "AI Case File Search in Smokeball and Outlook",
+      "description": "See how a litigation firm uses an AI agent to look for relevant matter documents and emails across Smokeball and Outlook from a single question."
+    }
+  },
+  {
+    "slug": "vanhook-law",
+    "client": "VanHook Law Office",
+    "sourceFolder": "VanHook Law Office",
+    "sourceFile": "VanHook-Law-Office",
+    "duration": "10:24",
+    "stage": "Discovery and proposal",
+    "topic": "Turning incoming emails into matter tasks and drafts",
+    "problem": "A single incoming email can create more than one task, from saving a document in the right matter to preparing a follow-up.",
+    "workflow": "Shawna and the Clerkify team discuss Outlook and Clio, court notices, matter folders, and using past conversations as context for draft work.",
+    "takeaway": "The recording uses a motion, an affidavit, and a title search to illustrate the kinds of work the firm wants help organizing or drafting.",
+    "writtenCase": "/results/vanhook-law/",
+    "outcome": {
+      "title": "An Outlook-to-Clio Workflow for Filing and Drafting",
+      "lead": "The firm maps how incoming emails and court notices could be filed to the right matter and used to prepare drafts for review."
+    },
+    "seo": {
+      "title": "Legal Email Filing and Drafting with Clio",
+      "description": "See a proposed Outlook-to-Clio workflow that files emails and court notices to the right matter and uses that context to prepare drafts for review."
+    }
+  },
+  {
+    "slug": "zimmer-rens",
+    "client": "Zimmer & Rens",
+    "sourceFolder": "Zimmer & Rens",
+    "sourceFile": "Zimmer-Rens",
+    "duration": "10:42",
+    "stage": "Workflow design",
+    "topic": "Matching expenses from Ramp to the right Smokeball matter",
+    "problem": "Mileage and expense requests can require duplicate entry. An ambiguous matter match adds another decision for the firm to make.",
+    "workflow": "The team discusses using matter numbers to match Ramp expenses in Smokeball, setting uncertain matches aside, and reviewing exceptions in batches.",
+    "takeaway": "The session defines how the firm wants to retain control of review, with referral fees and batch approvals among the cases discussed.",
+    "outcome": {
+      "title": "A Ramp-to-Smokeball Workflow for Matter Expenses",
+      "lead": "The team designs a process that matches expenses by matter number and gives staff a batch review for uncertain matches."
+    },
+    "seo": {
+      "title": "Law Firm Expense Automation in Ramp and Smokeball",
+      "description": "See how a law firm designs a workflow to match Ramp expenses to Smokeball matter numbers and route uncertain matches to a batch review."
+    }
+  },
+  {
+    "slug": "advantage-advocates",
+    "client": "Advantage Advocates",
+    "sourceFolder": "Advantage Advocates",
+    "sourceFile": "Advantage-Advocates",
+    "duration": "10:00",
+    "stage": "Discovery and proposal",
+    "topic": "Moving incoming letters through an Outlook workflow",
+    "problem": "An incoming letter can trigger several steps in parallel, and each step needs the right matter and attorney details.",
+    "workflow": "Amy and the Clerkify team map existing Outlook rules and matter stages, then discuss a proposal that prepares the next steps for review.",
+    "takeaway": "The conversation records Amy’s reaction to the proposed workflow and the role the team wants a person to play in checking the work.",
+    "outcome": {
+      "title": "A Proposed Outlook Workflow for Incoming Letters",
+      "lead": "The team maps how a letter could trigger parallel tasks, carry the right attorney details, and reach a review step before action."
+    },
+    "seo": {
+      "title": "Law Firm Inbox Automation in Outlook",
+      "description": "Explore a proposed Outlook workflow for incoming letters that prepares parallel tasks, carries forward attorney details, and keeps a human review step."
+    }
+  }
+]

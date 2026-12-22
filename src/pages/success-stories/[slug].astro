@@ -1,0 +1,222 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import SuccessStoryVideo from '../../components/SuccessStoryVideo.astro';
+import stories from '../../data/success-stories.json';
+import { routes } from '../../data/site';
+import { formatStoryTime, getStoryTranscript } from '../../lib/success-story-media';
+
+export const getStaticPaths = (() =>
+  stories.map((story) => ({ params: { slug: story.slug }, props: { story } }))) satisfies GetStaticPaths;
+
+const { story } = Astro.props;
+const href = `${routes.successStories}${story.slug}/`;
+const { chapters, transcript } = getStoryTranscript(story.slug);
+const alternateSlug = story.alternate ? `${story.slug}/${story.alternate.slug}` : undefined;
+const alternateChapters = alternateSlug ? getStoryTranscript(alternateSlug).chapters : [];
+---
+
+<Base title={`${story.seo.title} | Clerkify`} description={story.seo.description}>
+  <PageHero
+    title={story.client}
+    lead={story.topic}
+    breadcrumbs={[
+      { label: 'Success Stories', href: routes.successStories },
+      { label: story.client, href },
+    ]}
+  />
+
+  <Section tone="bone" space="slim" labelledby="recording-title">
+    <div class="story-frame">
+      <h2 id="recording-title" class="text-h2">{story.outcome.title}</h2>
+      <p class="recording-lead">{story.outcome.lead}</p>
+      <div class="story-player">
+        <SuccessStoryVideo client={story.client} slug={story.slug} label={`${story.client} full conversation`} id="story-video" eager />
+      </div>
+      {chapters.length > 0 && (
+        <nav class="chapters" aria-label="Video chapters">
+          <h3 class="text-h3">Chapters</h3>
+          <ol>
+            {chapters.map((chapter) => (
+              <li><a href="#story-video" data-story-time={chapter.seconds}><span>{chapter.label}</span> {chapter.title}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      {story.alternate && alternateSlug && (
+        <details class="story-disclosure">
+          <summary>Watch the shorter cut <span>· {story.alternate.duration}</span></summary>
+          <div class="story-player">
+            <SuccessStoryVideo client={story.client} slug={alternateSlug} label={`${story.client} shorter conversation`} id="story-video-short" />
+          </div>
+          {alternateChapters.length > 0 && (
+            <nav class="chapters" aria-label="Shorter cut chapters">
+              <h3 class="text-h3">Chapters</h3>
+              <ol>
+                {alternateChapters.map((chapter) => (
+                  <li><a href="#story-video-short" data-story-time={chapter.seconds}><span>{chapter.label}</span> {chapter.title}</a></li>
+                ))}
+              </ol>
+            </nav>
+          )}
+        </details>
+      )}
+    </div>
+  </Section>
+
+  <Section tone="paper" space="slim" labelledby="summary-title">
+    <div class="story-frame">
+      <h2 id="summary-title" class="text-h2">Case study at a glance</h2>
+      <dl class="story-summary">
+        <div><dt>The problem</dt><dd>{story.problem}</dd></div>
+        <div><dt>The workflow</dt><dd>{story.workflow}</dd></div>
+        <div><dt>What the conversation shows</dt><dd>{story.takeaway}</dd></div>
+      </dl>
+      {story.writtenCase && <a class="story-link" href={story.writtenCase}>Read the written case study <span aria-hidden="true">→</span></a>}
+    </div>
+  </Section>
+
+  {transcript.length > 0 && (
+    <Section tone="bone" space="slim" id="transcript" labelledby="transcript-title">
+      <div class="story-frame">
+        <h2 id="transcript-title" class="text-h2">Transcript</h2>
+        <p class="transcript-intro">Open a chapter to read along. Select a timestamp to jump to that moment in the video.</p>
+        {transcript.map((chapter) => (
+          <details class="story-disclosure">
+            <summary><span>{chapter.label}</span> {chapter.title}</summary>
+            <ol class="transcript-cues">
+              {chapter.cues.map((cue) => (
+                <li>
+                  <a href="#story-video" data-story-time={cue.seconds}>{formatStoryTime(cue.seconds)}</a>
+                  <p>{cue.text}</p>
+                </li>
+              ))}
+            </ol>
+          </details>
+        ))}
+      </div>
+    </Section>
+  )}
+
+  <Section tone="paper" space="slim" labelledby="more-stories-title">
+    <div class="story-frame">
+      <h2 id="more-stories-title" class="sr-only">More success stories</h2>
+      <a class="story-link" href={routes.successStories}><span aria-hidden="true">←</span> All success stories</a>
+    </div>
+  </Section>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-story-time]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const player = document.getElementById(link.hash.slice(1));
+      if (!(player instanceof HTMLVideoElement)) return;
+
+      event.preventDefault();
+      player.currentTime = Number(link.dataset.storyTime);
+      player.focus({ preventScroll: true });
+      player.scrollIntoView({ block: 'start' });
+      void player.play().catch(() => {});
+    });
+  });
+</script>
+
+<style>
+  .story-frame {
+    max-width: 58rem;
+    margin-inline: auto;
+  }
+  .recording-lead,
+  .transcript-intro {
+    margin-block: 0.6rem 1rem;
+    color: var(--color-ink-3);
+  }
+  .recording-lead {
+    max-width: 66ch;
+  }
+  .story-player {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+  .chapters {
+    margin-top: 1.5rem;
+  }
+  .chapters ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.55rem;
+    margin-top: 0.8rem;
+  }
+  .chapters a {
+    display: block;
+    height: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+  }
+  .chapters a:hover {
+    border-color: var(--color-green-700);
+    background: var(--color-green-50);
+  }
+  .chapters a span,
+  .story-disclosure summary span,
+  .transcript-cues a {
+    margin-inline-end: 0.35rem;
+    color: var(--color-green-700);
+    font-variant-numeric: tabular-nums;
+  }
+  .story-summary {
+    display: grid;
+    gap: 1.1rem;
+    margin-block: 1rem 1.25rem;
+  }
+  .story-summary dt {
+    margin-bottom: 0.15rem;
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .story-link,
+  .transcript-cues a {
+    color: var(--color-green-800);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .story-disclosure {
+    margin-top: 0.55rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+  }
+  .story-player + .story-disclosure,
+  .chapters + .story-disclosure {
+    margin-top: 1.4rem;
+  }
+  .story-disclosure summary {
+    padding: 0.7rem 0.9rem;
+    color: var(--color-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .story-disclosure > .story-player,
+  .story-disclosure > .chapters {
+    margin: 0 0.9rem 0.9rem;
+  }
+  .transcript-cues {
+    padding: 0 0.9rem 0.65rem;
+  }
+  .transcript-cues li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.35rem;
+    padding-block: 0.25rem;
+  }
+  #transcript {
+    scroll-margin-top: 6rem;
+  }
+</style>
