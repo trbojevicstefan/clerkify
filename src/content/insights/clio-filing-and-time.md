@@ -1,19 +1,35 @@
 ---
 author: "stefan"
-title: "Clio: email filed to the right matter, and the day's work as time entries"
-description: "What a clerk does for a firm on Clio Manage: attachments filed, entries proposed with task and activity code, bills built in Clio, all after approval."
+title: "How to file Outlook emails and attachments in Clio Manage"
+description: "File an Outlook message to a Clio matter, find its attachments, and review threads when a contact has more than one matter."
 date: "2026-10-30"
 topic: "How it works"
-minutes: 2
-seoTitle: "Filing Email and Recording Time in Clio Manage"
-seoDescription: "Walk through how a clerk can match attachments to a Clio matter, propose coded time entries and prepare bills for attorney approval."
+minutes: 3
+seoTitle: "How to File Outlook Emails in Clio Manage"
+seoDescription: "File sent and received Outlook emails in Clio Manage, locate attachments, and handle threads when a contact has multiple matters."
 ---
 
-A firm on Clio Manage already has a place for everything: the matter, its documents, its time, its bills. The gap is getting things into those places. That is the part a clerk does.
+Use Clio’s Outlook add-in to choose the matter for a message you’re filing by hand. To file new messages and replies from a connected inbox, use Clio’s automated email filing. When one contact has several matters, confirm the matter number before filing a message by hand.
+
+## File a message with the Outlook add-in
+
+1. Open the received message in Outlook. In the Clio add-in, choose **File Email**.
+2. Select the matter by its name or number. Expand the thread and select the messages and attachments you want to save, then select **File Email**.
+3. In Clio Manage, open the matter. Look under **Communications → Logs** for the email and under **Documents** for the attachments.
+
+For an outgoing message, open the add-in while composing, select **File Email** and choose the matter. The message files when you send it. See [Clio’s Outlook add-in instructions](https://help.clio.com/hc/en-us/articles/9125228224539-Clio-s-Outlook-Add-in).
+
+## Review messages that Clio leaves unfiled
+
+In Clio Manage, open **Manage settings → Communications** to connect your inbox. Automated filing covers new mail from that point on. With default matching, Clio can file by a contact linked to one matter or by an exact matter name or number in the subject or body.
+
+When a synced message has no clear match, open **Inbox → Emails** in Clio Manage, find it under **Unfiled**, and choose **File to matter**. Replies to a filed thread follow it, and attachments are saved in the matter’s **Email Attachments** folder. See [Clio’s automated email filing guide](https://help.clio.com/hc/en-us/articles/53167049724315-Automated-Email-Filing).
+
+**Illustrative example.** A client has an open lease review and an open purchase. Their email says “Updated draft” and carries a file called `scan0012.pdf`. Open the attachment to confirm which transaction it concerns, select the matching matter number, and check that the PDF is in that matter’s Documents tab. If the attachment leaves the matter unclear, hold the message for clarification.
 
 ## Filing
 
-Email and attachments arrive all day. A File Clerk reads each one, works out which Clio matter it belongs to, names the document the way the firm names documents and files it there. Anything it is unsure about is queued for a person, not guessed.
+A Clerkify File Clerk reads email from approved mailboxes, proposes the Clio matter and applies the firm’s [attachment naming convention](/insights/filing-email-to-matters/). Unclear matches go to a person for review. The clerk files the document after approval.
 
 ## Time
 
@@ -35,6 +51,6 @@ Clio publishes its API openly, and the firm authorizes the connection. The clerk
 
 ## In production
 
-VanHook Law Office, a practice in Indiana and Kentucky, runs on Clio Manage with Microsoft 365. During discovery there, before anything was built, $2,500 of time already earned and never billed was found.
+The [VanHook Law Office case study](/results/vanhook-law/) documents a firm using Clio Manage with Microsoft 365. During discovery, before the workflow was built, the team found $2,500 in work already performed and still unbilled.
 
-We are an independent builder, not affiliated with or endorsed by Clio. The [Clio page](/integrations/clio/) has the detail.
+See the [Clerkify integration for Clio Manage](/integrations/clio/) for how filing, time entries and billing work with attorney approval. Clerkify builds on Clio’s published API as an independent builder.
