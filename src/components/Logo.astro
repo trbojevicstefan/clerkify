@@ -22,7 +22,7 @@ const layers = ['p1', 'p2', 'p3', 'bar2', 'bar1', 'word'];
 {
   tone === 'dark' ? (
     <span class:list={['lockup', className]}>
-      <img class="lockup-img" src="/brand/clerkify-logo-light-560.png" width={width} height={size} alt="Clerkify" decoding="async" />
+      <img class="lockup-img" src="/brand/clerkify-logo-light-560.png" width={width} height={size} alt="Clerkify" loading="lazy" decoding="async" />
     </span>
   ) : (
     <span class:list={['lockup', 'lockup-layers', className]} style={`width:${width}px;height:${size}px`} data-logo-anim={animate ? '' : undefined} role="img" aria-label="Clerkify">
