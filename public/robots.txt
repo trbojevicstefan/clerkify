@@ -3,3 +3,4 @@ Allow: /
 Disallow: /dev/
 
 Sitemap: https://clerkify.io/sitemap-index.xml
+Sitemap: https://clerkify.io/video-sitemap.xml

@@ -6,6 +6,7 @@ import sax from 'sax';
 import { canonicalPageUrl, isNoindexPage, isSitemapPage, SITE_ORIGIN } from '../src/lib/seo-policy.mjs';
 
 import { isEditorialDate } from '../src/lib/editorial-date.mjs';
+import { successStoryVideos, videoObject, videoSitemapNamespace, videoSitemapPath } from '../src/data/success-story-videos.mjs';
 
 const args = process.argv.slice(2);
 const inventoryFlag = args.indexOf('--inventory');
@@ -58,7 +59,9 @@ function expectValue(values, expected, location, field) {
   }
 }
 
-function readXmlFields(xml, location, rootName, namespace, entryPath, fieldNames) {
+function readXmlFields(xml, location, rootName, namespace, entryPath, fieldNames, namespaces = {}) {
+  const nameOf = (tag) => tag.uri === namespace ? tag.local :
+    namespaces[tag.uri] && `${namespaces[tag.uri]}:${tag.local}`;
   const parser = sax.parser(true, { xmlns: true });
   const stack = [];
   const entries = [];
@@ -70,11 +73,12 @@ function readXmlFields(xml, location, rootName, namespace, entryPath, fieldNames
     }
     stack.push(tag);
     if (stack.length === entryPath.length && stack.every((item, i) =>
-      item.local === entryPath[i] && item.uri === namespace)) {
+      nameOf(item) === entryPath[i])) {
       entry = {};
     }
-    if (entry && stack.length === entryPath.length + 1 && tag.uri === namespace && fieldNames.includes(tag.local)) {
-      field = { key: tag.local, value: '', attributes: tag.attributes };
+    const key = nameOf(tag);
+    if (entry && stack.length === entryPath.length + 1 && fieldNames.includes(key)) {
+      field = { key, value: '', attributes: tag.attributes };
     }
   };
   parser.ontext = parser.oncdata = (value) => {
@@ -106,6 +110,52 @@ function fieldValues(entry, key) {
 
 function sitemapEntries(xml, location, root, entry) {
   return readXmlFields(xml, location, root, sitemapNamespace, [root, entry], ['loc', 'lastmod']);
+}
+
+function checkVideoSitemap(xml, pages, files, listed) {
+  const fields = {
+    'video:thumbnail_loc': (video) => video.thumbnailUrl,
+    'video:title': (video) => video.name,
+    'video:description': (video) => video.description,
+    'video:content_loc': (video) => video.contentUrl,
+    'video:duration': (video) => String(video.durationSeconds),
+    'video:publication_date': (video) => video.uploadDate,
+  };
+  const namespaces = { [videoSitemapNamespace]: 'video' };
+  const rows = readXmlFields(xml, videoSitemapPath, 'urlset', sitemapNamespace, ['urlset', 'url'],
+    ['loc', 'video:video'], namespaces);
+  const cuts = readXmlFields(xml, videoSitemapPath, 'urlset', sitemapNamespace, ['urlset', 'url', 'video:video'],
+    Object.keys(fields), namespaces);
+  if (rows.length !== successStoryVideos.length) fail(videoSitemapPath, 'unexpected number of watch-page URLs');
+  let cutIndex = 0;
+  for (const [index, { url, videos }] of successStoryVideos.entries()) {
+    const row = rows[index] ?? {};
+    expectValue(fieldValues(row, 'loc'), url, videoSitemapPath, 'watch-page URL');
+    if (fieldValues(row, 'video:video').length !== videos.length) fail(url, 'video sitemap entry count differs');
+    if (!listed.has(url)) fail(url, 'video watch page is missing from the main sitemap');
+
+    const page = pages.get(url);
+    const schemas = page ? collectSchemas(page.head, page.path).filter((item) => item['@type'] === 'VideoObject') : [];
+    if (schemas.length !== videos.length) fail(url, 'unexpected number of VideoObject schemas');
+    for (const video of videos) {
+      const cut = cuts[cutIndex++] ?? {};
+      for (const [field, value] of Object.entries(fields)) {
+        expectValue(fieldValues(cut, field), value(video), url, field);
+      }
+      const expected = videoObject(video, url);
+      const schema = schemas.find((item) => item['@id'] === expected['@id']);
+      for (const [key, value] of Object.entries(expected)) {
+        if (JSON.stringify(schema?.[key]) !== JSON.stringify(value)) fail(url, `unexpected VideoObject ${key} for ${video.playerId}`);
+      }
+      const thumbnail = new URL(video.thumbnailUrl);
+      const player = page?.nodes.find((node) => node.tagName === 'video' && attribute(node, 'id') === video.playerId);
+      if (!player || attribute(player, 'poster') !== thumbnail.pathname || !files.has(filePath(thumbnail))) {
+        fail(url, `missing player or thumbnail for ${video.playerId}`);
+      }
+    }
+  }
+  if (cuts.length !== cutIndex) fail(videoSitemapPath, 'unexpected number of video entries');
+  return cuts.length;
 }
 
 function checkRss(xml, articles) {
@@ -204,6 +254,10 @@ async function main() {
   const robots = await read('robots.txt');
   const sitemapDirectives = [...robots.matchAll(/^\s*Sitemap:\s*(\S+)/gim)].map((match) => match[1]);
   if (!sitemapDirectives.includes(sitemapIndex)) fail('robots.txt', `missing Sitemap: ${sitemapIndex}`);
+
+  if (!sitemapDirectives.includes(`${SITE_ORIGIN}/${videoSitemapPath}`)) {
+    fail('robots.txt', `missing Sitemap: ${SITE_ORIGIN}/${videoSitemapPath}`);
+  }
 
   const listed = new Map();
   const indexEntries = sitemapEntries(await read('sitemap-index.xml'), 'sitemap-index.xml', 'sitemapindex', 'sitemap')
@@ -383,6 +437,7 @@ async function main() {
     if (!depth.has(url)) fail(url, 'no internal link path from the homepage');
   }
 
+  const videoCount = checkVideoSitemap(await read(videoSitemapPath), pages, files, listed);
   const rssCount = checkRss(await read('insights/rss.xml'), articles);
   const llms = await read('llms.txt');
   for (const [, value] of llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
@@ -411,7 +466,7 @@ async function main() {
     console.error(`SEO checks failed with ${failures.size} error(s).`);
     process.exitCode = 1;
   } else {
-    console.log(`SEO checks passed: ${indexable} indexable URLs, ${listed.size} sitemap entries, ${breadcrumbs} breadcrumb trails, ${rssCount} RSS items.`);
+    console.log(`SEO checks passed: ${indexable} indexable URLs, ${listed.size} sitemap entries, ${breadcrumbs} breadcrumb trails, ${rssCount} RSS items, ${videoCount} video entries.`);
   }
 }
 

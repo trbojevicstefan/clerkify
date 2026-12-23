@@ -4,21 +4,28 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import SuccessStoryVideo from '../../components/SuccessStoryVideo.astro';
-import stories from '../../data/success-stories.json';
+import { successStoryVideos, videoObject } from '../../data/success-story-videos.mjs';
 import { routes } from '../../data/site';
 import { formatStoryTime, getStoryTranscript } from '../../lib/success-story-media';
 
 export const getStaticPaths = (() =>
-  stories.map((story) => ({ params: { slug: story.slug }, props: { story } }))) satisfies GetStaticPaths;
+  successStoryVideos.map((videoPage) => ({
+    params: { slug: videoPage.story.slug },
+    props: { story: videoPage.story, videoPage },
+  }))) satisfies GetStaticPaths;
 
-const { story } = Astro.props;
+const { story, videoPage } = Astro.props;
 const href = `${routes.successStories}${story.slug}/`;
 const { chapters, transcript } = getStoryTranscript(story.slug);
 const alternateSlug = story.alternate ? `${story.slug}/${story.alternate.slug}` : undefined;
 const alternateChapters = alternateSlug ? getStoryTranscript(alternateSlug).chapters : [];
 ---
 
-<Base title={`${story.seo.title} | Clerkify`} description={story.seo.description}>
+<Base
+  title={`${story.seo.title} | Clerkify`}
+  description={story.seo.description}
+  jsonLd={videoPage.videos.map((video) => videoObject(video, videoPage.url))}
+>
   <PageHero
     title={story.client}
     lead={story.topic}
