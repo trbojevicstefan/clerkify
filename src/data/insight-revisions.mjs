@@ -4,4 +4,6 @@
  * Deploys, new sharing metadata and styling changes do not belong here.
  * @type {Readonly<Record<string, string>>}
  */
-export const insightRevisions = {};
+export const insightRevisions = {
+  'ledes-1998b-explained': '2026-12-29',
+};
