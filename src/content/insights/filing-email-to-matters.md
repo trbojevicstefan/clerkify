@@ -23,6 +23,8 @@ A convention answers three questions the same way every time:
 
 A date first, in year-month-day order, is the single most useful habit. It makes a folder sort itself.
 
+If your firm uses Clio Manage, follow the [Outlook filing steps](/insights/clio-filing-and-time/#file-a-message-with-the-outlook-add-in) to put the message and attachment on the right matter before applying your naming convention.
+
 ## Why conventions decay
 
 Because applying one takes thirty seconds per document, and a busy person has forty documents and no thirty seconds. So the convention is followed by the careful and ignored under pressure, which is when most documents arrive.
