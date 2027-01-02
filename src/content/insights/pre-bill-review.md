@@ -46,6 +46,8 @@ These are cuts for the quality of the record. The work was fine.
 
 The last one is new. When an entry points to the sent email or the calendar event it came from, a reviewer who doubts it can look, in seconds.
 
+If the client takes an electronic bill, check the export after the pre-bill is approved. The [LEDES 1998B example and rejection checklist](/insights/ledes-1998b-explained/) show where to check the client matter ID, row totals and invoice total.
+
 ## Where a clerk helps, and where it stops
 
 The Time Clerk writes entries of that kind and puts them in front of the timekeeper to approve. The Billing Clerk builds the invoice from approved time, sends it with the attorney's note once approved, and reports each week on time still unreviewed.

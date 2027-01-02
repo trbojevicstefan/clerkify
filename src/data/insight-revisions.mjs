@@ -6,4 +6,5 @@
  */
 export const insightRevisions = {
   'clio-filing-and-time': '2026-12-22',
+  'ledes-1998b-explained': '2026-12-29',
 };

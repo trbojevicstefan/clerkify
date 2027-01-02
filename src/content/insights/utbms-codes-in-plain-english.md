@@ -39,6 +39,8 @@ A coded entry answers two questions.
 
 So an attorney who reviews a revised expert disclosure and marks up page 3 records `L340` and `A104`. An email to opposing counsel about a deposition date is `L330` and `A107`.
 
+On an electronic bill, those codes go in separate fields. The [sample LEDES 1998B invoice](/insights/ledes-1998b-explained/#a-sample-ledes-1998b-invoice) shows both on the same fee row.
+
 ## Why clients want them
 
 A coded bill can be added up. The client can see how much of a matter's fees went to written discovery, how much to depositions, and how that compares with other matters and other firms. Without codes, the same question needs a person to read every narrative.
